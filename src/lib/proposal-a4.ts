@@ -1,4 +1,5 @@
 import { sanitizarHtml } from './sanitizar-html';
+import { tr } from '../i18n';
 import { buildA4ThemeCss, getA4Theme, type A4ThemeId } from './a4-layout-themes';
 
 /**
@@ -54,21 +55,22 @@ export type ProposalVariable = {
   group: 'Cliente' | 'Proposta' | 'Empresa';
 };
 
+// Rótulos da lista de variáveis (tela do operador). O texto do documento em si fica em português: vai para o cliente.
 export const PROPOSAL_VARIABLES: ProposalVariable[] = [
-  { token: '{{cliente.nome}}', label: 'Nome do cliente', group: 'Cliente' },
-  { token: '{{cliente.telefone}}', label: 'WhatsApp do cliente', group: 'Cliente' },
-  { token: '{{cliente.etapa}}', label: 'Etapa no funil', group: 'Cliente' },
-  { token: '{{cliente.dor}}', label: 'Dor / necessidade (CRM)', group: 'Cliente' },
-  { token: '{{produto.nome}}', label: 'Produto / serviço', group: 'Proposta' },
-  { token: '{{proposta.titulo}}', label: 'Título do documento', group: 'Proposta' },
-  { token: '{{proposta.valor}}', label: 'Valor formatado (R$)', group: 'Proposta' },
-  { token: '{{proposta.data}}', label: 'Data de emissão', group: 'Proposta' },
-  { token: '{{proposta.validade}}', label: 'Validade', group: 'Proposta' },
-  { token: '{{proposta.codigo}}', label: 'Código', group: 'Proposta' },
-  { token: '{{ia.escopo}}', label: 'Miolo gerado pela IA', group: 'Proposta' },
-  { token: '{{empresa.nome}}', label: 'Nome do workspace', group: 'Empresa' },
-  { token: '{{operador.nome}}', label: 'Responsável', group: 'Empresa' },
-  { token: '{{pix.chave}}', label: 'Chave Pix', group: 'Empresa' },
+  { token: '{{cliente.nome}}', label: tr('Nome do cliente'), group: 'Cliente' },
+  { token: '{{cliente.telefone}}', label: tr('WhatsApp do cliente'), group: 'Cliente' },
+  { token: '{{cliente.etapa}}', label: tr('Etapa no funil'), group: 'Cliente' },
+  { token: '{{cliente.dor}}', label: tr('Dor / necessidade (CRM)'), group: 'Cliente' },
+  { token: '{{produto.nome}}', label: tr('Produto / serviço'), group: 'Proposta' },
+  { token: '{{proposta.titulo}}', label: tr('Título do documento'), group: 'Proposta' },
+  { token: '{{proposta.valor}}', label: tr('Valor formatado (R$)'), group: 'Proposta' },
+  { token: '{{proposta.data}}', label: tr('Data de emissão'), group: 'Proposta' },
+  { token: '{{proposta.validade}}', label: tr('Validade'), group: 'Proposta' },
+  { token: '{{proposta.codigo}}', label: tr('Código'), group: 'Proposta' },
+  { token: '{{ia.escopo}}', label: tr('Miolo gerado pela IA'), group: 'Proposta' },
+  { token: '{{empresa.nome}}', label: tr('Nome do workspace'), group: 'Empresa' },
+  { token: '{{operador.nome}}', label: tr('Responsável'), group: 'Empresa' },
+  { token: '{{pix.chave}}', label: tr('Chave Pix'), group: 'Empresa' },
 ];
 
 export function escapeHtml(str: string): string {

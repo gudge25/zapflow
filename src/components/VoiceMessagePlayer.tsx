@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ChevronDown, ChevronUp, Pause, Play, FileText } from 'lucide-react';
+import { tr } from '../i18n';
 
 const WAVE_BARS = [
   28, 52, 76, 40, 88, 64, 96, 54, 78, 42, 92, 68, 48, 84,
@@ -78,13 +79,13 @@ export function VoiceMessagePlayer({
           className="vp-play"
           type="button"
           onClick={togglePlay}
-          aria-label={playing ? 'Pausar áudio' : 'Reproduzir áudio'}
+          aria-label={playing ? tr('Pausar áudio') : tr('Reproduzir áudio')}
         >
           {playing ? <Pause size={15} /> : <Play size={15} style={{ marginLeft: 2 }} />}
         </button>
 
         <div className="vp-wave-col">
-          <div className="vp-wave" role="slider" aria-label="Progresso do áudio" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}>
+          <div className="vp-wave" role="slider" aria-label={tr('Progresso do áudio')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}>
             {WAVE_BARS.map((h, i) => {
               const frac = (i + 1) / WAVE_BARS.length;
               const active = frac <= progress;
@@ -100,7 +101,7 @@ export function VoiceMessagePlayer({
                     el.currentTime = (i / WAVE_BARS.length) * duration;
                     setCurrent(el.currentTime);
                   }}
-                  aria-label={`Ir para ${Math.round(frac * 100)}%`}
+                  aria-label={tr('Ir para {{pct}}%', { pct: Math.round(frac * 100) })}
                 />
               );
             })}
@@ -111,7 +112,7 @@ export function VoiceMessagePlayer({
           </div>
         </div>
 
-        <button className="vp-rate mono" type="button" onClick={cycleRate} title="Velocidade de reprodução">
+        <button className="vp-rate mono" type="button" onClick={cycleRate} title={tr('Velocidade de reprodução')}>
           {rate}×
         </button>
       </div>
@@ -124,7 +125,7 @@ export function VoiceMessagePlayer({
             onClick={() => setShowTranscript((v) => !v)}
           >
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-              <FileText size={12} /> {showTranscript ? 'Ocultar transcrição' : 'Ver transcrição'}
+              <FileText size={12} /> {showTranscript ? tr('Ocultar transcrição') : tr('Ver transcrição')}
             </span>
             {showTranscript ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
           </button>

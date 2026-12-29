@@ -1,9 +1,11 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
+import pt from './pt.json';
 import en from './en.json';
 import uk from './uk.json';
 
 // As chaves são os próprios textos em português: o que ainda não foi traduzido continua em português.
+// pt.json só guarda o plural (chave_one / chave_other); en e uk usam as regras de plural de cada idioma.
 export type Lang = 'pt' | 'en' | 'uk';
 const STORAGE = 'zf-lang';
 
@@ -19,7 +21,7 @@ export function getLang(): Lang {
 i18n.use(initReactI18next).init({
   lng: getLang(),
   fallbackLng: false,
-  resources: { en: { translation: en }, uk: { translation: uk } },
+  resources: { pt: { translation: pt }, en: { translation: en }, uk: { translation: uk } },
   keySeparator: false,
   nsSeparator: false,
   initAsync: false,

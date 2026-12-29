@@ -44,6 +44,7 @@ import {
   type Client360Payload,
 } from '../lib/client-dossier-pdf';
 import { CHANNELS, ChannelId, ChannelMark, brl, cleanName, fmtPhone, initials, relTime } from './origin';
+import { tr, dateLocale } from '../i18n';
 
 type SheetTab = 'resumo' | 'dados' | 'negocios' | 'interacoes' | 'historico';
 
@@ -66,40 +67,40 @@ type Props = {
 };
 
 const STAGE_PADRAO = [
-  { id: 'novo', label: 'Novo' },
-  { id: 'qualificacao', label: 'Em análise' },
-  { id: 'proposta', label: 'Proposta' },
-  { id: 'reuniao', label: 'Reunião' },
-  { id: 'fechado', label: 'Fechado' },
-  { id: 'perdido', label: 'Perdido' },
+  { id: 'novo', label: tr('Novo') },
+  { id: 'qualificacao', label: tr('Em análise') },
+  { id: 'proposta', label: tr('Proposta') },
+  { id: 'reuniao', label: tr('Reunião') },
+  { id: 'fechado', label: tr('Fechado') },
+  { id: 'perdido', label: tr('Perdido') },
 ];
 
 const TEMP_OPTIONS = [
-  { id: 'frio', label: 'Frio' },
-  { id: 'morno', label: 'Morno' },
-  { id: 'quente', label: 'Quente' },
+  { id: 'frio', label: tr('Frio') },
+  { id: 'morno', label: tr('Morno') },
+  { id: 'quente', label: tr('Quente') },
   { id: 'vip', label: 'VIP' },
 ];
 
 const MANUAL_ORIGINS = [
-  { label: 'Indicação', source: 'indicacao', medium: 'referral' },
+  { label: tr('Indicação'), source: 'indicacao', medium: 'referral' },
   { label: 'Instagram', source: 'instagram', medium: 'social' },
   { label: 'Google', source: 'google', medium: 'organic' },
-  { label: 'Site', source: 'site', medium: 'site' },
-  { label: 'Loja física', source: 'loja-fisica', medium: 'offline' },
+  { label: tr('Site'), source: 'site', medium: 'site' },
+  { label: tr('Loja física'), source: 'loja-fisica', medium: 'offline' },
 ];
 
 const DOC_TYPE_LABEL: Record<string, string> = {
-  proposta: 'Proposta',
-  contrato: 'Contrato',
-  aviso: 'Aviso',
+  proposta: tr('Proposta'),
+  contrato: tr('Contrato'),
+  aviso: tr('Aviso'),
 };
 
 const PROP_STATUS_LABEL: Record<string, string> = {
-  draft: 'Rascunho',
-  sent: 'Enviado',
-  accepted: 'Aceito',
-  rejected: 'Recusado',
+  draft: tr('Rascunho'),
+  sent: tr('Enviado'),
+  accepted: tr('Aceito'),
+  rejected: tr('Recusado'),
 };
 
 export function CustomerSheet360({
@@ -250,7 +251,7 @@ export function CustomerSheet360({
       return;
     }
     if (cepConsultado.current?.cep === digitos) return;
-    setCepStatus({ tipo: 'buscando', texto: 'Buscando o endereço…' });
+    setCepStatus({ tipo: 'buscando', texto: tr('Buscando o endereço…') });
     try {
       const e = await buscarCep(digitos);
       const anterior = cepConsultado.current;
@@ -262,16 +263,16 @@ export function CustomerSheet360({
         state: novo.state && podeTrocar(f.state, anterior?.state) ? novo.state : f.state,
         address: novo.address && podeTrocar(f.address, anterior?.address) ? novo.address : f.address,
       }));
-      setCepStatus({ tipo: 'ok', texto: [e.cidade, e.uf].filter(Boolean).join(' / ') || 'CEP encontrado' });
+      setCepStatus({ tipo: 'ok', texto: [e.cidade, e.uf].filter(Boolean).join(' / ') || tr('CEP encontrado') });
     } catch (err) {
-      setCepStatus({ tipo: 'erro', texto: err instanceof Error ? err.message : 'Não achei esse CEP.' });
+      setCepStatus({ tipo: 'erro', texto: err instanceof Error ? err.message : tr('Não achei esse CEP.') });
     }
   };
 
   // As etapas do funil em que este cliente anda (o Principal ou outro); "Perdido" continua disponível.
   const STAGE_OPTIONS = (() => {
     const base = (c.funil_id && data.funis?.find((f) => f.id === c.funil_id)?.etapas) || (data.commercialStages?.length ? data.commercialStages : STAGE_PADRAO.filter((x) => x.id !== 'perdido'));
-    const lista = base.some((x) => x.id === 'perdido') ? base : [...base, { id: 'perdido', label: 'Perdido' }];
+    const lista = base.some((x) => x.id === 'perdido') ? base : [...base, { id: 'perdido', label: tr('Perdido') }];
     return lista.some((x) => x.id === c.stage) || !c.stage ? lista : [...lista, { id: c.stage, label: c.stage }];
   })();
   const patchCustomer = async (body: Record<string, unknown>, msg: string) => {
@@ -284,7 +285,7 @@ export function CustomerSheet360({
       });
       const out = await r.json();
       if (!r.ok) {
-        toast(out.error || 'Não foi possível salvar.');
+        toast(out.error || tr('Não foi possível salvar.'));
         return false;
       }
       setLiveContact(out);
@@ -304,27 +305,27 @@ export function CustomerSheet360({
   const timeline = useMemo(() => {
     const items: { at: string; label: string; sub?: string }[] = [];
     if (c.origin_at) {
-      items.push({ at: c.origin_at, label: `Origem: ${CHANNELS[channel].label}`, sub: c.origin_campaign || c.origin_ref || '' });
+      items.push({ at: c.origin_at, label: tr('Origem: {{canal}}', { canal: CHANNELS[channel].label }), sub: c.origin_campaign || c.origin_ref || '' });
     }
-    items.push({ at: c.created_at, label: 'Entrou na base do CRM', sub: c.niche ? `Nicho: ${c.niche}` : '' });
+    items.push({ at: c.created_at, label: tr('Entrou na base do CRM'), sub: c.niche ? tr('Nicho: {{nicho}}', { nicho: c.niche }) : '' });
     for (const o of liveOrders) {
-      items.push({ at: o.created_at, label: `Pedido · ${o.item_name}`, sub: `${o.quantity}× · ${brl(o.total_amount)}` });
+      items.push({ at: o.created_at, label: tr('Pedido · {{item}}', { item: o.item_name }), sub: `${o.quantity}× · ${brl(o.total_amount)}` });
     }
     for (const p of proposals) {
       items.push({
         at: p.created_at,
-        label: `${DOC_TYPE_LABEL[p.doc_type || 'proposta'] || 'Documento'} · ${p.title}`,
+        label: `${DOC_TYPE_LABEL[p.doc_type || 'proposta'] || tr('Documento')} · ${p.title}`,
         sub: `${PROP_STATUS_LABEL[p.status] || p.status}${p.amount ? ` · ${brl(p.amount)}` : ''}`,
       });
     }
     for (const m of meetings) {
-      items.push({ at: m.scheduled_at, label: `Reunião · ${m.title}`, sub: m.status || 'agendada' });
+      items.push({ at: m.scheduled_at, label: tr('Reunião · {{titulo}}', { titulo: m.title }), sub: m.status || tr('agendada') });
     }
     if (c.last_message_at) {
       items.push({
         at: c.last_message_at,
-        label: 'Última conversa no WhatsApp',
-        sub: `Etapa atual: ${STAGE_OPTIONS.find((s) => s.id === c.stage)?.label || c.stage}`,
+        label: tr('Última conversa no WhatsApp'),
+        sub: tr('Etapa atual: {{etapa}}', { etapa: tr(STAGE_OPTIONS.find((s) => s.id === c.stage)?.label || c.stage || '') }),
       });
     }
     return items.sort((a, b) => String(b.at).localeCompare(String(a.at)));
@@ -347,7 +348,7 @@ export function CustomerSheet360({
       timeline,
     };
     const ok = openClient360PrintWindow(payload, themeId);
-    if (!ok) toast('Permita pop-ups para abrir a impressão do Dossiê A4.');
+    if (!ok) toast(tr('Permita pop-ups para abrir a impressão do Dossiê A4.'));
   };
 
   const addChecklistItem = async (e: React.FormEvent) => {
@@ -356,17 +357,17 @@ export function CustomerSheet360({
     if (!text) return;
     const next = [...checklist, { text, done: false }];
     setNewTask('');
-    await patchCustomer({ checklist: next }, 'Ação adicionada ao cliente.');
+    await patchCustomer({ checklist: next }, tr('Ação adicionada ao cliente.'));
   };
 
   const toggleChecklistItem = async (idx: number) => {
     const next = checklist.map((it, i) => (i === idx ? { ...it, done: !it.done } : it));
-    await patchCustomer({ checklist: next }, 'Checklist atualizado.');
+    await patchCustomer({ checklist: next }, tr('Checklist atualizado.'));
   };
 
   const removeChecklistItem = async (idx: number) => {
     const next = checklist.filter((_, i) => i !== idx);
-    await patchCustomer({ checklist: next }, 'Item removido.');
+    await patchCustomer({ checklist: next }, tr('Item removido.'));
   };
 
   return (
@@ -375,31 +376,31 @@ export function CustomerSheet360({
       <header className="cli360-header">
         <div className="cli360-header-top">
           <button type="button" className="cli360-back-btn" onClick={onBack}>
-            <ArrowLeft size={15} /> Voltar para Clientes
+            <ArrowLeft size={15} /> {tr('Voltar para Clientes')}
           </button>
 
           <div className="cli360-status-controls">
             <span className={`cli-status tom-${statusTone}`}><i />{statusLabel}</span>
             <select
               className="cli360-pill-select"
-              aria-label="Etapa no funil"
+              aria-label={tr('Etapa no funil')}
               value={c.stage || 'novo'}
               disabled={saving}
-              onChange={(e) => patchCustomer({ stage: e.target.value }, 'Etapa atualizada.')}
+              onChange={(e) => patchCustomer({ stage: e.target.value }, tr('Etapa atualizada.'))}
             >
               {STAGE_OPTIONS.map((s) => (
-                <option key={s.id} value={s.id}>Etapa: {s.label}</option>
+                <option key={s.id} value={s.id}>{tr('Etapa: {{etapa}}', { etapa: tr(s.label) })}</option>
               ))}
             </select>
             <select
               className="cli360-pill-select"
-              aria-label="Temperatura do lead"
+              aria-label={tr('Temperatura do lead')}
               value={d.temperature || 'morno'}
               disabled={saving}
-              onChange={(e) => patchCustomer({ temperature: e.target.value }, 'Temperatura atualizada.')}
+              onChange={(e) => patchCustomer({ temperature: e.target.value }, tr('Temperatura atualizada.'))}
             >
               {TEMP_OPTIONS.map((t) => (
-                <option key={t.id} value={t.id}>Temp: {t.label}</option>
+                <option key={t.id} value={t.id}>{tr('Temp: {{temp}}', { temp: t.label })}</option>
               ))}
             </select>
           </div>
@@ -427,11 +428,11 @@ export function CustomerSheet360({
                 aria-expanded={printMenuOpen}
                 onClick={() => setPrintMenuOpen((v) => !v)}
               >
-                <Printer size={14} /> Imprimir PDF
+                <Printer size={14} /> {tr('Imprimir PDF')}
               </button>
               {printMenuOpen && (
                 <div className="cli360-print-menu" role="menu">
-                  <div className="cli360-print-menu-head">Escolha o tema do Dossiê A4</div>
+                  <div className="cli360-print-menu-head">{tr('Escolha o tema do Dossiê A4')}</div>
                   {A4_LAYOUT_THEMES.map((t) => (
                     <button
                       key={t.id}
@@ -455,20 +456,20 @@ export function CustomerSheet360({
             </div>
 
             <button type="button" className="btn" onClick={() => newOrderFor(c.name)}>
-              <ShoppingBag size={14} /> Novo pedido
+              <ShoppingBag size={14} /> {tr('Novo pedido')}
             </button>
             {openProposals && (
               <button type="button" className="btn" onClick={openProposals}>
-                <FileText size={14} /> Proposta A4
+                <FileText size={14} /> {tr('Proposta A4')}
               </button>
             )}
             {!c.transferido_para_nome && (
               <button type="button" className="btn" onClick={() => setTransferindo(true)}>
-                <ArrowRightLeft size={14} /> Transferir
+                <ArrowRightLeft size={14} /> {tr('Transferir')}
               </button>
             )}
             <button type="button" className="btn btn-acao" onClick={() => openChat(c.id)}>
-              <MessageSquare size={14} /> Conversa
+              <MessageSquare size={14} /> {tr('Conversa')}
             </button>
           </div>
         </div>
@@ -476,16 +477,16 @@ export function CustomerSheet360({
 
       {c.transferido_para_nome && (
         <div className="cli360-faixa" role="status">
-          <ArrowRightLeft size={15} /> Transferido para <strong>{c.transferido_para_nome}</strong>
-          {c.transferido_em && <> em {new Date(c.transferido_em).toLocaleDateString('pt-BR')}</>}
+          <ArrowRightLeft size={15} /> {tr('Transferido para')} <strong>{c.transferido_para_nome}</strong>
+          {c.transferido_em && <> {tr('em {{data}}', { data: new Date(c.transferido_em).toLocaleDateString(dateLocale()) })}</>}
           {c.transferido_motivo && <small>· {c.transferido_motivo}</small>}
         </div>
       )}
       {c.recebido_de_nome && !c.transferido_para_nome && (
         <div className="cli360-faixa" role="status">
-          <ArrowRightLeft size={15} /> Veio de <strong>{c.recebido_de_nome}</strong>
-          {c.recebido_em && <> em {new Date(c.recebido_em).toLocaleDateString('pt-BR')}</>}
-          <small>· as notas e a conversa de lá estão no histórico</small>
+          <ArrowRightLeft size={15} /> {tr('Veio de')} <strong>{c.recebido_de_nome}</strong>
+          {c.recebido_em && <> {tr('em {{data}}', { data: new Date(c.recebido_em).toLocaleDateString(dateLocale()) })}</>}
+          <small>· {tr('as notas e a conversa de lá estão no histórico')}</small>
         </div>
       )}
       {transferindo && (
@@ -502,21 +503,21 @@ export function CustomerSheet360({
 
       {/* Sub-abas limpas da folha 360° */}
       <div className="cli360-nav">
-        <div className="segmentado" role="tablist" aria-label="Visões do cliente">
+        <div className="segmentado" role="tablist" aria-label={tr('Visões do cliente')}>
           <button type="button" role="tab" aria-selected={tab === 'resumo'} className={tab === 'resumo' ? 'active' : ''} onClick={() => setTab('resumo')}>
-            <Gauge size={14} /> Resumo
+            <Gauge size={14} /> {tr('Resumo')}
           </button>
           <button type="button" role="tab" aria-selected={tab === 'dados'} className={tab === 'dados' ? 'active' : ''} onClick={() => setTab('dados')}>
-            <UserRound size={14} /> Dados e briefing
+            <UserRound size={14} /> {tr('Dados e briefing')}
           </button>
           <button type="button" role="tab" aria-selected={tab === 'negocios'} className={tab === 'negocios' ? 'active' : ''} onClick={() => setTab('negocios')}>
-            <FileText size={14} /> Negócios <em className="cli360-tab-n">{liveOrders.length + proposals.length}</em>
+            <FileText size={14} /> {tr('Negócios')} <em className="cli360-tab-n">{liveOrders.length + proposals.length}</em>
           </button>
           <button type="button" role="tab" aria-selected={tab === 'interacoes'} className={tab === 'interacoes' ? 'active' : ''} onClick={() => setTab('interacoes')}>
-            <MessageSquare size={14} /> Conversas e agenda <em className="cli360-tab-n">{messages.length + meetings.length}</em>
+            <MessageSquare size={14} /> {tr('Conversas e agenda')} <em className="cli360-tab-n">{messages.length + meetings.length}</em>
           </button>
           <button type="button" role="tab" aria-selected={tab === 'historico'} className={tab === 'historico' ? 'active' : ''} onClick={() => setTab('historico')}>
-            <History size={14} /> Linha do tempo
+            <History size={14} /> {tr('Linha do tempo')}
           </button>
         </div>
         <div className="cli360-tags-inline">
@@ -524,7 +525,7 @@ export function CustomerSheet360({
             <span key={t} className="cli-tag">#{t}</span>
           ))}
           <a className="btn btn-quieto" href={`https://wa.me/${c.phone}`} target="_blank" rel="noreferrer">
-            <Phone size={13} /> WhatsApp Web <ExternalLink size={12} />
+            <Phone size={13} /> WhatsApp Web <ExternalLink size={12} /> {/* i18n-ignore */}
           </a>
         </div>
       </div>
@@ -536,14 +537,14 @@ export function CustomerSheet360({
             <div className="bento-card trk-kpi">
               <div className="bento-head">
                 <div>
-                  <div className="bento-title">Total gasto (LTV)</div>
-                  <div className="bento-sub">Receita realizada</div>
+                  <div className="bento-title">{tr('Total gasto (LTV)')}</div>
+                  <div className="bento-sub">{tr('Receita realizada')}</div>
                 </div>
                 <span className="trk-kpi-ico"><Wallet size={16} /></span>
               </div>
               <div className="bento-big">{revenue > 0 ? brl(revenue) : 'R$ 0,00'}</div>
               <div className="bento-meta-row">
-                <span className="bento-meta-k">Ticket médio</span>
+                <span className="bento-meta-k">{tr('Ticket médio')}</span>
                 <span className="bento-meta-v mono">{ticket > 0 ? brl(ticket) : '—'}</span>
               </div>
             </div>
@@ -551,29 +552,29 @@ export function CustomerSheet360({
             <div className="bento-card trk-kpi">
               <div className="bento-head">
                 <div>
-                  <div className="bento-title">Pipeline / Negócio</div>
-                  <div className="bento-sub">Propostas e valor potencial</div>
+                  <div className="bento-title">{tr('Pipeline / Negócio')}</div>
+                  <div className="bento-sub">{tr('Propostas e valor potencial')}</div>
                 </div>
                 <span className="trk-kpi-ico"><Flame size={16} /></span>
               </div>
               <div className="bento-big">{brl(pipelineVal || Number(c.deal_value || 0))}</div>
               <div className="bento-meta-row">
-                <span className="bento-meta-k">Propostas / Contratos</span>
-                <span className="bento-meta-v mono">{proposals.length} docs</span>
+                <span className="bento-meta-k">{tr('Propostas / Contratos')}</span>
+                <span className="bento-meta-v mono">{tr('{{count}} docs', { count: proposals.length })}</span>
               </div>
             </div>
 
             <div className="bento-card trk-kpi">
               <div className="bento-head">
                 <div>
-                  <div className="bento-title">Pedidos & Reuniões</div>
-                  <div className="bento-sub">Histórico operacional</div>
+                  <div className="bento-title">{tr('Pedidos & Reuniões')}</div>
+                  <div className="bento-sub">{tr('Histórico operacional')}</div>
                 </div>
                 <span className="trk-kpi-ico"><ShoppingBag size={16} /></span>
               </div>
-              <div className="bento-big">{liveOrders.length} <span className="proposal-big-unit">pedidos</span></div>
+              <div className="bento-big">{liveOrders.length} <span className="proposal-big-unit">{tr('pedidos')}</span></div>
               <div className="bento-meta-row">
-                <span className="bento-meta-k">Reuniões agendadas</span>
+                <span className="bento-meta-k">{tr('Reuniões agendadas')}</span>
                 <span className="bento-meta-v mono">{meetings.length}</span>
               </div>
             </div>
@@ -581,58 +582,58 @@ export function CustomerSheet360({
             <div className="bento-card trk-kpi">
               <div className="bento-head">
                 <div>
-                  <div className="bento-title">Relacionamento</div>
-                  <div className="bento-sub">Na base há {relTime(c.created_at)}</div>
+                  <div className="bento-title">{tr('Relacionamento')}</div>
+                  <div className="bento-sub">{tr('Na base há {{tempo}}', { tempo: relTime(c.created_at) })}</div>
                 </div>
                 <span className="trk-kpi-ico"><MessageSquare size={16} /></span>
               </div>
-              <div className="bento-big">{messages.length} <span className="proposal-big-unit">msgs</span></div>
+              <div className="bento-big">{messages.length} <span className="proposal-big-unit">{tr('msgs')}</span></div>
               <div className="bento-meta-row">
-                <span className="bento-meta-k">Última interação</span>
+                <span className="bento-meta-k">{tr('Última interação')}</span>
                 <span className="bento-meta-v">{relTime(c.last_message_at || c.created_at)}</span>
               </div>
             </div>
           </div>
 
           {/* Quem é: perfil, origem, briefing e contato — cada cartão leva para onde o dado mora. */}
-          <section className="cli360-quem" aria-label="Quem é o cliente">
+          <section className="cli360-quem" aria-label={tr('Quem é o cliente')}>
 
                 <button type="button" className="mm-node" onClick={() => setTab('dados')}>
-                  <div className="mm-node-head"><Building2 size={15} /> <strong>Perfil</strong></div>
+                  <div className="mm-node-head"><Building2 size={15} /> <strong>{tr('Perfil')}</strong></div>
                   <ul>
-                    <li><span>Doc:</span> <b className="mono">{c.doc || 'Não informado'}</b></li>
-                    <li><span>Local:</span> <b>{c.city ? `${c.city}${d.state ? `/${d.state}` : ''}` : 'Não informado'}</b></li>
-                    <li><span>E-mail:</span> <b>{c.email || 'Não informado'}</b></li>
-                    <li><span>Nicho / CNAE:</span> <b>{cleanClientText(d.cnae || d.segment || c.niche) || 'Geral'}</b></li>
+                    <li><span>{tr('Doc:')}</span> <b className="mono">{c.doc || tr('Não informado')}</b></li>
+                    <li><span>{tr('Local:')}</span> <b>{c.city ? `${c.city}${d.state ? `/${d.state}` : ''}` : tr('Não informado')}</b></li>
+                    <li><span>{tr('E-mail:')}</span> <b>{c.email || tr('Não informado')}</b></li>
+                    <li><span>{tr('Nicho / CNAE:')}</span> <b>{cleanClientText(d.cnae || d.segment || c.niche) || tr('Geral')}</b></li>
                   </ul>
                 </button>
 
                 <button type="button" className="mm-node" onClick={() => setTab('dados')}>
-                  <div className="mm-node-head"><Compass size={15} /> <strong>De onde veio</strong></div>
+                  <div className="mm-node-head"><Compass size={15} /> <strong>{tr('De onde veio')}</strong></div>
                   <ul>
-                    <li><span>Canal:</span> <b>{CHANNELS[channel].label}</b></li>
-                    <li><span>Fonte:</span> <b className="mono">{c.origin_source || 'direto'}</b></li>
-                    <li><span>Mídia:</span> <b className="mono">{c.origin_medium || '—'}</b></li>
-                    <li><span>Campanha:</span> <b>{c.origin_campaign || c.origin_ref || 'Sem campanha'}</b></li>
+                    <li><span>{tr('Canal:')}</span> <b>{CHANNELS[channel].label}</b></li>
+                    <li><span>{tr('Fonte:')}</span> <b className="mono">{c.origin_source || tr('direto')}</b></li>
+                    <li><span>{tr('Mídia:')}</span> <b className="mono">{c.origin_medium || '—'}</b></li>
+                    <li><span>{tr('Campanha:')}</span> <b>{c.origin_campaign || c.origin_ref || tr('Sem campanha')}</b></li>
                   </ul>
                 </button>
 
                 <button type="button" className="mm-node" onClick={() => { setTab('dados'); setEditing(true); }}>
-                  <div className="mm-node-head"><Sparkles size={15} /> <strong>Briefing</strong></div>
+                  <div className="mm-node-head"><Sparkles size={15} /> <strong>{tr('Briefing')}</strong></div>
                   <ul>
-                    <li><span>Dor:</span> <b>{cleanClientText(d.pain) || 'Mapear dor principal'}</b></li>
-                    <li><span>Objeção:</span> <b>{cleanClientText(d.objections) || 'Nenhuma registrada'}</b></li>
-                    <li><span>Próximo passo:</span> <b>{cleanClientText(d.nextStep) || 'Definir próximo contato'}</b></li>
-                    <li><span>Produto ideal:</span> <b>{recommendedProduct?.name || 'Sob medida'}</b></li>
+                    <li><span>{tr('Dor:')}</span> <b>{cleanClientText(d.pain) || tr('Mapear dor principal')}</b></li>
+                    <li><span>{tr('Objeção:')}</span> <b>{cleanClientText(d.objections) || tr('Nenhuma registrada')}</b></li>
+                    <li><span>{tr('Próximo passo:')}</span> <b>{cleanClientText(d.nextStep) || tr('Definir próximo contato')}</b></li>
+                    <li><span>{tr('Produto ideal:')}</span> <b>{recommendedProduct?.name || tr('Sob medida')}</b></li>
                   </ul>
                 </button>
                 <button type="button" className="mm-node" onClick={() => setTab('interacoes')}>
-                  <div className="mm-node-head"><Calendar size={15} /> <strong>Contato</strong></div>
+                  <div className="mm-node-head"><Calendar size={15} /> <strong>{tr('Contato')}</strong></div>
                   <ul>
-                    <li><span>Mensagens:</span> <b className="mono">{messages.length}</b></li>
-                    <li><span>Reuniões:</span> <b className="mono">{meetings.length}</b></li>
-                    <li><span>Última msg:</span> <b>{relTime(c.last_message_at || c.created_at)}</b></li>
-                    <li><span>Tags:</span> <b>{tags.length ? tags.slice(0, 3).map((t) => `#${t}`).join(' ') : 'Sem tags'}</b></li>
+                    <li><span>{tr('Mensagens:')}</span> <b className="mono">{messages.length}</b></li>
+                    <li><span>{tr('Reuniões:')}</span> <b className="mono">{meetings.length}</b></li>
+                    <li><span>{tr('Última msg:')}</span> <b>{relTime(c.last_message_at || c.created_at)}</b></li>
+                    <li><span>{tr('Tags:')}</span> <b>{tags.length ? tags.slice(0, 3).map((t) => `#${t}`).join(' ') : tr('Sem tags')}</b></li>
                   </ul>
                 </button>
           </section>
@@ -646,14 +647,14 @@ export function CustomerSheet360({
             <section className="trk-panel">
               <div className="cli360-section-head">
                 <div>
-                  <h3>Checklist & Notas do Cliente</h3>
-                  <p>Ações pendentes e resumo comercial rápido.</p>
+                  <h3>{tr('Checklist & Notas do Cliente')}</h3>
+                  <p>{tr('Ações pendentes e resumo comercial rápido.')}</p>
                 </div>
               </div>
 
               {c.notes && (
                 <div className="cli360-note-box">
-                  <strong>Resumo / Anotações</strong>
+                  <strong>{tr('Resumo / Anotações')}</strong>
                   <p>{cleanClientText(c.notes)}</p>
                 </div>
               )}
@@ -663,15 +664,15 @@ export function CustomerSheet360({
                   className="input"
                   value={newTask}
                   onChange={(e) => setNewTask(e.target.value)}
-                  placeholder="Adicionar próxima ação (ex.: enviar contrato, ligar quinta)…"
+                  placeholder={tr('Adicionar próxima ação (ex.: enviar contrato, ligar quinta)…')}
                 />
                 <button type="submit" className="btn" disabled={saving || !newTask.trim()}>
-                  <Plus size={14} /> Adicionar
+                  <Plus size={14} /> {tr('Adicionar')}
                 </button>
               </form>
 
               {checklist.length === 0 ? (
-                <p className="cli-d-muted">Nenhuma ação pendente registrada para este cliente.</p>
+                <p className="cli-d-muted">{tr('Nenhuma ação pendente registrada para este cliente.')}</p>
               ) : (
                 <ul className="cli360-checklist">
                   {checklist.map((it, idx) => (
@@ -680,7 +681,7 @@ export function CustomerSheet360({
                         {it.done ? <CheckCircle2 size={16} /> : <Circle size={16} />}
                         <span>{it.text}</span>
                       </button>
-                      <button type="button" className="trk-icon-btn danger" onClick={() => removeChecklistItem(idx)} title="Remover">
+                      <button type="button" className="trk-icon-btn danger" onClick={() => removeChecklistItem(idx)} title={tr('Remover')}>
                         <Trash2 size={13} />
                       </button>
                     </li>
@@ -698,16 +699,16 @@ export function CustomerSheet360({
         <section className="trk-panel">
           <div className="cli360-section-head">
             <div>
-              <h3>Ficha Completa & Qualificação</h3>
-              <p>Todos os dados cadastrais, fiscais, endereço, redes, UTMs e dossiê comercial.</p>
+              <h3>{tr('Ficha Completa & Qualificação')}</h3>
+              <p>{tr('Todos os dados cadastrais, fiscais, endereço, redes, UTMs e dossiê comercial.')}</p>
             </div>
             {!editing ? (
               <button type="button" className="btn btn-acao" onClick={() => setEditing(true)}>
-                <Pencil size={14} /> Editar ficha completa
+                <Pencil size={14} /> {tr('Editar ficha completa')}
               </button>
             ) : (
               <div style={{ display: 'flex', gap: 8 }}>
-                <button type="button" className="btn" onClick={() => setEditing(false)}>Cancelar</button>
+                <button type="button" className="btn" onClick={() => setEditing(false)}>{tr('Cancelar')}</button>
                 <button
                   type="button"
                   className="btn btn-acao"
@@ -719,12 +720,12 @@ export function CustomerSheet360({
                         deal_value: Number(form.deal_value || 0),
                         tags: form.tags.split(',').map((t) => t.trim()).filter(Boolean),
                       },
-                      'Ficha completa salva.'
+                      tr('Ficha completa salva.')
                     );
                     if (ok) setEditing(false);
                   }}
                 >
-                  {saving ? 'Salvando…' : 'Salvar alterações'}
+                  {saving ? tr('Salvando…') : tr('Salvar alterações')}
                 </button>
               </div>
             )}
@@ -733,51 +734,51 @@ export function CustomerSheet360({
           {!editing ? (
             <div className="cli360-info-grid">
               <div className="cli360-info-card">
-                <h4><UserRound size={14} /> Identificação & Fiscal</h4>
+                <h4><UserRound size={14} /> {tr('Identificação & Fiscal')}</h4>
                 <dl>
-                  <dt>Nome / Razão Social</dt><dd>{cleanName(c.name)}</dd>
-                  <dt>Empresa / Fantasia</dt><dd>{d.company || '—'}</dd>
-                  <dt>CPF / CNPJ</dt><dd className="mono">{c.doc || '—'}</dd>
-                  <dt>WhatsApp / Telefone</dt><dd className="mono">{fmtPhone(c.phone)}</dd>
-                  <dt>E-mail</dt><dd>{c.email || '—'}</dd>
-                  <dt>Cargo / Decisor</dt><dd>{d.decisionMaker || d.role || '—'}</dd>
-                  <dt>Nicho / Segmento</dt><dd>{d.segment || c.niche || '—'}</dd>
-                  <dt>CNAE / Atividade</dt><dd>{cleanClientText(d.cnae) || '—'}</dd>
+                  <dt>{tr('Nome / Razão Social')}</dt><dd>{cleanName(c.name)}</dd>
+                  <dt>{tr('Empresa / Fantasia')}</dt><dd>{d.company || '—'}</dd>
+                  <dt>{tr('CPF / CNPJ')}</dt><dd className="mono">{c.doc || '—'}</dd>
+                  <dt>{tr('WhatsApp / Telefone')}</dt><dd className="mono">{fmtPhone(c.phone)}</dd>
+                  <dt>{tr('E-mail')}</dt><dd>{c.email || '—'}</dd>
+                  <dt>{tr('Cargo / Decisor')}</dt><dd>{d.decisionMaker || d.role || '—'}</dd>
+                  <dt>{tr('Nicho / Segmento')}</dt><dd>{d.segment || c.niche || '—'}</dd>
+                  <dt>{tr('CNAE / Atividade')}</dt><dd>{cleanClientText(d.cnae) || '—'}</dd>
                 </dl>
               </div>
 
               <div className="cli360-info-card">
-                <h4><MapPin size={14} /> Endereço & Presença Digital</h4>
+                <h4><MapPin size={14} /> {tr('Endereço & Presença Digital')}</h4>
                 <dl>
-                  <dt>Cidade / UF</dt><dd>{[c.city, d.state].filter(Boolean).join(' / ') || '—'}</dd>
-                  <dt>Endereço</dt><dd>{d.address || '—'}</dd>
-                  <dt>CEP</dt><dd className="mono">{d.cep || '—'}</dd>
-                  <dt>Website</dt><dd>{d.website || '—'}</dd>
-                  <dt>Instagram / Social</dt><dd>{d.instagram || '—'}</dd>
-                  <dt>Tags</dt><dd>{tags.length ? tags.map((t) => `#${t}`).join(' ') : '—'}</dd>
+                  <dt>{tr('Cidade / UF')}</dt><dd>{[c.city, d.state].filter(Boolean).join(' / ') || '—'}</dd>
+                  <dt>{tr('Endereço')}</dt><dd>{d.address || '—'}</dd>
+                  <dt>{tr('CEP')}</dt><dd className="mono">{d.cep || '—'}</dd>
+                  <dt>{tr('Website')}</dt><dd>{d.website || '—'}</dd>
+                  <dt>{tr('Instagram / Social')}</dt><dd>{d.instagram || '—'}</dd>
+                  <dt>{tr('Tags')}</dt><dd>{tags.length ? tags.map((t) => `#${t}`).join(' ') : '—'}</dd>
                 </dl>
               </div>
 
               <div className="cli360-info-card">
-                <h4><Sparkles size={14} /> Qualificação & Dossiê IA</h4>
+                <h4><Sparkles size={14} /> {tr('Qualificação & Dossiê IA')}</h4>
                 <dl>
-                  <dt>Dor / Necessidade</dt><dd>{cleanClientText(d.pain) || '—'}</dd>
-                  <dt>Resumo Comercial</dt><dd>{cleanClientText(d.summary) || '—'}</dd>
-                  <dt>Objeções</dt><dd>{cleanClientText(d.objections) || '—'}</dd>
-                  <dt>Próximo Passo</dt><dd>{cleanClientText(d.nextStep) || '—'}</dd>
-                  <dt>Orçamento / Deal</dt><dd className="mono">{d.budget || brl(Number(c.deal_value || 0))}</dd>
-                  <dt>Preferência Pagamento</dt><dd>{d.paymentPref || '—'}</dd>
+                  <dt>{tr('Dor / Necessidade')}</dt><dd>{cleanClientText(d.pain) || '—'}</dd>
+                  <dt>{tr('Resumo Comercial')}</dt><dd>{cleanClientText(d.summary) || '—'}</dd>
+                  <dt>{tr('Objeções')}</dt><dd>{cleanClientText(d.objections) || '—'}</dd>
+                  <dt>{tr('Próximo Passo')}</dt><dd>{cleanClientText(d.nextStep) || '—'}</dd>
+                  <dt>{tr('Orçamento / Deal')}</dt><dd className="mono">{d.budget || brl(Number(c.deal_value || 0))}</dd>
+                  <dt>{tr('Preferência Pagamento')}</dt><dd>{d.paymentPref || '—'}</dd>
                 </dl>
               </div>
 
               <div className="cli360-info-card">
-                <h4><Globe size={14} /> Origem & Rastreamento</h4>
+                <h4><Globe size={14} /> {tr('Origem & Rastreamento')}</h4>
                 {channel !== 'direct' ? (
                   <div className="cli-d-origin" style={{ marginBottom: 10 }}>
                     <ChannelMark channel={channel} size={36} />
                     <div>
                       <strong>{CHANNELS[channel].label}</strong>
-                      <span>{c.origin_campaign || 'sem campanha'}</span>
+                      <span>{c.origin_campaign || tr('sem campanha')}</span>
                     </div>
                   </div>
                 ) : (
@@ -787,7 +788,7 @@ export function CustomerSheet360({
                         key={o.source}
                         type="button"
                         className="cli-chip"
-                        onClick={() => patchCustomer({ origin_source: o.source, origin_medium: o.medium }, 'Origem registrada.')}
+                        onClick={() => patchCustomer({ origin_source: o.source, origin_medium: o.medium }, tr('Origem registrada.'))}
                       >
                         {o.label}
                       </button>
@@ -795,45 +796,45 @@ export function CustomerSheet360({
                   </div>
                 )}
                 <dl>
-                  <dt>utm_source</dt><dd className="mono">{c.origin_source || '—'}</dd>
-                  <dt>utm_medium</dt><dd className="mono">{c.origin_medium || '—'}</dd>
-                  <dt>utm_campaign</dt><dd className="mono">{c.origin_campaign || '—'}</dd>
-                  <dt>Anotações</dt><dd>{cleanClientText(c.notes) || '—'}</dd>
+                  {/* i18n-ignore */}<dt>utm_source</dt><dd className="mono">{c.origin_source || '—'}</dd>
+                  {/* i18n-ignore */}<dt>utm_medium</dt><dd className="mono">{c.origin_medium || '—'}</dd>
+                  {/* i18n-ignore */}<dt>utm_campaign</dt><dd className="mono">{c.origin_campaign || '—'}</dd>
+                  <dt>{tr('Anotações')}</dt><dd>{cleanClientText(c.notes) || '—'}</dd>
                 </dl>
               </div>
             </div>
           ) : (
             <div className="cli360-edit-grid">
-              <label className="trk-field"><span>Nome / Razão Social</span><input className="input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
-              <label className="trk-field"><span>Empresa / Nome Fantasia</span><input className="input" value={form.company} onChange={(e) => setForm({ ...form, company: e.target.value })} /></label>
-              <label className="trk-field"><span>CPF / CNPJ</span><input className="input mono" value={form.doc} onChange={(e) => setForm({ ...form, doc: e.target.value })} /></label>
-              <label className="trk-field"><span>WhatsApp / Telefone</span><input className="input mono" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></label>
-              <label className="trk-field"><span>E-mail</span><input className="input" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></label>
-              <label className="trk-field"><span>Cargo / Decisor</span><input className="input" value={form.decisionMaker} onChange={(e) => setForm({ ...form, decisionMaker: e.target.value })} placeholder="Ex.: Sócio-diretor" /></label>
-              <label className="trk-field"><span>Cidade</span><input className="input" value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} /></label>
-              <label className="trk-field"><span>UF / Estado</span><input className="input" maxLength={2} value={form.state} onChange={(e) => setForm({ ...form, state: e.target.value.toUpperCase() })} placeholder="SP" /></label>
+              <label className="trk-field"><span>{tr('Nome / Razão Social')}</span><input className="input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
+              <label className="trk-field"><span>{tr('Empresa / Nome Fantasia')}</span><input className="input" value={form.company} onChange={(e) => setForm({ ...form, company: e.target.value })} /></label>
+              <label className="trk-field"><span>{tr('CPF / CNPJ')}</span><input className="input mono" value={form.doc} onChange={(e) => setForm({ ...form, doc: e.target.value })} /></label>
+              <label className="trk-field"><span>{tr('WhatsApp / Telefone')}</span><input className="input mono" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></label>
+              <label className="trk-field"><span>{tr('E-mail')}</span><input className="input" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></label>
+              <label className="trk-field"><span>{tr('Cargo / Decisor')}</span><input className="input" value={form.decisionMaker} onChange={(e) => setForm({ ...form, decisionMaker: e.target.value })} placeholder={tr('Ex.: Sócio-diretor')} /></label>
+              <label className="trk-field"><span>{tr('Cidade')}</span><input className="input" value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} /></label>
+              <label className="trk-field"><span>{tr('UF / Estado')}</span><input className="input" maxLength={2} value={form.state} onChange={(e) => setForm({ ...form, state: e.target.value.toUpperCase() })} placeholder="SP" /></label>
               <label className="trk-field">
-                <span>CEP</span>
+                <span>{tr('CEP')}</span>
                 <input className="input mono" inputMode="numeric" autoComplete="postal-code" placeholder="00000-000" value={form.cep} onChange={(e) => mudarCep(e.target.value)} />
                 {cepStatus && <small className={`cli360-cep-status ${cepStatus.tipo}`} aria-live="polite">{cepStatus.texto}</small>}
               </label>
-              <label className="trk-field span-2"><span>Endereço completo</span><input className="input" value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} /></label>
-              <label className="trk-field"><span>Nicho / Segmento</span><input className="input" value={form.segment || form.niche} onChange={(e) => setForm({ ...form, segment: e.target.value, niche: e.target.value })} /></label>
-              <label className="trk-field"><span>CNAE / Atividade</span><input className="input" value={form.cnae} onChange={(e) => setForm({ ...form, cnae: e.target.value })} /></label>
-              <label className="trk-field"><span>Website</span><input className="input" value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} placeholder="https://…" /></label>
-              <label className="trk-field"><span>Instagram / Social</span><input className="input" value={form.instagram} onChange={(e) => setForm({ ...form, instagram: e.target.value })} placeholder="@empresa" /></label>
-              <label className="trk-field"><span>Valor do negócio (R$)</span><input className="input mono" type="number" min="0" step="0.01" value={form.deal_value} onChange={(e) => setForm({ ...form, deal_value: e.target.value })} /></label>
-              <label className="trk-field"><span>Orçamento estimado</span><input className="input" value={form.budget} onChange={(e) => setForm({ ...form, budget: e.target.value })} placeholder="Ex.: R$ 3.000/mês" /></label>
-              <label className="trk-field"><span>Preferência de pagamento</span><input className="input" value={form.paymentPref} onChange={(e) => setForm({ ...form, paymentPref: e.target.value })} placeholder="Pix, Cartão, Boleto…" /></label>
-              <label className="trk-field"><span>utm_source</span><input className="input mono" value={form.origin_source} onChange={(e) => setForm({ ...form, origin_source: e.target.value })} /></label>
-              <label className="trk-field"><span>utm_medium</span><input className="input mono" value={form.origin_medium} onChange={(e) => setForm({ ...form, origin_medium: e.target.value })} /></label>
-              <label className="trk-field"><span>Campanha</span><input className="input" value={form.origin_campaign} onChange={(e) => setForm({ ...form, origin_campaign: e.target.value })} /></label>
-              <label className="trk-field span-3"><span>Tags (separadas por vírgula)</span><input className="input" value={form.tags} onChange={(e) => setForm({ ...form, tags: e.target.value })} /></label>
-              <label className="trk-field span-3"><span>Dor / Necessidade principal</span><textarea className="textarea" rows={2} value={form.pain} onChange={(e) => setForm({ ...form, pain: e.target.value })} /></label>
-              <label className="trk-field span-3"><span>Resumo do dossiê</span><textarea className="textarea" rows={2} value={form.summary} onChange={(e) => setForm({ ...form, summary: e.target.value })} /></label>
-              <label className="trk-field span-2"><span>Objeções mapeadas</span><input className="input" value={form.objections} onChange={(e) => setForm({ ...form, objections: e.target.value })} /></label>
-              <label className="trk-field"><span>Próximo passo</span><input className="input" value={form.nextStep} onChange={(e) => setForm({ ...form, nextStep: e.target.value })} /></label>
-              <label className="trk-field span-3"><span>Anotações internas</span><textarea className="textarea" rows={3} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></label>
+              <label className="trk-field span-2"><span>{tr('Endereço completo')}</span><input className="input" value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} /></label>
+              <label className="trk-field"><span>{tr('Nicho / Segmento')}</span><input className="input" value={form.segment || form.niche} onChange={(e) => setForm({ ...form, segment: e.target.value, niche: e.target.value })} /></label>
+              <label className="trk-field"><span>{tr('CNAE / Atividade')}</span><input className="input" value={form.cnae} onChange={(e) => setForm({ ...form, cnae: e.target.value })} /></label>
+              <label className="trk-field"><span>{tr('Website')}</span><input className="input" value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} placeholder="https://…" /></label>
+              <label className="trk-field"><span>{tr('Instagram / Social')}</span><input className="input" value={form.instagram} onChange={(e) => setForm({ ...form, instagram: e.target.value })} placeholder={tr('@empresa')} /></label>
+              <label className="trk-field"><span>{tr('Valor do negócio (R$)')}</span><input className="input mono" type="number" min="0" step="0.01" value={form.deal_value} onChange={(e) => setForm({ ...form, deal_value: e.target.value })} /></label>
+              <label className="trk-field"><span>{tr('Orçamento estimado')}</span><input className="input" value={form.budget} onChange={(e) => setForm({ ...form, budget: e.target.value })} placeholder={tr('Ex.: R$ 3.000/mês')} /></label>
+              <label className="trk-field"><span>{tr('Preferência de pagamento')}</span><input className="input" value={form.paymentPref} onChange={(e) => setForm({ ...form, paymentPref: e.target.value })} placeholder={tr('Pix, Cartão, Boleto…')} /></label>
+              <label className="trk-field">{/* i18n-ignore */}<span>utm_source</span><input className="input mono" value={form.origin_source} onChange={(e) => setForm({ ...form, origin_source: e.target.value })} /></label>
+              <label className="trk-field">{/* i18n-ignore */}<span>utm_medium</span><input className="input mono" value={form.origin_medium} onChange={(e) => setForm({ ...form, origin_medium: e.target.value })} /></label>
+              <label className="trk-field"><span>{tr('Campanha')}</span><input className="input" value={form.origin_campaign} onChange={(e) => setForm({ ...form, origin_campaign: e.target.value })} /></label>
+              <label className="trk-field span-3"><span>{tr('Tags (separadas por vírgula)')}</span><input className="input" value={form.tags} onChange={(e) => setForm({ ...form, tags: e.target.value })} /></label>
+              <label className="trk-field span-3"><span>{tr('Dor / Necessidade principal')}</span><textarea className="textarea" rows={2} value={form.pain} onChange={(e) => setForm({ ...form, pain: e.target.value })} /></label>
+              <label className="trk-field span-3"><span>{tr('Resumo do dossiê')}</span><textarea className="textarea" rows={2} value={form.summary} onChange={(e) => setForm({ ...form, summary: e.target.value })} /></label>
+              <label className="trk-field span-2"><span>{tr('Objeções mapeadas')}</span><input className="input" value={form.objections} onChange={(e) => setForm({ ...form, objections: e.target.value })} /></label>
+              <label className="trk-field"><span>{tr('Próximo passo')}</span><input className="input" value={form.nextStep} onChange={(e) => setForm({ ...form, nextStep: e.target.value })} /></label>
+              <label className="trk-field span-3"><span>{tr('Anotações internas')}</span><textarea className="textarea" rows={3} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></label>
             </div>
           )}
         </section>
@@ -849,15 +850,15 @@ export function CustomerSheet360({
           <section className="trk-panel">
             <div className="cli360-section-head">
               <div>
-                <h3>Pedidos ({liveOrders.length})</h3>
-                <p>Compras e serviços registrados para este cliente.</p>
+                <h3>{tr('Pedidos ({{n}})', { n: liveOrders.length })}</h3>
+                <p>{tr('Compras e serviços registrados para este cliente.')}</p>
               </div>
               <button type="button" className="btn" onClick={() => newOrderFor(c.name)}>
-                <Plus size={14} /> Novo pedido
+                <Plus size={14} /> {tr('Novo pedido')}
               </button>
             </div>
             {liveOrders.length === 0 ? (
-              <p className="cli-d-muted">Nenhum pedido registrado ainda.</p>
+              <p className="cli-d-muted">{tr('Nenhum pedido registrado ainda.')}</p>
             ) : (
               <ul className="cli-d-orders">
                 {liveOrders.map((o) => (
@@ -865,7 +866,7 @@ export function CustomerSheet360({
                     <span className="cli-d-oico"><ShoppingBag size={14} /></span>
                     <div>
                       <strong>{o.item_name}</strong>
-                      <span>{o.quantity}× · {new Date(o.created_at).toLocaleDateString('pt-BR')} · {o.op_stage || 'registrado'}</span>
+                      <span>{o.quantity}× · {new Date(o.created_at).toLocaleDateString(dateLocale())} · {o.op_stage || tr('registrado')}</span>
                     </div>
                     <b className="mono">{brl(o.total_amount)}</b>
                   </li>
@@ -877,17 +878,17 @@ export function CustomerSheet360({
           <section className="trk-panel">
             <div className="cli360-section-head">
               <div>
-                <h3>Propostas, Contratos & Avisos ({proposals.length})</h3>
-                <p>Documentos A4 vinculados a este cliente.</p>
+                <h3>{tr('Propostas, Contratos & Avisos ({{n}})', { n: proposals.length })}</h3>
+                <p>{tr('Documentos A4 vinculados a este cliente.')}</p>
               </div>
               {openProposals && (
                 <button type="button" className="btn" onClick={openProposals}>
-                  <Briefcase size={14} /> Abrir Propostas
+                  <Briefcase size={14} /> {tr('Abrir Propostas')}
                 </button>
               )}
             </div>
             {proposals.length === 0 ? (
-              <p className="cli-d-muted">Nenhuma proposta, contrato ou aviso gerado ainda.</p>
+              <p className="cli-d-muted">{tr('Nenhuma proposta, contrato ou aviso gerado ainda.')}</p>
             ) : (
               <ul className="cli-d-orders">
                 {proposals.map((p) => (
@@ -896,10 +897,10 @@ export function CustomerSheet360({
                     <div>
                       <strong>{p.title}</strong>
                       <span>
-                        {DOC_TYPE_LABEL[p.doc_type || 'proposta'] || 'Documento'} · {PROP_STATUS_LABEL[p.status] || p.status} · {new Date(p.created_at).toLocaleDateString('pt-BR')}
+                        {DOC_TYPE_LABEL[p.doc_type || 'proposta'] || tr('Documento')} · {PROP_STATUS_LABEL[p.status] || p.status} · {new Date(p.created_at).toLocaleDateString(dateLocale())}
                       </span>
                     </div>
-                    <b className="mono">{p.doc_type === 'aviso' && !p.amount ? 'Comunicado' : brl(p.amount)}</b>
+                    <b className="mono">{p.doc_type === 'aviso' && !p.amount ? tr('Comunicado') : brl(p.amount)}</b>
                   </li>
                 ))}
               </ul>
@@ -914,12 +915,12 @@ export function CustomerSheet360({
         <div className="cli360-historico">
           <LinhaDoTempoCliente clienteId={c.id} />
           <details className="cli360-atividade">
-            <summary>Atividade: pedidos, propostas, reuniões e conversas</summary>
+            <summary>{tr('Atividade: pedidos, propostas, reuniões e conversas')}</summary>
             <section className="trk-panel">
               <div className="cli360-section-head">
                 <div>
-                  <h3>Linha do Tempo Unificada</h3>
-                  <p>Origem, pedidos, propostas, reuniões e interações em ordem cronológica.</p>
+                  <h3>{tr('Linha do Tempo Unificada')}</h3>
+                  <p>{tr('Origem, pedidos, propostas, reuniões e interações em ordem cronológica.')}</p>
                 </div>
               </div>
               <ol className="cli-d-timeline">
@@ -931,7 +932,7 @@ export function CustomerSheet360({
                       {ev.sub && <span>{cleanClientText(ev.sub)}</span>}
                     </div>
                     <time className="mono">
-                      <CalendarClock size={11} /> {new Date(ev.at).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' }).replace('.', '')}
+                      <CalendarClock size={11} /> {new Date(ev.at).toLocaleDateString(dateLocale(), { day: '2-digit', month: 'short' }).replace('.', '')}
                     </time>
                   </li>
                 ))}
@@ -946,22 +947,22 @@ export function CustomerSheet360({
           <section className="trk-panel">
             <div className="cli360-section-head">
               <div>
-                <h3>Últimas Conversas ({messages.length})</h3>
-                <p>Histórico recente do WhatsApp sincronizado.</p>
+                <h3>{tr('Últimas Conversas ({{n}})', { n: messages.length })}</h3>
+                <p>{tr('Histórico recente do WhatsApp sincronizado.')}</p>
               </div>
               <button type="button" className="btn btn-acao" onClick={() => openChat(c.id)}>
-                <MessageSquare size={14} /> Abrir chat completo
+                <MessageSquare size={14} /> {tr('Abrir chat completo')}
               </button>
             </div>
             {messages.length === 0 ? (
-              <p className="cli-d-muted">Nenhuma mensagem registrada para este contato.</p>
+              <p className="cli-d-muted">{tr('Nenhuma mensagem registrada para este contato.')}</p>
             ) : (
               <div className="cli360-msgs">
                 {messages.slice(-15).map((m) => (
                   <div key={m.id} className={`cli360-msg ${m.sender === 'client' ? 'in' : 'out'}`}>
                     <div className="cli360-msg-meta">
-                      <strong>{m.sender === 'client' ? cleanName(c.name) : m.agent_name || 'Equipe'}</strong>
-                      <span className="mono">{new Date(m.created_at).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span>
+                      <strong>{m.sender === 'client' ? cleanName(c.name) : m.agent_name || tr('Equipe')}</strong>
+                      <span className="mono">{new Date(m.created_at).toLocaleString(dateLocale(), { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span>
                     </div>
                     <p>{cleanClientText(m.body)}</p>
                   </div>
@@ -973,12 +974,12 @@ export function CustomerSheet360({
           <section className="trk-panel">
             <div className="cli360-section-head">
               <div>
-                <h3>Reuniões ({meetings.length})</h3>
-                <p>Agenda comercial e encontros registrados.</p>
+                <h3>{tr('Reuniões ({{n}})', { n: meetings.length })}</h3>
+                <p>{tr('Agenda comercial e encontros registrados.')}</p>
               </div>
             </div>
             {meetings.length === 0 ? (
-              <p className="cli-d-muted">Nenhuma reunião agendada para este cliente.</p>
+              <p className="cli-d-muted">{tr('Nenhuma reunião agendada para este cliente.')}</p>
             ) : (
               <ul className="cli-d-orders">
                 {meetings.map((m) => (
@@ -987,12 +988,12 @@ export function CustomerSheet360({
                     <div>
                       <strong>{m.title}</strong>
                       <span>
-                        {new Date(m.scheduled_at).toLocaleString('pt-BR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })} · {m.status || 'agendada'}
+                        {new Date(m.scheduled_at).toLocaleString(dateLocale(), { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })} · {m.status || tr('agendada')}
                       </span>
                     </div>
                     {m.meet_url && (
                       <a className="btn btn-quieto" href={m.meet_url} target="_blank" rel="noreferrer">
-                        Entrar <ExternalLink size={12} />
+                        {tr('Entrar')} <ExternalLink size={12} />
                       </a>
                     )}
                   </li>

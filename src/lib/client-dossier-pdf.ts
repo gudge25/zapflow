@@ -1,6 +1,7 @@
 import { buildA4ThemeCss, getA4Theme, type A4ThemeId } from './a4-layout-themes';
 import { escapeHtml, openHtmlPrintWindow } from './proposal-a4';
 import type { Contact, MeetingItem, OrderItem, ProposalItem } from '../types';
+import { tr, dateLocale } from '../i18n';
 
 export type Client360Message = {
   id: string;
@@ -28,31 +29,31 @@ export type Client360Payload = {
 };
 
 const STAGE_LABEL: Record<string, string> = {
-  novo: 'Novo',
-  qualificacao: 'Em análise',
-  proposta: 'Proposta',
-  reuniao: 'Reunião',
-  fechado: 'Fechado',
-  perdido: 'Perdido',
+  novo: tr('Novo'),
+  qualificacao: tr('Em análise'),
+  proposta: tr('Proposta'),
+  reuniao: tr('Reunião'),
+  fechado: tr('Fechado'),
+  perdido: tr('Perdido'),
 };
 
 const DOC_TYPE_LABEL: Record<string, string> = {
-  proposta: 'Proposta',
-  contrato: 'Contrato',
-  aviso: 'Aviso',
+  proposta: tr('Proposta'),
+  contrato: tr('Contrato'),
+  aviso: tr('Aviso'),
 };
 
 const PROP_STATUS_LABEL: Record<string, string> = {
-  draft: 'Rascunho',
-  sent: 'Enviado',
-  accepted: 'Aceito',
-  rejected: 'Recusado',
+  draft: tr('Rascunho'),
+  sent: tr('Enviado'),
+  accepted: tr('Aceito'),
+  rejected: tr('Recusado'),
 };
 
 const TEMP_LABEL: Record<string, string> = {
-  frio: 'Frio',
-  morno: 'Morno',
-  quente: 'Quente',
+  frio: tr('Frio'),
+  morno: tr('Morno'),
+  quente: tr('Quente'),
   vip: 'VIP',
 };
 
@@ -64,14 +65,14 @@ function fmtDate(iso?: string | null): string {
   if (!iso) return '—';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return String(iso);
-  return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  return d.toLocaleDateString(dateLocale(), { day: '2-digit', month: '2-digit', year: 'numeric' });
 }
 
 function fmtDateTime(iso?: string | null): string {
   if (!iso) return '—';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return String(iso);
-  return d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  return d.toLocaleString(dateLocale(), { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 }
 
 export function cleanClientText(raw?: string | null): string {
@@ -86,8 +87,8 @@ export function buildClient360PrintHtml(payload: Client360Payload, themeId: A4Th
   const c = payload.contact;
   const d = (c.dossier || {}) as Record<string, any>;
   const sysName = payload.systemConfig?.systemName || 'ZapFlow OS';
-  const opName = payload.systemConfig?.operatorName || 'Equipe Comercial';
-  const nowStr = new Date().toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  const opName = payload.systemConfig?.operatorName || tr('Equipe Comercial');
+  const nowStr = new Date().toLocaleString(dateLocale(), { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
   const pipelineVal = payload.proposals
     .filter((p) => ['draft', 'sent'].includes(p.status))
     .reduce((s, p) => s + Number(p.amount || 0), 0);
@@ -95,75 +96,75 @@ export function buildClient360PrintHtml(payload: Client360Payload, themeId: A4Th
   const tags: string[] = Array.isArray(d.tags) ? d.tags : [];
 
   const profileRows: [string, string][] = [
-    ['Nome / Razão Social', cleanClientText(c.name) || '—'],
-    ['Empresa / Fantasia', cleanClientText(d.company) || '—'],
-    ['CPF / CNPJ', cleanClientText(c.doc) || '—'],
-    ['WhatsApp / Telefone', cleanClientText(c.phone) || '—'],
-    ['E-mail', cleanClientText(c.email) || '—'],
-    ['Cargo / Decisor', cleanClientText(d.decisionMaker || d.role) || '—'],
-    ['Cidade / UF', [cleanClientText(c.city), cleanClientText(d.state)].filter(Boolean).join(' / ') || '—'],
-    ['Endereço / CEP', [cleanClientText(d.address), cleanClientText(d.cep)].filter(Boolean).join(' · ') || '—'],
-    ['Nicho / Segmento', cleanClientText(d.segment || c.niche) || '—'],
-    ['CNAE / Atividade', cleanClientText(d.cnae) || '—'],
-    ['Site / Instagram', [cleanClientText(d.website), cleanClientText(d.instagram)].filter(Boolean).join(' · ') || '—'],
-    ['Origem / Campanha', [payload.channelLabel, cleanClientText(c.origin_source), cleanClientText(c.origin_campaign)].filter(Boolean).join(' · ') || 'Direto'],
-    ['Preferência Pagamento', cleanClientText(d.paymentPref) || '—'],
-    ['Orçamento Estimado', cleanClientText(d.budget) || (Number(c.deal_value) > 0 ? brl(Number(c.deal_value)) : '—')],
+    [tr('Nome / Razão Social'), cleanClientText(c.name) || '—'],
+    [tr('Empresa / Fantasia'), cleanClientText(d.company) || '—'],
+    [tr('CPF / CNPJ'), cleanClientText(c.doc) || '—'],
+    [tr('WhatsApp / Telefone'), cleanClientText(c.phone) || '—'],
+    [tr('E-mail'), cleanClientText(c.email) || '—'],
+    [tr('Cargo / Decisor'), cleanClientText(d.decisionMaker || d.role) || '—'],
+    [tr('Cidade / UF'), [cleanClientText(c.city), cleanClientText(d.state)].filter(Boolean).join(' / ') || '—'],
+    [tr('Endereço / CEP'), [cleanClientText(d.address), cleanClientText(d.cep)].filter(Boolean).join(' · ') || '—'],
+    [tr('Nicho / Segmento'), cleanClientText(d.segment || c.niche) || '—'],
+    [tr('CNAE / Atividade'), cleanClientText(d.cnae) || '—'],
+    [tr('Site / Instagram'), [cleanClientText(d.website), cleanClientText(d.instagram)].filter(Boolean).join(' · ') || '—'],
+    [tr('Origem / Campanha'), [payload.channelLabel, cleanClientText(c.origin_source), cleanClientText(c.origin_campaign)].filter(Boolean).join(' · ') || tr('Direto')],
+    [tr('Preferência Pagamento'), cleanClientText(d.paymentPref) || '—'],
+    [tr('Orçamento Estimado'), cleanClientText(d.budget) || (Number(c.deal_value) > 0 ? brl(Number(c.deal_value)) : '—')],
   ];
 
   const mindMapPillars = [
     {
-      title: '1. Perfil & Fiscal',
+      title: tr('1. Perfil & Fiscal'),
       items: [
-        c.doc ? `Doc: ${cleanClientText(c.doc)}` : 'CPF/CNPJ não informado',
-        c.city ? `Local: ${cleanClientText(c.city)}` : 'Cidade não informada',
-        c.email ? `E-mail: ${cleanClientText(c.email)}` : 'E-mail não informado',
-        d.cnae ? `CNAE: ${cleanClientText(d.cnae)}` : `Nicho: ${cleanClientText(c.niche) || 'Geral'}`,
+        c.doc ? tr('Doc: {{doc}}', { doc: cleanClientText(c.doc) }) : tr('CPF/CNPJ não informado'),
+        c.city ? tr('Local: {{cidade}}', { cidade: cleanClientText(c.city) }) : tr('Cidade não informada'),
+        c.email ? tr('E-mail: {{email}}', { email: cleanClientText(c.email) }) : tr('E-mail não informado'),
+        d.cnae ? `CNAE: ${cleanClientText(d.cnae)}` : tr('Nicho: {{nicho}}', { nicho: cleanClientText(c.niche) || tr('Geral') }),
       ],
     },
     {
-      title: '2. Origem & Rastreamento',
+      title: tr('2. Origem & Rastreamento'),
       items: [
-        `Canal: ${payload.channelLabel}`,
-        c.origin_source ? `utm_source: ${cleanClientText(c.origin_source)}` : 'Sem utm_source',
-        c.origin_medium ? `utm_medium: ${cleanClientText(c.origin_medium)}` : 'Sem utm_medium',
-        c.origin_campaign ? `Campanha: ${cleanClientText(c.origin_campaign)}` : `Entrada: ${fmtDate(c.created_at)}`,
+        tr('Canal: {{canal}}', { canal: payload.channelLabel }),
+        c.origin_source ? `utm_source: ${cleanClientText(c.origin_source)}` : tr('Sem utm_source'),
+        c.origin_medium ? `utm_medium: ${cleanClientText(c.origin_medium)}` : tr('Sem utm_medium'),
+        c.origin_campaign ? tr('Campanha: {{campanha}}', { campanha: cleanClientText(c.origin_campaign) }) : tr('Entrada: {{data}}', { data: fmtDate(c.created_at) }),
       ],
     },
     {
-      title: '3. Dossiê IA & Dores',
+      title: tr('3. Dossiê IA & Dores'),
       items: [
-        d.pain ? `Dor: ${cleanClientText(d.pain)}` : 'Dor principal não registrada',
-        d.objections ? `Objeção: ${cleanClientText(d.objections)}` : 'Sem objeções mapeadas',
-        d.nextStep ? `Próximo passo: ${cleanClientText(d.nextStep)}` : 'Definir próximo passo',
-        payload.recommendedProduct ? `Produto sugerido: ${payload.recommendedProduct.name}` : `Temperatura: ${TEMP_LABEL[d.temperature] || 'Morno'}`,
+        d.pain ? tr('Dor: {{dor}}', { dor: cleanClientText(d.pain) }) : tr('Dor principal não registrada'),
+        d.objections ? tr('Objeção: {{objecao}}', { objecao: cleanClientText(d.objections) }) : tr('Sem objeções mapeadas'),
+        d.nextStep ? tr('Próximo passo: {{passo}}', { passo: cleanClientText(d.nextStep) }) : tr('Definir próximo passo'),
+        payload.recommendedProduct ? tr('Produto sugerido: {{produto}}', { produto: payload.recommendedProduct.name }) : tr('Temperatura: {{temperatura}}', { temperatura: TEMP_LABEL[d.temperature] || tr('Morno') }),
       ],
     },
     {
-      title: '4. Financeiro & Pedidos',
+      title: tr('4. Financeiro & Pedidos'),
       items: [
-        `Total gasto (LTV): ${brl(payload.revenue)}`,
-        `Ticket médio: ${payload.ticket > 0 ? brl(payload.ticket) : '—'}`,
-        `Pedidos registrados: ${payload.orders.length}`,
-        `Negócio no funil: ${brl(Number(c.deal_value || 0))}`,
+        tr('Total gasto (LTV): {{valor}}', { valor: brl(payload.revenue) }),
+        tr('Ticket médio: {{valor}}', { valor: payload.ticket > 0 ? brl(payload.ticket) : '—' }),
+        tr('Pedidos registrados: {{n}}', { n: payload.orders.length }),
+        tr('Negócio no funil: {{valor}}', { valor: brl(Number(c.deal_value || 0)) }),
       ],
     },
     {
-      title: '5. Documentos A4',
+      title: tr('5. Documentos A4'),
       items: [
-        `Total de documentos: ${payload.proposals.length}`,
-        `Em aberto: ${brl(pipelineVal)}`,
-        payload.proposals[0] ? `Último: ${cleanClientText(payload.proposals[0].title)}` : 'Nenhuma proposta/contrato gerado',
-        `Etapa atual: ${STAGE_LABEL[c.stage] || c.stage}`,
+        tr('Total de documentos: {{n}}', { n: payload.proposals.length }),
+        tr('Em aberto: {{valor}}', { valor: brl(pipelineVal) }),
+        payload.proposals[0] ? tr('Último: {{titulo}}', { titulo: cleanClientText(payload.proposals[0].title) }) : tr('Nenhuma proposta/contrato gerado'),
+        tr('Etapa atual: {{etapa}}', { etapa: STAGE_LABEL[c.stage] || c.stage }),
       ],
     },
     {
-      title: '6. Relacionamento & Agenda',
+      title: tr('6. Relacionamento & Agenda'),
       items: [
-        `Mensagens trocadas: ${payload.messages.length}`,
-        `Reuniões: ${payload.meetings.length}`,
-        `Última interação: ${fmtDate(c.last_message_at || c.created_at)}`,
-        tags.length ? `Tags: ${tags.map((t) => `#${t}`).join(' ')}` : 'Sem tags cadastradas',
+        tr('Mensagens trocadas: {{n}}', { n: payload.messages.length }),
+        tr('Reuniões: {{n}}', { n: payload.meetings.length }),
+        tr('Última interação: {{data}}', { data: fmtDate(c.last_message_at || c.created_at) }),
+        tags.length ? tr('Tags: {{tags}}', { tags: tags.map((t) => `#${t}`).join(' ') }) : tr('Sem tags cadastradas'),
       ],
     },
   ];
@@ -174,45 +175,45 @@ export function buildClient360PrintHtml(payload: Client360Payload, themeId: A4Th
           (o) => `<tr>
             <td><strong>${escapeHtml(cleanClientText(o.item_name))}</strong></td>
             <td style="text-align:center;">${Number(o.quantity || 1)}×</td>
-            <td>${escapeHtml(String(o.op_stage || 'registrado'))}</td>
+            <td>${escapeHtml(String(o.op_stage || tr('registrado')))}</td>
             <td>${fmtDate(o.created_at)}</td>
             <td style="text-align:right;font-weight:700;">${brl(Number(o.total_amount || 0))}</td>
           </tr>`
         )
         .join('')
-    : `<tr><td colspan="5" style="text-align:center;opacity:0.65;padding:12px;">Nenhum pedido registrado para este cliente.</td></tr>`;
+    : `<tr><td colspan="5" style="text-align:center;opacity:0.65;padding:12px;">${tr('Nenhum pedido registrado para este cliente.')}</td></tr>`;
 
   const proposalsRows = payload.proposals.length
     ? payload.proposals
         .map(
           (p) => `<tr>
-            <td><strong>${escapeHtml(DOC_TYPE_LABEL[p.doc_type || 'proposta'] || 'Documento')}</strong></td>
+            <td><strong>${escapeHtml(DOC_TYPE_LABEL[p.doc_type || 'proposta'] || tr('Documento'))}</strong></td>
             <td>${escapeHtml(cleanClientText(p.title))}</td>
             <td>${escapeHtml(PROP_STATUS_LABEL[p.status] || p.status)}</td>
             <td>${fmtDate(p.created_at)}</td>
-            <td style="text-align:right;font-weight:700;">${p.doc_type === 'aviso' && !p.amount ? 'Comunicado' : brl(Number(p.amount || 0))}</td>
+            <td style="text-align:right;font-weight:700;">${p.doc_type === 'aviso' && !p.amount ? tr('Comunicado') : brl(Number(p.amount || 0))}</td>
           </tr>`
         )
         .join('')
-    : `<tr><td colspan="5" style="text-align:center;opacity:0.65;padding:12px;">Nenhuma proposta, contrato ou aviso gerado ainda.</td></tr>`;
+    : `<tr><td colspan="5" style="text-align:center;opacity:0.65;padding:12px;">${tr('Nenhuma proposta, contrato ou aviso gerado ainda.')}</td></tr>`;
 
   const meetingsHtml = payload.meetings.length
     ? `<table class="a4-tbl">
-        <thead><tr><th>Reunião</th><th>Data / Hora</th><th>Status</th><th>Link / Observação</th></tr></thead>
+        <thead><tr><th>${tr('Reunião')}</th><th>${tr('Data / Hora')}</th><th>${tr('Status')}</th><th>${tr('Link / Observação')}</th></tr></thead>
         <tbody>
           ${payload.meetings
             .map(
               (m) => `<tr>
                 <td><strong>${escapeHtml(cleanClientText(m.title))}</strong></td>
                 <td>${fmtDateTime(m.scheduled_at)}</td>
-                <td>${escapeHtml(m.status || 'agendada')}</td>
+                <td>${escapeHtml(m.status || tr('agendada'))}</td>
                 <td>${escapeHtml(cleanClientText(m.meet_url || m.notes || '—'))}</td>
               </tr>`
             )
             .join('')}
         </tbody>
       </table>`
-    : `<p class="a4-empty">Nenhuma reunião agendada ou realizada.</p>`;
+    : `<p class="a4-empty">${tr('Nenhuma reunião agendada ou realizada.')}</p>`;
 
   const recentMsgs = payload.messages.slice(-10);
   const msgsHtml = recentMsgs.length
@@ -229,7 +230,7 @@ export function buildClient360PrintHtml(payload: Client360Payload, themeId: A4Th
           )
           .join('')}
       </div>`
-    : `<p class="a4-empty">Nenhuma conversa registrada no histórico local.</p>`;
+    : `<p class="a4-empty">${tr('Nenhuma conversa registrada no histórico local.')}</p>`;
 
   const timelineHtml = payload.timeline.length
     ? `<ol class="a4-tl">
@@ -242,13 +243,13 @@ export function buildClient360PrintHtml(payload: Client360Payload, themeId: A4Th
           )
           .join('')}
       </ol>`
-    : `<p class="a4-empty">Sem eventos na linha do tempo.</p>`;
+    : `<p class="a4-empty">${tr('Sem eventos na linha do tempo.')}</p>`;
 
   return `<!doctype html>
-<html lang="pt-BR">
+<html lang="${dateLocale()}">
 <head>
   <meta charset="utf-8" />
-  <title>Dossiê 360° — ${escapeHtml(cleanClientText(c.name))}</title>
+  <title>${escapeHtml(tr('Dossiê 360° — {{cliente}}', { cliente: cleanClientText(c.name) }))}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" />
   <style>
@@ -457,45 +458,45 @@ export function buildClient360PrintHtml(payload: Client360Payload, themeId: A4Th
 </head>
 <body>
   <div class="print-toolbar">
-    <span><strong>${escapeHtml(sysName)}</strong> · Dossiê 360° & Mapa Mental — ${escapeHtml(cleanClientText(c.name))} (Tema: ${escapeHtml(theme.name)})</span>
-    <button type="button" data-imprimir>Imprimir / Salvar PDF A4</button>
+    <span><strong>${escapeHtml(sysName)}</strong> · ${escapeHtml(tr('Dossiê 360° & Mapa Mental — {{cliente}} (Tema: {{tema}})', { cliente: cleanClientText(c.name), tema: theme.name }))}</span>
+    <button type="button" data-imprimir>${tr('Imprimir / Salvar PDF A4')}</button>
   </div>
 
   <main class="guia-themed-sheet">
     ${theme.sideBarColor ? '<div class="a4-sidebar-accent"></div>' : ''}
     <div class="a4-top-meta">
-      <strong>${escapeHtml(sysName)} · DOSSIÊ COMPLETO DO CLIENTE (360°)</strong>
-      <span>Emitido em ${escapeHtml(nowStr)} · Responsável: ${escapeHtml(opName)}</span>
+      <strong>${escapeHtml(sysName)} · ${tr('DOSSIÊ COMPLETO DO CLIENTE (360°)')}</strong>
+      <span>${escapeHtml(tr('Emitido em {{data}} · Responsável: {{nome}}', { data: nowStr, nome: opName }))}</span>
     </div>
 
     <div class="a4-banner">
       <div class="a4-banner-row">
         <div>
-          <div class="a4-banner-sub">FICHA EXECUTIVA & MAPA MENTAL · ID ${escapeHtml(c.id.toUpperCase())}</div>
+          <div class="a4-banner-sub">${tr('FICHA EXECUTIVA & MAPA MENTAL')} · ID ${escapeHtml(c.id.toUpperCase())}</div>
           <div class="a4-banner-title">${escapeHtml(cleanClientText(c.name))}</div>
           <div class="a4-badges">
             <span class="a4-pill">${escapeHtml(payload.statusLabel)}</span>
-            <span class="a4-pill">Etapa: ${escapeHtml(STAGE_LABEL[c.stage] || c.stage)}</span>
-            <span class="a4-pill">Temperatura: ${escapeHtml(TEMP_LABEL[d.temperature] || 'Morno')}</span>
-            <span class="a4-pill">Origem: ${escapeHtml(payload.channelLabel)}</span>
+            <span class="a4-pill">${escapeHtml(tr('Etapa: {{etapa}}', { etapa: STAGE_LABEL[c.stage] || c.stage }))}</span>
+            <span class="a4-pill">${escapeHtml(tr('Temperatura: {{temperatura}}', { temperatura: TEMP_LABEL[d.temperature] || tr('Morno') }))}</span>
+            <span class="a4-pill">${escapeHtml(tr('Origem: {{origem}}', { origem: payload.channelLabel }))}</span>
           </div>
         </div>
         <div style="text-align:right;font-size:8.5pt;opacity:0.9;">
           <div><strong>${escapeHtml(cleanClientText(c.phone))}</strong></div>
-          <div>${escapeHtml(cleanClientText(c.email) || 'Sem e-mail')}</div>
-          <div>${escapeHtml(cleanClientText(c.city) || 'Cidade não informada')}</div>
+          <div>${escapeHtml(cleanClientText(c.email) || tr('Sem e-mail'))}</div>
+          <div>${escapeHtml(cleanClientText(c.city) || tr('Cidade não informada'))}</div>
         </div>
       </div>
     </div>
 
     <div class="a4-kpi-4">
-      <div class="a4-meta-card"><span>Total gasto (LTV)</span><strong>${brl(payload.revenue)}</strong></div>
-      <div class="a4-meta-card"><span>Em aberto / Pipeline</span><strong>${brl(pipelineVal || Number(c.deal_value || 0))}</strong></div>
-      <div class="a4-meta-card"><span>Pedidos / Ticket</span><strong>${payload.orders.length} · ${payload.ticket > 0 ? brl(payload.ticket) : '—'}</strong></div>
-      <div class="a4-meta-card"><span>Docs / Interações</span><strong>${payload.proposals.length} docs · ${payload.messages.length} msgs</strong></div>
+      <div class="a4-meta-card"><span>${tr('Total gasto (LTV)')}</span><strong>${brl(payload.revenue)}</strong></div>
+      <div class="a4-meta-card"><span>${tr('Em aberto / Pipeline')}</span><strong>${brl(pipelineVal || Number(c.deal_value || 0))}</strong></div>
+      <div class="a4-meta-card"><span>${tr('Pedidos / Ticket')}</span><strong>${payload.orders.length} · ${payload.ticket > 0 ? brl(payload.ticket) : '—'}</strong></div>
+      <div class="a4-meta-card"><span>${tr('Docs / Interações')}</span><strong>${tr('{{docs}} docs · {{msgs}} msgs', { docs: payload.proposals.length, msgs: payload.messages.length })}</strong></div>
     </div>
 
-    <h3>Mapa Mental do Cliente (6 Pilares)</h3>
+    <h3>${tr('Mapa Mental do Cliente (6 Pilares)')}</h3>
     <div class="a4-mindmap">
       ${mindMapPillars
         .map(
@@ -508,7 +509,7 @@ export function buildClient360PrintHtml(payload: Client360Payload, themeId: A4Th
     </div>
 
     <div class="a4-section">
-      <h3>Dados Completos & Qualificação</h3>
+      <h3>${tr('Dados Completos & Qualificação')}</h3>
       <div class="a4-profile-grid">
         ${profileRows
           .map(
@@ -519,13 +520,13 @@ export function buildClient360PrintHtml(payload: Client360Payload, themeId: A4Th
     </div>
 
     <div class="a4-section">
-      <h3>Diagnóstico Comercial, Dossiê IA & Anotações</h3>
+      <h3>${tr('Diagnóstico Comercial, Dossiê IA & Anotações')}</h3>
       <div class="a4-callout">
-        <p style="margin:0 0 6px;"><strong>Resumo:</strong> ${escapeHtml(cleanClientText(d.summary) || 'Sem resumo registrado.')}</p>
-        <p style="margin:0 0 6px;"><strong>Dor / Necessidade:</strong> ${escapeHtml(cleanClientText(d.pain) || 'Não mapeada.')}</p>
-        <p style="margin:0 0 6px;"><strong>Objeções:</strong> ${escapeHtml(cleanClientText(d.objections) || 'Nenhuma objeção registrada.')}</p>
-        <p style="margin:0 0 6px;"><strong>Próximo Passo:</strong> ${escapeHtml(cleanClientText(d.nextStep) || 'Definir próximo contato.')}</p>
-        ${c.notes ? `<p style="margin:6px 0 0;padding-top:6px;border-top:1px solid ${theme.cardBorder};"><strong>Anotações Internas:</strong> ${escapeHtml(cleanClientText(c.notes))}</p>` : ''}
+        <p style="margin:0 0 6px;"><strong>${tr('Resumo:')}</strong> ${escapeHtml(cleanClientText(d.summary) || tr('Sem resumo registrado.'))}</p>
+        <p style="margin:0 0 6px;"><strong>${tr('Dor / Necessidade:')}</strong> ${escapeHtml(cleanClientText(d.pain) || tr('Não mapeada.'))}</p>
+        <p style="margin:0 0 6px;"><strong>${tr('Objeções:')}</strong> ${escapeHtml(cleanClientText(d.objections) || tr('Nenhuma objeção registrada.'))}</p>
+        <p style="margin:0 0 6px;"><strong>${tr('Próximo Passo:')}</strong> ${escapeHtml(cleanClientText(d.nextStep) || tr('Definir próximo contato.'))}</p>
+        ${c.notes ? `<p style="margin:6px 0 0;padding-top:6px;border-top:1px solid ${theme.cardBorder};"><strong>${tr('Anotações Internas:')}</strong> ${escapeHtml(cleanClientText(c.notes))}</p>` : ''}
       </div>
       ${
         checklist.length
@@ -537,39 +538,39 @@ export function buildClient360PrintHtml(payload: Client360Payload, themeId: A4Th
     </div>
 
     <div class="a4-section">
-      <h3>Pedidos & Histórico Financeiro (${payload.orders.length})</h3>
+      <h3>${tr('Pedidos & Histórico Financeiro ({{n}})', { n: payload.orders.length })}</h3>
       <table class="a4-tbl">
-        <thead><tr><th>Item / Serviço</th><th style="text-align:center;">Qtd</th><th>Etapa</th><th>Data</th><th style="text-align:right;">Total</th></tr></thead>
+        <thead><tr><th>${tr('Item / Serviço')}</th><th style="text-align:center;">${tr('Qtd')}</th><th>${tr('Etapa')}</th><th>${tr('Data')}</th><th style="text-align:right;">${tr('Total')}</th></tr></thead>
         <tbody>${ordersRows}</tbody>
       </table>
     </div>
 
     <div class="a4-section">
-      <h3>Propostas, Contratos e Avisos (${payload.proposals.length})</h3>
+      <h3>${tr('Propostas, Contratos e Avisos ({{n}})', { n: payload.proposals.length })}</h3>
       <table class="a4-tbl">
-        <thead><tr><th>Tipo</th><th>Título</th><th>Status</th><th>Data</th><th style="text-align:right;">Valor</th></tr></thead>
+        <thead><tr><th>${tr('Tipo')}</th><th>${tr('Título')}</th><th>${tr('Status')}</th><th>${tr('Data')}</th><th style="text-align:right;">${tr('Valor')}</th></tr></thead>
         <tbody>${proposalsRows}</tbody>
       </table>
     </div>
 
     <div class="a4-section">
-      <h3>Reuniões Agendadas & Realizadas (${payload.meetings.length})</h3>
+      <h3>${tr('Reuniões Agendadas & Realizadas ({{n}})', { n: payload.meetings.length })}</h3>
       ${meetingsHtml}
     </div>
 
     <div class="a4-section">
-      <h3>Últimas Conversas no WhatsApp (${recentMsgs.length} de ${payload.messages.length})</h3>
+      <h3>${tr('Últimas Conversas no WhatsApp ({{n}} de {{total}})', { n: recentMsgs.length, total: payload.messages.length })}</h3>
       ${msgsHtml}
     </div>
 
     <div class="a4-section">
-      <h3>Linha do Tempo do Relacionamento</h3>
+      <h3>${tr('Linha do Tempo do Relacionamento')}</h3>
       ${timelineHtml}
     </div>
 
     <div class="a4-footer">
-      <span>${escapeHtml(sysName)} · Documento Confidencial de CRM</span>
-      <span>Cliente: ${escapeHtml(cleanClientText(c.name))} · Emitido em ${escapeHtml(nowStr)}</span>
+      <span>${escapeHtml(sysName)} · ${tr('Documento Confidencial de CRM')}</span>
+      <span>${escapeHtml(tr('Cliente: {{cliente}} · Emitido em {{data}}', { cliente: cleanClientText(c.name), data: nowStr }))}</span>
     </div>
   </main>
 </body>

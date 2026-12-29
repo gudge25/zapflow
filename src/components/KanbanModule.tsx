@@ -43,6 +43,7 @@ import type { BootstrapData, Contact, KanbanHistoryItem, OrderItem } from '../ty
 import { EnergyBar, RingGauge, SegmentBlocks } from './BentoWidgets';
 import { emitZapFlowSync } from '../lib/liveSync';
 import { telefoneCasaComBusca } from '../lib/busca-telefone';
+import { tr, dateLocale } from '../i18n';
 
 const KANBAN_MIME = 'application/x-zapflow-kanban';
 
@@ -53,7 +54,7 @@ const fmtDateTime = (iso?: string | null) => {
   if (!iso) return '—';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return String(iso).slice(0, 16);
-  return d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  return d.toLocaleString(dateLocale(), { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 };
 
 interface Props {
@@ -132,11 +133,11 @@ export function KanbanModule({
       : data.commercialStages?.length
       ? data.commercialStages
       : [
-          { id: 'novo', label: 'Novo' },
-          { id: 'qualificacao', label: 'Em análise' },
-          { id: 'proposta', label: 'Proposta' },
-          { id: 'reuniao', label: 'Reunião' },
-          { id: 'fechado', label: 'Fechado' },
+          { id: 'novo', label: tr('Novo') },
+          { id: 'qualificacao', label: tr('Em análise') },
+          { id: 'proposta', label: tr('Proposta') },
+          { id: 'reuniao', label: tr('Reunião') },
+          { id: 'fechado', label: tr('Fechado') },
         ];
     const known = new Set(base.map((s) => s.id));
     const extras: { id: string; label: string }[] = [];
@@ -145,7 +146,7 @@ export function KanbanModule({
       if (!doFunilAtual(c)) continue;
       if (c.stage && !known.has(c.stage) && !etapasDeFunisExtras.has(c.stage)) {
         known.add(c.stage);
-        extras.push({ id: c.stage, label: `Outros (${c.stage})` });
+        extras.push({ id: c.stage, label: tr('Outros ({{etapa}})', { etapa: c.stage }) });
       }
     }
     return [...base, ...extras];
@@ -155,21 +156,21 @@ export function KanbanModule({
     const base = data.operationalStages?.length
       ? data.operationalStages
       : [
-          { id: 'recebido', label: 'Recebido' },
-          { id: 'preparo', label: 'Em andamento' },
-          { id: 'entrega', label: 'Pronto / Envio' },
-          { id: 'concluido', label: 'Concluído' },
+          { id: 'recebido', label: tr('Recebido') },
+          { id: 'preparo', label: tr('Em andamento') },
+          { id: 'entrega', label: tr('Pronto / Envio') },
+          { id: 'concluido', label: tr('Concluído') },
         ];
     const known = new Set(base.map((s) => s.id));
     const extras: { id: string; label: string }[] = [];
     for (const o of data.orders) {
       if (o.op_stage && o.op_stage !== 'cancelado' && !known.has(o.op_stage)) {
         known.add(o.op_stage);
-        extras.push({ id: o.op_stage, label: `Outros (${o.op_stage})` });
+        extras.push({ id: o.op_stage, label: tr('Outros ({{etapa}})', { etapa: o.op_stage }) });
       }
     }
     if (showCanceledOrders) {
-      extras.push({ id: 'cancelado', label: 'Cancelados' });
+      extras.push({ id: 'cancelado', label: tr('Cancelados') });
     }
     return [...base, ...extras];
   }, [data.operationalStages, data.orders, showCanceledOrders]);
@@ -209,7 +210,7 @@ export function KanbanModule({
       const out = await r.json();
       if (out.ok) setHistoryItems(out.history || []);
     } catch {
-      toast('Falha ao carregar histórico do Kanban.');
+      toast(tr('Falha ao carregar histórico do Kanban.'));
     } finally {
       setHistoryLoading(false);
     }
@@ -291,7 +292,7 @@ export function KanbanModule({
       });
       const out = await res.json().catch(() => ({ ok: false, error: `HTTP ${res.status}` }));
       if (!res.ok || !out.ok) {
-        throw new Error(out.error || 'Não foi possível movimentar o registro.');
+        throw new Error(out.error || tr('Não foi possível movimentar o registro.'));
       }
       await reloadBootstrap();
       emitZapFlowSync(['kanban', 'finance', 'customers', 'dashboard']);
@@ -301,13 +302,13 @@ export function KanbanModule({
         toast(out.paymentNotice);
       } else {
         const stages = board === 'commercial' ? commercialStages : operationalStages;
-        const label = stages.find((s) => s.id === toStage)?.label || (toStage === 'cancelado' ? 'Cancelados' : toStage);
-        toast(board === 'commercial' ? `Lead movido para ${label}` : `Pedido movido para ${label}`);
+        const label = stages.find((s) => s.id === toStage)?.label || (toStage === 'cancelado' ? tr('Cancelados') : toStage);
+        toast(board === 'commercial' ? tr('Lead movido para {{etapa}}', { etapa: tr(label) }) : tr('Pedido movido para {{etapa}}', { etapa: tr(label) }));
       }
     } catch (err: any) {
       // Reversão visual completa em erro!
       setData((prev) => (prev ? { ...prev, contacts: snapshotContacts, orders: snapshotOrders } : prev));
-      toast(`Erro ao mover: ${err?.message || 'falha de comunicação'} — posição restaurada.`);
+      toast(tr('Erro ao mover: {{erro}} — posição restaurada.', { erro: err?.message || tr('falha de comunicação') }));
     } finally {
       setBusyId(null);
     }
@@ -325,14 +326,14 @@ export function KanbanModule({
           });
       const out = await r.json();
       if (!r.ok || (!extra && !out.ok)) {
-        toast(out.error || 'Não foi possível salvar as etapas.');
+        toast(out.error || tr('Não foi possível salvar as etapas.'));
         return;
       }
       await reloadBootstrap();
       emitZapFlowSync(['kanban']);
       toast(msg);
     } catch {
-      toast('Falha ao salvar etapas.');
+      toast(tr('Falha ao salvar etapas.'));
     }
   };
 
@@ -347,23 +348,23 @@ export function KanbanModule({
 
   const getLeadVisual = (c: Contact) => {
     const text = `${(c.dossier?.tags || []).join(' ')} ${c.dossier?.pain || ''} ${c.niche || ''}`.toLowerCase();
-    if (/restaurante|card[aá]pio|delivery/.test(text)) return { Icon: UtensilsCrossed, label: 'Gastronomia', tone: 'warm' };
-    if (/academia|suplemento|pilates|fitness/.test(text)) return { Icon: Dumbbell, label: 'Fitness', tone: 'blue' };
-    if (/im[oó]v|imobili/.test(text)) return { Icon: Building2, label: 'Imobiliário', tone: 'slate' };
-    if (/cl[ií]nica|odonto|est[eé]tica/.test(text)) return { Icon: Stethoscope, label: 'Saúde', tone: 'teal' };
-    if (/barbearia|sal[aã]o/.test(text)) return { Icon: Scissors, label: 'Barbearia', tone: 'warm' };
-    if (/pet|banho|tosa/.test(text)) return { Icon: PawPrint, label: 'Pet Care', tone: 'violet' };
-    if (/roupa|loja|e-commerce|cat[aá]logo/.test(text)) return { Icon: ShoppingBag, label: 'Varejo', tone: 'blue' };
-    if (/site|landing/.test(text)) return { Icon: Globe, label: 'Digital', tone: 'slate' };
-    return { Icon: Briefcase, label: 'Serviços', tone: 'slate' };
+    if (/restaurante|card[aá]pio|delivery/.test(text)) return { Icon: UtensilsCrossed, label: tr('Gastronomia'), tone: 'warm' };
+    if (/academia|suplemento|pilates|fitness/.test(text)) return { Icon: Dumbbell, label: tr('Fitness'), tone: 'blue' };
+    if (/im[oó]v|imobili/.test(text)) return { Icon: Building2, label: tr('Imobiliário'), tone: 'slate' };
+    if (/cl[ií]nica|odonto|est[eé]tica/.test(text)) return { Icon: Stethoscope, label: tr('Saúde'), tone: 'teal' };
+    if (/barbearia|sal[aã]o/.test(text)) return { Icon: Scissors, label: tr('Barbearia'), tone: 'warm' };
+    if (/pet|banho|tosa/.test(text)) return { Icon: PawPrint, label: tr('Pet Care'), tone: 'violet' };
+    if (/roupa|loja|e-commerce|cat[aá]logo/.test(text)) return { Icon: ShoppingBag, label: tr('Varejo'), tone: 'blue' };
+    if (/site|landing/.test(text)) return { Icon: Globe, label: tr('Digital'), tone: 'slate' };
+    return { Icon: Briefcase, label: tr('Serviços'), tone: 'slate' };
   };
 
   const finBadgeLabel = (status?: string) => {
-    if (status === 'paid') return { text: 'Pago', tone: 'ok' };
-    if (status === 'partial') return { text: 'Parcial', tone: 'warn' };
-    if (status === 'overdue') return { text: 'Vencido', tone: 'alerta' };
-    if (status === 'pending') return { text: 'A receber', tone: 'warn' };
-    if (status === 'canceled') return { text: 'Cancelado', tone: 'muted' };
+    if (status === 'paid') return { text: tr('Pago'), tone: 'ok' };
+    if (status === 'partial') return { text: tr('Parcial'), tone: 'warn' };
+    if (status === 'overdue') return { text: tr('Vencido'), tone: 'alerta' };
+    if (status === 'pending') return { text: tr('A receber'), tone: 'warn' };
+    if (status === 'canceled') return { text: tr('Cancelado'), tone: 'muted' };
     return null;
   };
 
@@ -407,23 +408,23 @@ export function KanbanModule({
         <article className="bento-card bento-dark-accent">
           <div className="bento-head">
             <div>
-              <div className="bento-title">Negociações ativas</div>
+              <div className="bento-title">{tr('Negociações ativas')}</div>
               <div className="bento-sub">
-                {closedCount} fechada(s) · {data.contacts.length} total
+                {tr('{{count}} fechada(s) · {{total}} total', { count: closedCount, total: data.contacts.length })}
               </div>
             </div>
-            <button className="bento-arrow" type="button" onClick={openInbox} aria-label="Abrir conversas">
+            <button className="bento-arrow" type="button" onClick={openInbox} aria-label={tr('Abrir conversas')}>
               <ArrowUpRight size={15} />
             </button>
           </div>
           <div className="bento-big">{negotiationCount}</div>
           <div className="bento-meta-row">
             <div>
-              <span className="bento-meta-k">Taxa fechamento</span>
+              <span className="bento-meta-k">{tr('Taxa fechamento')}</span>
               <span className="bento-meta-v mono">{conversionPct !== null ? `${conversionPct}%` : '—'}</span>
             </div>
             <div>
-              <span className="bento-meta-k">Aguardando resp.</span>
+              <span className="bento-meta-k">{tr('Aguardando resp.')}</span>
               <span className="bento-meta-v mono">{um?.conversations.awaitingReplyCount ?? 0}</span>
             </div>
           </div>
@@ -432,10 +433,10 @@ export function KanbanModule({
         <article className="bento-card">
           <div className="bento-head">
             <div>
-              <div className="bento-title">Pipeline em negociação</div>
-              <div className="bento-sub">Etapas abertas (exclui fechados)</div>
+              <div className="bento-title">{tr('Pipeline em negociação')}</div>
+              <div className="bento-sub">{tr('Etapas abertas (exclui fechados)')}</div>
             </div>
-            <button className="bento-arrow" type="button" onClick={() => setFunnelMode('comercial')} aria-label="Ver funil comercial">
+            <button className="bento-arrow" type="button" onClick={() => setFunnelMode('comercial')} aria-label={tr('Ver funil comercial')}>
               <ArrowUpRight size={15} />
             </button>
           </div>
@@ -450,10 +451,10 @@ export function KanbanModule({
         <article className="bento-card">
           <div className="bento-head">
             <div>
-              <div className="bento-title">Pedidos na esteira</div>
-              <div className="bento-sub">Execução operacional</div>
+              <div className="bento-title">{tr('Pedidos na esteira')}</div>
+              <div className="bento-sub">{tr('Execução operacional')}</div>
             </div>
-            <button className="bento-arrow" type="button" onClick={() => setFunnelMode('operacional')} aria-label="Ver pedidos">
+            <button className="bento-arrow" type="button" onClick={() => setFunnelMode('operacional')} aria-label={tr('Ver pedidos')}>
               <ArrowUpRight size={15} />
             </button>
           </div>
@@ -466,18 +467,18 @@ export function KanbanModule({
             />
           </div>
           <div className="bento-meta-row">
-            <div><span className="bento-meta-k">Ativos</span><span className="bento-meta-v">{activeOrdersCount}</span></div>
-            <div><span className="bento-meta-k">Concluídos</span><span className="bento-meta-v">{completedOrdersCount}</span></div>
+            <div><span className="bento-meta-k">{tr('Ativos')}</span><span className="bento-meta-v">{activeOrdersCount}</span></div>
+            <div><span className="bento-meta-k">{tr('Concluídos')}</span><span className="bento-meta-v">{completedOrdersCount}</span></div>
           </div>
         </article>
 
         <article className="bento-card bento-dark-accent">
           <div className="bento-head">
             <div>
-              <div className="bento-title">Resultado gerencial (30d)</div>
-              <div className="bento-sub">Saldo em caixa: {fmtMoney(finBalance)}</div>
+              <div className="bento-title">{tr('Resultado gerencial (30d)')}</div>
+              <div className="bento-sub">{tr('Saldo em caixa: {{valor}}', { valor: fmtMoney(finBalance) })}</div>
             </div>
-            <button className="bento-arrow" type="button" onClick={openFinance} aria-label="Abrir financeiro">
+            <button className="bento-arrow" type="button" onClick={openFinance} aria-label={tr('Abrir financeiro')}>
               <ArrowUpRight size={15} />
             </button>
           </div>
@@ -491,7 +492,7 @@ export function KanbanModule({
 
       {/* Barra de controle do Kanban */}
       <div className="kb-toolbar">
-        <div className="segmentado" role="tablist" aria-label="Tipo de funil">
+        <div className="segmentado" role="tablist" aria-label={tr('Tipo de funil')}>
           <button
             type="button"
             role="tab"
@@ -499,7 +500,7 @@ export function KanbanModule({
             className={funnelMode === 'comercial' ? 'active' : ''}
             onClick={() => setFunnelMode('comercial')}
           >
-            Comercial ({data.contacts.length})
+            {tr('Comercial ({{n}})', { n: data.contacts.length })}
           </button>
           <button
             type="button"
@@ -508,7 +509,7 @@ export function KanbanModule({
             className={funnelMode === 'operacional' ? 'active' : ''}
             onClick={() => setFunnelMode('operacional')}
           >
-            Operacional · Pedidos ({validOrders.length})
+            {tr('Operacional · Pedidos ({{n}})', { n: validOrders.length })}
           </button>
         </div>
 
@@ -517,20 +518,20 @@ export function KanbanModule({
             <Search size={14} />
             <input
               type="search"
-              placeholder={funnelMode === 'comercial' ? 'Buscar lead...' : 'Buscar pedido...'}
+              placeholder={funnelMode === 'comercial' ? tr('Buscar lead...') : tr('Buscar pedido...')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
           </label>
           <select
             className="trk-assign-select"
-            aria-label="Ordenação das colunas"
+            aria-label={tr('Ordenação das colunas')}
             value={sortMode}
             onChange={(e) => setSortMode(e.target.value as any)}
           >
-            <option value="manual">Ordem manual</option>
-            <option value="value_desc">Maior valor</option>
-            <option value="recent">Mais recentes</option>
+            <option value="manual">{tr('Ordem manual')}</option>
+            <option value="value_desc">{tr('Maior valor')}</option>
+            <option value="recent">{tr('Mais recentes')}</option>
           </select>
           {funnelMode === 'operacional' && (
             <button
@@ -538,7 +539,7 @@ export function KanbanModule({
               className={`btn ${showCanceledOrders ? 'btn-acao' : ''}`}
               onClick={() => setShowCanceledOrders((v) => !v)}
             >
-              Cancelados ({data.orders.filter((o) => o.op_stage === 'cancelado').length})
+              {tr('Cancelados ({{n}})', { n: data.orders.filter((o) => o.op_stage === 'cancelado').length })}
             </button>
           )}
           <button
@@ -549,13 +550,13 @@ export function KanbanModule({
               loadHistory();
             }}
           >
-            <History size={14} /> Histórico
+            <History size={14} /> {tr('Histórico')}
           </button>
           <button className="btn" type="button" onClick={() => setEditingStages((v) => !v)}>
-            <Pencil size={14} /> Etapas
+            <Pencil size={14} /> {tr('Etapas')}
           </button>
           <button className="btn btn-acao" type="button" onClick={() => setShowNewOrder((v) => !v)}>
-            <Plus size={15} /> Registrar pedido
+            <Plus size={15} /> {tr('Registrar pedido')}
           </button>
         </div>
       </div>
@@ -564,8 +565,8 @@ export function KanbanModule({
       {editingStages && (
         <section className="folha" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div className="folha-titulo">
-            <span>Personalizar etapas ({funnelMode === 'comercial' ? `Funil ${funilExtra ? funilExtra.nome : 'Principal'}` : 'Funil Operacional'})</span>
-            <button className="btn btn-quieto" type="button" onClick={() => setEditingStages(false)}>Fechar</button>
+            <span>{tr('Personalizar etapas ({{funil}})', { funil: funnelMode === 'comercial' ? tr('Funil {{nome}}', { nome: funilExtra ? funilExtra.nome : tr('Principal') }) : tr('Funil Operacional') })}</span>
+            <button className="btn btn-quieto" type="button" onClick={() => setEditingStages(false)}>{tr('Fechar')}</button>
           </div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             {(funnelMode === 'comercial' ? (funilExtra ? funilExtra.etapas : data.commercialStages) : data.operationalStages).map((st, idx, arr) => (
@@ -579,18 +580,18 @@ export function KanbanModule({
                     if (!label || label === st.label) return;
                     const list = [...arr];
                     list[idx] = { ...list[idx], label };
-                    await saveStagesList(funnelMode === 'comercial' ? 'commercial' : 'operational', list, 'Nome da etapa atualizado');
+                    await saveStagesList(funnelMode === 'comercial' ? 'commercial' : 'operational', list, tr('Nome da etapa atualizado'));
                   }}
                 />
                 {idx > 0 && (
                   <button
                     type="button"
                     className="lead-btn"
-                    title="Mover etapa para esquerda"
+                    title={tr('Mover etapa para esquerda')}
                     onClick={() => {
                       const list = [...arr];
                       [list[idx - 1], list[idx]] = [list[idx], list[idx - 1]];
-                      saveStagesList(funnelMode === 'comercial' ? 'commercial' : 'operational', list, 'Ordem das etapas atualizada');
+                      saveStagesList(funnelMode === 'comercial' ? 'commercial' : 'operational', list, tr('Ordem das etapas atualizada'));
                     }}
                   >
                     <ChevronLeft size={13} />
@@ -600,11 +601,11 @@ export function KanbanModule({
                   <button
                     type="button"
                     className="lead-btn"
-                    title="Mover etapa para direita"
+                    title={tr('Mover etapa para direita')}
                     onClick={() => {
                       const list = [...arr];
                       [list[idx + 1], list[idx]] = [list[idx], list[idx + 1]];
-                      saveStagesList(funnelMode === 'comercial' ? 'commercial' : 'operational', list, 'Ordem das etapas atualizada');
+                      saveStagesList(funnelMode === 'comercial' ? 'commercial' : 'operational', list, tr('Ordem das etapas atualizada'));
                     }}
                   >
                     <ChevronRight size={13} />
@@ -614,10 +615,10 @@ export function KanbanModule({
                   <button
                     type="button"
                     className="lead-btn"
-                    title="Remover etapa (somente se vazia)"
+                    title={tr('Remover etapa (somente se vazia)')}
                     onClick={() => {
                       const list = arr.filter((_, i) => i !== idx);
-                      saveStagesList(funnelMode === 'comercial' ? 'commercial' : 'operational', list, 'Etapa removida');
+                      saveStagesList(funnelMode === 'comercial' ? 'commercial' : 'operational', list, tr('Etapa removida'));
                     }}
                   >
                     <Trash2 size={13} />
@@ -629,7 +630,7 @@ export function KanbanModule({
           <div style={{ display: 'flex', gap: 8, maxWidth: 420 }}>
             <input
               className="input"
-              placeholder="Nova etapa (ex: Aguardando documentos, Em rota...)"
+              placeholder={tr('Nova etapa (ex: Aguardando documentos, Em rota...)')}
               value={newStageLabel}
               onChange={(e) => setNewStageLabel(e.target.value)}
             />
@@ -642,10 +643,10 @@ export function KanbanModule({
                 const id = newStageLabel.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_');
                 const list = [...base, { id: id || `etapa_${base.length + 1}`, label: newStageLabel.trim() }];
                 setNewStageLabel('');
-                await saveStagesList(funnelMode === 'comercial' ? 'commercial' : 'operational', list, 'Etapa adicionada');
+                await saveStagesList(funnelMode === 'comercial' ? 'commercial' : 'operational', list, tr('Etapa adicionada'));
               }}
             >
-              <Plus size={15} /> Adicionar
+              <Plus size={15} /> {tr('Adicionar')}
             </button>
           </div>
         </section>
@@ -655,11 +656,11 @@ export function KanbanModule({
       {showNewOrder && (
         <section className="folha kb-new-order">
           <div>
-            <label className="rotulo">Cliente cadastrado (opcional)</label>
+            <label className="rotulo">{tr('Cliente cadastrado (opcional)')}</label>
             <BuscaCliente
               clientes={data.contacts}
               valor={ordContactId}
-              rotuloVazio="Cliente avulso"
+              rotuloVazio={tr('Cliente avulso')}
               onChange={(cid, found) => {
                 setOrdContactId(cid);
                 if (found) setOrdCustomer(found.name);
@@ -667,27 +668,27 @@ export function KanbanModule({
             />
           </div>
           <div>
-            <label className="rotulo">Nome no pedido</label>
-            <input className="input" placeholder="Nome do cliente" value={ordCustomer} onChange={(e) => setOrdCustomer(e.target.value)} />
+            <label className="rotulo">{tr('Nome no pedido')}</label>
+            <input className="input" placeholder={tr('Nome do cliente')} value={ordCustomer} onChange={(e) => setOrdCustomer(e.target.value)} />
           </div>
           <div>
-            <label className="rotulo">Produto / Item</label>
+            <label className="rotulo">{tr('Produto / Item')}</label>
             <select className="select" value={ordProdId} onChange={(e) => setOrdProdId(e.target.value)}>
-              <option value="">Selecione um item...</option>
+              <option value="">{tr('Selecione um item...')}</option>
               {data.products.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.name} ({fmtMoney(p.price)} · {p.stock < 0 ? 'Ilimitado' : `Est: ${p.stock}`})
+                  {p.name} ({fmtMoney(p.price)} · {p.stock < 0 ? tr('Ilimitado') : tr('Est: {{n}}', { n: p.stock })})
                 </option>
               ))}
             </select>
           </div>
           <div>
-            <label className="rotulo">Qtd.</label>
+            <label className="rotulo">{tr('Qtd.')}</label>
             <input className="input mono" type="number" min={1} value={ordQty} onChange={(e) => setOrdQty(e.target.value)} />
           </div>
           <div>
-            <label className="rotulo">Observação</label>
-            <input className="input" placeholder="Prazo, entrega ou detalhe" value={ordNotes} onChange={(e) => setOrdNotes(e.target.value)} />
+            <label className="rotulo">{tr('Observação')}</label>
+            <input className="input" placeholder={tr('Prazo, entrega ou detalhe')} value={ordNotes} onChange={(e) => setOrdNotes(e.target.value)} />
           </div>
           <button
             className="btn btn-acao"
@@ -698,7 +699,7 @@ export function KanbanModule({
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                   contact_id: ordContactId || null,
-                  customer_name: ordCustomer || 'Cliente Balcão',
+                  customer_name: ordCustomer || 'Cliente Balcão', // i18n-ignore: nome gravado no pedido
                   product_id: ordProdId || null,
                   quantity: Number(ordQty) || 1,
                   notes: ordNotes,
@@ -715,31 +716,31 @@ export function KanbanModule({
                 await reloadBootstrap();
                 emitZapFlowSync(['kanban', 'finance', 'catalog', 'dashboard']);
                 if (out.lowStockAlert) {
-                  toast(`Estoque baixo: ${out.lowStockAlert.name} (${out.lowStockAlert.stock} un.) — título a receber lançado no Financeiro.`);
+                  toast(tr('Estoque baixo: {{nome}} ({{n}} un.) — título a receber lançado no Financeiro.', { nome: out.lowStockAlert.name, n: out.lowStockAlert.stock }));
                 } else {
-                  toast('Pedido criado na esteira e título a receber lançado no Financeiro (pendente).');
+                  toast(tr('Pedido criado na esteira e título a receber lançado no Financeiro (pendente).'));
                 }
               } else {
-                toast(out.error || 'Falha ao criar pedido.');
+                toast(out.error || tr('Falha ao criar pedido.'));
               }
             }}
           >
-            Lançar pedido
+            {tr('Lançar pedido')}
           </button>
         </section>
       )}
 
       {/* Vários funis: cada cliente anda no dele */}
       {funnelMode === 'comercial' && (
-        <div className="kb-funis" role="tablist" aria-label="Funis">
+        <div className="kb-funis" role="tablist" aria-label={tr('Funis')}>
           <GitBranch size={14} className="kb-funis-icone" aria-hidden />
-          {[{ id: 'principal', nome: 'Principal', clientes: (data.funis || []).find((f) => f.principal)?.clientes ?? data.contacts.length }, ...funisExtras].map((f) => (
+          {[{ id: 'principal', nome: tr('Principal'), clientes: (data.funis || []).find((f) => f.principal)?.clientes ?? data.contacts.length }, ...funisExtras].map((f) => (
             <button key={f.id} type="button" role="tab" aria-selected={funilAtual === f.id} className={`kb-funil${funilAtual === f.id ? ' ativo' : ''}`} onClick={() => setFunilAtual(f.id)}>
               {f.nome} <small>{f.clientes}</small>
             </button>
           ))}
           {novoFunil === null ? (
-            <button type="button" className="kb-funil novo" onClick={() => setNovoFunil('')}><Plus size={13} /> Funil</button>
+            <button type="button" className="kb-funil novo" onClick={() => setNovoFunil('')}><Plus size={13} /> {tr('Funil')}</button>
           ) : (
             <form
               className="kb-funil-form"
@@ -747,34 +748,34 @@ export function KanbanModule({
                 e.preventDefault();
                 const r = await fetch('/api/funis', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nome: novoFunil }) });
                 const out = await r.json();
-                if (!r.ok) return toast(out.error || 'Não foi possível criar o funil.');
+                if (!r.ok) return toast(out.error || tr('Não foi possível criar o funil.'));
                 setNovoFunil(null);
                 await reloadBootstrap();
                 setFunilAtual(out.id);
                 setEditingStages(true);
-                toast(`Funil "${out.nome}" criado. Ajuste as etapas dele.`);
+                toast(tr('Funil "{{nome}}" criado. Ajuste as etapas dele.', { nome: out.nome }));
               }}
             >
-              <input className="input" autoFocus required maxLength={60} placeholder="Ex.: Corporativo, Rápido" value={novoFunil} onChange={(e) => setNovoFunil(e.target.value)} />
-              <button type="submit" className="btn btn-acao">Criar</button>
-              <button type="button" className="btn btn-quieto" onClick={() => setNovoFunil(null)}>Cancelar</button>
+              <input className="input" autoFocus required maxLength={60} placeholder={tr('Ex.: Corporativo, Rápido')} value={novoFunil} onChange={(e) => setNovoFunil(e.target.value)} />
+              <button type="submit" className="btn btn-acao">{tr('Criar')}</button>
+              <button type="button" className="btn btn-quieto" onClick={() => setNovoFunil(null)}>{tr('Cancelar')}</button>
             </form>
           )}
           {funilExtra && (
             <button
               type="button"
               className="kb-funil arquivar"
-              title="Arquivar este funil (só se não tiver cliente)"
+              title={tr('Arquivar este funil (só se não tiver cliente)')}
               onClick={async () => {
                 const r = await fetch(`/api/funis/${funilExtra.id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ arquivado: true }) });
                 const out = await r.json();
-                if (!r.ok) return toast(out.error || 'Não foi possível arquivar.');
+                if (!r.ok) return toast(out.error || tr('Não foi possível arquivar.'));
                 setFunilAtual('principal');
                 await reloadBootstrap();
-                toast(`Funil "${funilExtra.nome}" arquivado.`);
+                toast(tr('Funil "{{nome}}" arquivado.', { nome: funilExtra.nome }));
               }}
             >
-              <ArchiveIcon size={13} /> Arquivar
+              <ArchiveIcon size={13} /> {tr('Arquivar')}
             </button>
           )}
         </div>
@@ -832,7 +833,7 @@ export function KanbanModule({
                       <span className="raia-ed-ico" aria-hidden="true">
                         <StageIcon size={14} strokeWidth={2.1} />
                       </span>
-                      <span className="raia-ed-nome">{st.label}</span>
+                      <span className="raia-ed-nome">{tr(st.label)}</span>
                       <span className="raia-ed-qtd">{list.length}</span>
                     </div>
                     <span className="raia-ed-pct">{share}%</span>
@@ -845,7 +846,7 @@ export function KanbanModule({
 
                 <div className="raia-itens">
                   {list.length === 0 ? (
-                    <div className="raia-vazia">Solte um lead aqui</div>
+                    <div className="raia-vazia">{tr('Solte um lead aqui')}</div>
                   ) : (
                     list.slice(0, limiteRaia[st.id] || PASSO_RAIA).map((c, cardIdx) => {
                       const displayName = c.name.replace(/\s*\(Exemplo\)\s*$/i, '');
@@ -896,12 +897,12 @@ export function KanbanModule({
                                 <strong title={displayName}>{displayName}</strong>
                                 <span>{nicheLabel}</span>
                               </div>
-                              <span className="lead-grip" title="Arraste para mover ou reordenar" aria-hidden="true">
+                              <span className="lead-grip" title={tr('Arraste para mover ou reordenar')} aria-hidden="true">
                                 <GripVertical size={14} />
                               </span>
                             </div>
 
-                            <p className="lead-desc">{c.dossier?.pain || 'Sem dor registrada ainda.'}</p>
+                            <p className="lead-desc">{c.dossier?.pain || tr('Sem dor registrada ainda.')}</p>
 
                             <div className="kb-card-meta">
                               {finTag ? (
@@ -918,7 +919,7 @@ export function KanbanModule({
                                     setShowNewOrder(true);
                                   }}
                                 >
-                                  <Wallet size={11} /> Sem pedido · gerar
+                                  <Wallet size={11} /> {tr('Sem pedido · gerar')}
                                 </button>
                               ) : null}
                             </div>
@@ -927,8 +928,8 @@ export function KanbanModule({
                               <div className="lead-metrica">
                                 <span className="lead-valor">{fmtMoney(c.deal_value || 0)}</span>
                                 {isHot && (
-                                  <span className="lead-prio" title="Urgência alta">
-                                    <Flame size={11} /> Alta
+                                  <span className="lead-prio" title={tr('Urgência alta')}>
+                                    <Flame size={11} /> {tr('Alta')}
                                   </span>
                                 )}
                               </div>
@@ -937,8 +938,8 @@ export function KanbanModule({
                                   <button
                                     className="lead-btn"
                                     type="button"
-                                    title="Subir na coluna"
-                                    aria-label={`Subir ${displayName}`}
+                                    title={tr('Subir na coluna')}
+                                    aria-label={tr('Subir {{nome}}', { nome: displayName })}
                                     onClick={() => moveCard('commercial', c.id, st.id, cardIdx - 1)}
                                   >
                                     <ArrowUp size={12} />
@@ -948,8 +949,8 @@ export function KanbanModule({
                                   <button
                                     className="lead-btn"
                                     type="button"
-                                    title="Descer na coluna"
-                                    aria-label={`Descer ${displayName}`}
+                                    title={tr('Descer na coluna')}
+                                    aria-label={tr('Descer {{nome}}', { nome: displayName })}
                                     onClick={() => moveCard('commercial', c.id, st.id, cardIdx + 1)}
                                   >
                                     <ArrowDown size={12} />
@@ -959,8 +960,8 @@ export function KanbanModule({
                                   <button
                                     className="lead-btn"
                                     type="button"
-                                    title={`Voltar para ${prevStage.label}`}
-                                    aria-label={`Voltar ${displayName} para ${prevStage.label}`}
+                                    title={tr('Voltar para {{etapa}}', { etapa: tr(prevStage.label) })}
+                                    aria-label={tr('Voltar {{nome}} para {{etapa}}', { nome: displayName, etapa: tr(prevStage.label) })}
                                     onClick={() => moveCard('commercial', c.id, prevStage.id)}
                                   >
                                     <ChevronLeft size={14} />
@@ -969,8 +970,8 @@ export function KanbanModule({
                                 <button
                                   className="lead-btn"
                                   type="button"
-                                  title="Abrir conversa"
-                                  aria-label={`Abrir conversa com ${displayName}`}
+                                  title={tr('Abrir conversa')}
+                                  aria-label={tr('Abrir conversa com {{nome}}', { nome: displayName })}
                                   onClick={() => openChat(c.id)}
                                 >
                                   <MessageSquare size={13} />
@@ -979,8 +980,8 @@ export function KanbanModule({
                                   <button
                                     className="lead-btn"
                                     type="button"
-                                    title={`Avançar para ${nextStage.label}`}
-                                    aria-label={`Avançar ${displayName} para ${nextStage.label}`}
+                                    title={tr('Avançar para {{etapa}}', { etapa: tr(nextStage.label) })}
+                                    aria-label={tr('Avançar {{nome}} para {{etapa}}', { nome: displayName, etapa: tr(nextStage.label) })}
                                     onClick={() => moveCard('commercial', c.id, nextStage.id)}
                                   >
                                     <ChevronRight size={14} />
@@ -994,7 +995,7 @@ export function KanbanModule({
                     })
                   )}
                   <MaisItens compacto resta={Math.max(0, list.length - (limiteRaia[st.id] || PASSO_RAIA))} total={list.length} passo={PASSO_RAIA} onMais={() => maisNaRaia(st.id)} />
-                  {isDropTarget && <div className="raia-drop-hint">Soltar em {st.label}</div>}
+                  {isDropTarget && <div className="raia-drop-hint">{tr('Soltar em {{etapa}}', { etapa: tr(st.label) })}</div>}
                 </div>
               </section>
             );
@@ -1052,7 +1053,7 @@ export function KanbanModule({
                       <span className="raia-ed-ico" aria-hidden="true">
                         <OpIcon size={14} strokeWidth={2.1} />
                       </span>
-                      <span className="raia-ed-nome">{st.label}</span>
+                      <span className="raia-ed-nome">{tr(st.label)}</span>
                       <span className="raia-ed-qtd">{list.length}</span>
                     </div>
                     <span className="raia-ed-pct">{share}%</span>
@@ -1065,7 +1066,7 @@ export function KanbanModule({
 
                 <div className="raia-itens">
                   {list.length === 0 ? (
-                    <div className="raia-vazia">Solte um pedido aqui</div>
+                    <div className="raia-vazia">{tr('Solte um pedido aqui')}</div>
                   ) : (
                     list.slice(0, limiteRaia[`op:${st.id}`] || PASSO_RAIA).map((o, cardIdx) => {
                       const fin = byOrderFin[o.id];
@@ -1122,7 +1123,7 @@ export function KanbanModule({
                             {finTag && (
                               <div className="kb-card-meta">
                                 <button type="button" className={`fin-status-dot tone-${finTag.tone} kb-fin-pill`} onClick={openFinance}>
-                                  Financeiro: {finTag.text}
+                                  {tr('Financeiro: {{status}}', { status: finTag.text })}
                                 </button>
                               </div>
                             )}
@@ -1134,7 +1135,7 @@ export function KanbanModule({
                                   <button
                                     className="lead-btn"
                                     type="button"
-                                    title={`Voltar para ${prevOpStage.label}`}
+                                    title={tr('Voltar para {{etapa}}', { etapa: tr(prevOpStage.label) })}
                                     onClick={() => moveCard('operational', o.id, prevOpStage.id)}
                                   >
                                     <ChevronLeft size={14} />
@@ -1144,7 +1145,7 @@ export function KanbanModule({
                                   <button
                                     className="lead-btn"
                                     type="button"
-                                    title={`Avançar para ${nextOpStage.label}`}
+                                    title={tr('Avançar para {{etapa}}', { etapa: tr(nextOpStage.label) })}
                                     onClick={() => moveCard('operational', o.id, nextOpStage.id)}
                                   >
                                     <ChevronRight size={14} />
@@ -1154,7 +1155,7 @@ export function KanbanModule({
                                   <button
                                     className="lead-btn"
                                     type="button"
-                                    title="Cancelar pedido (cancela título em aberto e devolve estoque)"
+                                    title={tr('Cancelar pedido (cancela título em aberto e devolve estoque)')}
                                     onClick={() => moveCard('operational', o.id, 'cancelado')}
                                   >
                                     <XCircle size={13} />
@@ -1163,7 +1164,7 @@ export function KanbanModule({
                                   <button
                                     className="lead-btn"
                                     type="button"
-                                    title="Reabrir pedido em Recebido"
+                                    title={tr('Reabrir pedido em Recebido')}
                                     onClick={() => moveCard('operational', o.id, 'recebido')}
                                   >
                                     <ChevronLeft size={14} />
@@ -1177,7 +1178,7 @@ export function KanbanModule({
                     })
                   )}
                   <MaisItens compacto resta={Math.max(0, list.length - (limiteRaia[`op:${st.id}`] || PASSO_RAIA))} total={list.length} passo={PASSO_RAIA} onMais={() => maisNaRaia(`op:${st.id}`)} />
-                  {isDropTarget && <div className="raia-drop-hint">Soltar em {st.label}</div>}
+                  {isDropTarget && <div className="raia-drop-hint">{tr('Soltar em {{etapa}}', { etapa: tr(st.label) })}</div>}
                 </div>
               </section>
             );
@@ -1187,22 +1188,22 @@ export function KanbanModule({
 
       {/* Drawer de Histórico de Movimentações do Kanban */}
       {historyOpen && (
-        <aside className="proposal-drawer-backdrop" role="dialog" aria-modal="true" aria-label="Histórico do Kanban" onClick={() => setHistoryOpen(false)}>
+        <aside className="proposal-drawer-backdrop" role="dialog" aria-modal="true" aria-label={tr('Histórico do Kanban')} onClick={() => setHistoryOpen(false)}>
           <section className="proposal-drawer" onClick={(e) => e.stopPropagation()}>
             <div className="proposal-drawer-head">
               <div>
-                <span className="proposal-kicker">AUDITORIA DO FUNIL</span>
-                <h3>Histórico de movimentações</h3>
+                <span className="proposal-kicker">{tr('AUDITORIA DO FUNIL')}</span>
+                <h3>{tr('Histórico de movimentações')}</h3>
               </div>
-              <button type="button" className="btn btn-quieto" aria-label="Fechar" onClick={() => setHistoryOpen(false)}>
+              <button type="button" className="btn btn-quieto" aria-label={tr('Fechar')} onClick={() => setHistoryOpen(false)}>
                 <X size={16} />
               </button>
             </div>
             <div className="proposal-fields">
               {historyLoading ? (
-                <p className="cli-d-muted">Carregando histórico...</p>
+                <p className="cli-d-muted">{tr('Carregando histórico...')}</p>
               ) : historyItems.length === 0 ? (
-                <p className="cli-d-muted">Nenhuma movimentação registrada ainda neste quadro.</p>
+                <p className="cli-d-muted">{tr('Nenhuma movimentação registrada ainda neste quadro.')}</p>
               ) : (
                 <div className="trk-flat-list">
                   {historyItems.map((h) => (
@@ -1210,7 +1211,7 @@ export function KanbanModule({
                       <div className="trk-flat-main">
                         <strong>{h.entity_name}</strong>
                         <span>
-                          {h.from_stage ? `${h.from_stage} → ${h.to_stage}` : `Criado em ${h.to_stage}`} · {h.actor}
+                          {h.from_stage ? `${tr(h.from_stage)} → ${tr(h.to_stage)}` : tr('Criado em {{etapa}}', { etapa: tr(h.to_stage) })} · {h.actor}
                         </span>
                         {h.note && <span style={{ color: 'var(--tinta-2)' }}>{h.note}</span>}
                       </div>

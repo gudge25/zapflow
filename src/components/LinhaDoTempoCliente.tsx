@@ -1,6 +1,7 @@
 // Contratos e linha do tempo do cliente (V2): tudo o que aconteceu, com quem, quando e por quê.
 import React, { useCallback, useEffect, useState } from 'react';
 import { FileCheck2, FileText, History, Loader2, UserRound } from 'lucide-react';
+import { tr, dateLocale } from '../i18n';
 
 type Evento = {
   id: string;
@@ -23,13 +24,13 @@ type ContratoResumo = {
 };
 
 const reais = (c: number) => (Number(c || 0) / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-const quando = (iso: string) => new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+const quando = (iso: string) => new Date(iso).toLocaleString(dateLocale(), { dateStyle: 'short', timeStyle: 'short' });
 const dataBr = (iso?: string | null) => (iso ? iso.slice(0, 10).split('-').reverse().join('/') : '');
 const ICONE: Record<string, React.ReactNode> = {
   proposta: <FileText size={14} />,
   contrato: <FileCheck2 size={14} />,
 };
-const STATUS: Record<string, string> = { active: 'Ativo', draft: 'Rascunho', canceled: 'Cancelado', expired: 'Encerrado', expiring: 'Vencendo' };
+const STATUS: Record<string, string> = { active: tr('Ativo'), draft: tr('Rascunho'), canceled: tr('Cancelado'), expired: tr('Encerrado'), expiring: tr('Vencendo') };
 
 export function LinhaDoTempoCliente({ clienteId }: { clienteId: string }) {
   const [eventos, setEventos] = useState<Evento[]>([]);
@@ -44,11 +45,11 @@ export function LinhaDoTempoCliente({ clienteId }: { clienteId: string }) {
       try {
         const r = await fetch(`/api/contacts/${clienteId}/linha-do-tempo${antes ? `?antes=${encodeURIComponent(antes)}` : ''}`);
         const out = await r.json();
-        if (!r.ok) throw new Error(out.error || 'Falha ao carregar.');
+        if (!r.ok) throw new Error(out.error || tr('Falha ao carregar.'));
         setEventos((atual) => (antes ? [...atual, ...out.itens] : out.itens));
         setMais(Boolean(out.mais));
       } catch (e) {
-        setErro(e instanceof Error ? e.message : 'Falha ao carregar.');
+        setErro(e instanceof Error ? e.message : tr('Falha ao carregar.'));
       } finally {
         setCarregando(false);
       }
@@ -68,8 +69,8 @@ export function LinhaDoTempoCliente({ clienteId }: { clienteId: string }) {
   return (
     <div className="ldt">
       {contratos && contratos.length > 0 && (
-        <section className="ldt-bloco" aria-label="Contratos">
-          <h3><FileCheck2 size={15} /> Contratos</h3>
+        <section className="ldt-bloco" aria-label={tr('Contratos')}>
+          <h3><FileCheck2 size={15} /> {tr('Contratos')}</h3>
           <ul className="ldt-contratos">
             {contratos.map((c) => (
               <li key={c.id}>
@@ -78,13 +79,13 @@ export function LinhaDoTempoCliente({ clienteId }: { clienteId: string }) {
                   <strong>{c.title}</strong>
                   <small>
                     {STATUS[c.status] || c.status}
-                    {c.prazo_comprometido ? ` · prometido para ${dataBr(c.prazo_comprometido)}` : ''}
-                    {c.nextDueDate ? ` · próxima parcela ${dataBr(c.nextDueDate)}` : ''}
+                    {c.prazo_comprometido ? ` · ${tr('prometido para {{data}}', { data: dataBr(c.prazo_comprometido) })}` : ''}
+                    {c.nextDueDate ? ` · ${tr('próxima parcela {{data}}', { data: dataBr(c.nextDueDate) })}` : ''}
                   </small>
                 </span>
                 <span className="ldt-ctr-valor mono">
                   {reais(c.total_cents)}
-                  {typeof c.paidBrl === 'number' && <small>{reais(Math.round(c.paidBrl * 100))} recebido</small>}
+                  {typeof c.paidBrl === 'number' && <small>{tr('{{valor}} recebido', { valor: reais(Math.round(c.paidBrl * 100)) })}</small>}
                 </span>
               </li>
             ))}
@@ -92,11 +93,11 @@ export function LinhaDoTempoCliente({ clienteId }: { clienteId: string }) {
         </section>
       )}
 
-      <section className="ldt-bloco" aria-label="Linha do tempo">
-        <h3><History size={15} /> Linha do tempo</h3>
+      <section className="ldt-bloco" aria-label={tr('Linha do tempo')}>
+        <h3><History size={15} /> {tr('Linha do tempo')}</h3>
         {erro && <p className="proposal-error" role="alert">{erro}</p>}
         {!carregando && !eventos.length && !erro && (
-          <p className="ldt-vazio">Ainda não aconteceu nada registrado aqui. Propostas, aceites e contratos deste cliente vão aparecer nesta linha.</p>
+          <p className="ldt-vazio">{tr('Ainda não aconteceu nada registrado aqui. Propostas, aceites e contratos deste cliente vão aparecer nesta linha.')}</p>
         )}
         <ol className="ldt-lista">
           {eventos.map((e) => (
@@ -104,17 +105,17 @@ export function LinhaDoTempoCliente({ clienteId }: { clienteId: string }) {
               <span className="ldt-icone" aria-hidden>{ICONE[e.tipo.split('.')[0]] || <History size={14} />}</span>
               <div className="ldt-corpo">
                 <strong>{e.resumo}</strong>
-                {e.motivo && <p className="ldt-motivo">Motivo: {e.motivo}</p>}
+                {e.motivo && <p className="ldt-motivo">{tr('Motivo: {{motivo}}', { motivo: e.motivo })}</p>}
                 <small>
-                  <UserRound size={11} /> {e.autor.nome || 'Sistema'} · {quando(e.em)}
+                  <UserRound size={11} /> {e.autor.nome || tr('Sistema')} · {quando(e.em)}
                 </small>
               </div>
             </li>
           ))}
         </ol>
-        {carregando && <p className="ldt-vazio"><Loader2 size={14} className="spin" /> Carregando…</p>}
+        {carregando && <p className="ldt-vazio"><Loader2 size={14} className="spin" /> {tr('Carregando…')}</p>}
         {mais && !carregando && (
-          <button type="button" className="btn" onClick={() => carregar(eventos[eventos.length - 1]?.em)}>Ver mais antigos</button>
+          <button type="button" className="btn" onClick={() => carregar(eventos[eventos.length - 1]?.em)}>{tr('Ver mais antigos')}</button>
         )}
       </section>
     </div>

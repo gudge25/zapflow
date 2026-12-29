@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import type { BootstrapData, MeetingItem } from '../types';
 import { emitZapFlowSync } from '../lib/liveSync';
+import { tr, dateLocale } from '../i18n';
 
 interface AvailabilitySlot {
   start: string;
@@ -145,15 +146,15 @@ export function AgendaModule({
       const r = await fetch('/api/integrations/google-calendar/sync', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
       const out = await r.json();
       if (!r.ok || !out.ok) {
-        toast(out.error || 'Falha na sincronização com Google Calendar.');
+        toast(out.error || tr('Falha na sincronização com Google Calendar.'));
       } else {
         await reloadBootstrap();
         await loadAvailability(selectedDay, Number(formDuration) || 30);
         emitZapFlowSync(['agenda', 'dashboard']);
-        toast(`Google Calendar sincronizado: +${out.created} novo(s), ${out.updated} atualizado(s), ${out.canceled} cancelado(s).`);
+        toast(tr('Google Calendar sincronizado: +{{novos}} novo(s), {{atualizados}} atualizado(s), {{cancelados}} cancelado(s).', { novos: out.created, atualizados: out.updated, cancelados: out.canceled }));
       }
     } catch {
-      toast('Erro ao sincronizar Google Calendar.');
+      toast(tr('Erro ao sincronizar Google Calendar.'));
     } finally {
       setSyncing(false);
     }
@@ -162,7 +163,7 @@ export function AgendaModule({
   const handleCreateMeeting = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formContactId) {
-      toast('Selecione um cliente para agendar.');
+      toast(tr('Selecione um cliente para agendar.'));
       return;
     }
     setSaving(true);
@@ -190,7 +191,7 @@ export function AgendaModule({
       });
       const out = await r.json();
       if (!r.ok || !out.ok) {
-        toast(out.error || 'Não foi possível agendar a reunião.');
+        toast(out.error || tr('Não foi possível agendar a reunião.'));
         return;
       }
       setSelectedDay(formDate.slice(0, 10));
@@ -202,9 +203,9 @@ export function AgendaModule({
       if (out.googleSyncWarning) {
         toast(out.googleSyncWarning);
       } else if (out.meeting?.meet_url) {
-        toast('Reunião criada com link oficial do Google Meet.');
+        toast(tr('Reunião criada com link oficial do Google Meet.'));
       } else {
-        toast('Reunião agendada na Agenda.');
+        toast(tr('Reunião agendada na Agenda.'));
       }
     } finally {
       setSaving(false);
@@ -227,7 +228,7 @@ export function AgendaModule({
       });
       const out = await r.json();
       if (!r.ok || !out.ok) {
-        toast(out.error || 'Erro ao reagendar.');
+        toast(out.error || tr('Erro ao reagendar.'));
         return;
       }
       setSelectedMeeting(out.meeting);
@@ -237,7 +238,7 @@ export function AgendaModule({
       const hr = await fetch(`/api/meetings/${selectedMeeting.id}/history`);
       const ho = await hr.json();
       if (ho.ok) setMeetingHistory(ho.history || []);
-      toast(out.linkChanged ? 'Reagendada e novo link Google Meet atualizado.' : 'Reunião reagendada (link preservado).');
+      toast(out.linkChanged ? tr('Reagendada e novo link Google Meet atualizado.') : tr('Reunião reagendada (link preservado).'));
     } finally {
       setSaving(false);
     }
@@ -257,7 +258,7 @@ export function AgendaModule({
         setSelectedMeeting(out.meeting);
         await reloadBootstrap();
         emitZapFlowSync(['agenda', 'dashboard']);
-        toast('Reunião marcada como realizada.');
+        toast(tr('Reunião marcada como realizada.'));
       }
     } finally {
       setSaving(false);
@@ -275,13 +276,13 @@ export function AgendaModule({
       });
       const out = await r.json();
       if (!r.ok || !out.ok) {
-        toast(out.error || 'Erro ao cancelar reunião.');
+        toast(out.error || tr('Erro ao cancelar reunião.'));
         return;
       }
       setSelectedMeeting(out.meeting);
       await reloadBootstrap();
       emitZapFlowSync(['agenda', 'dashboard']);
-      toast('Reunião cancelada e sincronizada.');
+      toast(tr('Reunião cancelada e sincronizada.'));
     } finally {
       setSaving(false);
     }
@@ -308,7 +309,7 @@ export function AgendaModule({
     const dt = new Date(year, month + 1, d);
     cells.push({ iso: dt.toISOString().slice(0, 10), day: d, inMonth: false });
   }
-  const monthLabel = calMonth.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+  const monthLabel = calMonth.toLocaleDateString(dateLocale(), { month: 'long', year: 'numeric' });
   const activeMeetings = useMemo(() => data.meetings.filter((m) => m.status !== 'canceled'), [data.meetings]);
   const dayMeetings = useMemo(
     () => data.meetings.filter((m) => m.scheduled_at.startsWith(selectedDay)),
@@ -323,7 +324,7 @@ export function AgendaModule({
     d.setDate(startOfWeek.getDate() + idx);
     return {
       iso: d.toISOString().slice(0, 10),
-      label: `${d.getDate()} · ${['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'][idx]}`,
+      label: `${d.getDate()} · ${[tr('Dom'), tr('Seg'), tr('Ter'), tr('Qua'), tr('Qui'), tr('Sex'), tr('Sáb')][idx]}`,
     };
   });
   const hours = ['08', '09', '10', '11', '12', '13', '14', '15', '16', '17', '18'];
@@ -335,23 +336,23 @@ export function AgendaModule({
         <div className="ag-status-left">
           <span className={`fin-status-dot tone-${gcal?.connected ? 'ok' : 'warn'}`}>
             {gcal?.connected
-              ? `Google Calendar conectado · ${gcal.email || ''} (${gcal.selectedCalendarSummary})`
-              : 'Agenda em modo local — conecte o Google Calendar em Conexões para gerar links oficiais do Google Meet'}
+              ? tr('Google Calendar conectado · {{email}} ({{agenda}})', { email: gcal.email || '', agenda: gcal.selectedCalendarSummary })
+              : tr('Agenda em modo local — conecte o Google Calendar em Conexões para gerar links oficiais do Google Meet')}
           </span>
           {gcal?.lastSyncAt && (
             <span className="ag-sync-meta mono">
-              Última sync: {new Date(gcal.lastSyncAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
+              {tr('Última sync: {{hora}}', { hora: new Date(gcal.lastSyncAt).toLocaleTimeString(dateLocale(), { hour: '2-digit', minute: '2-digit' }) })}
             </span>
           )}
         </div>
         <div className="ag-status-actions">
           {gcal?.connected && (
             <button type="button" className="btn" disabled={syncing} onClick={handleSyncGoogle}>
-              <RefreshCw size={13} /> {syncing ? 'Sincronizando...' : 'Sincronizar Google'}
+              <RefreshCw size={13} /> {syncing ? tr('Sincronizando...') : tr('Sincronizar Google')}
             </button>
           )}
           <button type="button" className="btn btn-quieto" onClick={openGoogleSettings}>
-            <Settings size={13} /> {gcal?.connected ? 'Gerenciar Google Calendar' : 'Conectar Google Calendar'}
+            <Settings size={13} /> {gcal?.connected ? tr('Gerenciar Google Calendar') : tr('Conectar Google Calendar')}
           </button>
         </div>
       </div>
@@ -365,7 +366,7 @@ export function AgendaModule({
                 {weekDays[0].label.split(' · ')[0]}–{weekDays[6].label.split(' · ')[0]} {monthLabel}
               </div>
               <div style={{ fontSize: 12.5, color: 'var(--tinta-3)' }}>
-                Clique em um horário livre para agendar ou em um compromisso para reagendar, ver histórico e link Meet.
+                {tr('Clique em um horário livre para agendar ou em um compromisso para reagendar, ver histórico e link Meet.')}
               </div>
             </div>
             <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
@@ -378,7 +379,7 @@ export function AgendaModule({
                   setSelectedDay(prev.toISOString().slice(0, 10));
                   setCalMonth(new Date(prev.getFullYear(), prev.getMonth(), 1));
                 }}
-                aria-label="Semana anterior"
+                aria-label={tr('Semana anterior')}
               >
                 <ChevronLeft size={16} />
               </button>
@@ -391,7 +392,7 @@ export function AgendaModule({
                   setSelectedDay(now.toISOString().slice(0, 10));
                 }}
               >
-                Hoje
+                {tr('Hoje')}
               </button>
               <button
                 className="btn"
@@ -402,7 +403,7 @@ export function AgendaModule({
                   setSelectedDay(next.toISOString().slice(0, 10));
                   setCalMonth(new Date(next.getFullYear(), next.getMonth(), 1));
                 }}
-                aria-label="Próxima semana"
+                aria-label={tr('Próxima semana')}
               >
                 <ChevronRight size={16} />
               </button>
@@ -414,13 +415,13 @@ export function AgendaModule({
                   setDrawerMode('create');
                 }}
               >
-                <Plus size={15} /> Nova reunião
+                <Plus size={15} /> {tr('Nova reunião')}
               </button>
             </div>
           </div>
 
           <div className="semana-grade">
-            <div className="semana-cab" style={{ cursor: 'default' }}>Hora</div>
+            <div className="semana-cab" style={{ cursor: 'default' }}>{tr('Hora')}</div>
             {weekDays.map((wd) => (
               <button
                 key={wd.iso}
@@ -460,9 +461,9 @@ export function AgendaModule({
                           }}
                         >
                           <strong style={{ lineHeight: 1.2 }}>{m.title}</strong>
-                          <span style={{ fontSize: 11, opacity: 0.85 }}>{m.contact_name || 'Sem cliente'}</span>
+                          <span style={{ fontSize: 11, opacity: 0.85 }}>{m.contact_name || tr('Sem cliente')}</span>
                           <span className="evento-pill-ok">
-                            <Video size={11} /> {m.meet_url ? 'Meet' : 'Agenda'} · {m.scheduled_at.slice(11, 16)}
+                            <Video size={11} /> {m.meet_url ? 'Meet' : tr('Agenda')} · {m.scheduled_at.slice(11, 16)}
                           </span>
                         </button>
                       ))}
@@ -480,17 +481,17 @@ export function AgendaModule({
             <div className="cal-topo">
               <div className="cal-mes">{monthLabel}</div>
               <div style={{ display: 'flex', gap: 6 }}>
-                <button className="cal-nav-btn" type="button" onClick={() => setCalMonth(new Date(year, month - 1, 1))} aria-label="Mês anterior">
+                <button className="cal-nav-btn" type="button" onClick={() => setCalMonth(new Date(year, month - 1, 1))} aria-label={tr('Mês anterior')}>
                   <ChevronLeft size={16} />
                 </button>
-                <button className="cal-nav-btn" type="button" onClick={() => setCalMonth(new Date(year, month + 1, 1))} aria-label="Próximo mês">
+                <button className="cal-nav-btn" type="button" onClick={() => setCalMonth(new Date(year, month + 1, 1))} aria-label={tr('Próximo mês')}>
                   <ChevronRight size={16} />
                 </button>
               </div>
             </div>
 
             <div className="cal-grade">
-              {['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map((w, i) => (
+              {Array.from({ length: 7 }, (_, i) => new Date(2023, 0, 1 + i).toLocaleDateString(dateLocale(), { weekday: 'narrow' })).map((w, i) => (
                 <div key={i} className="cal-semana">{w}</div>
               ))}
               {cells.map((c) => {
@@ -514,11 +515,11 @@ export function AgendaModule({
           <section className="trk-panel">
             <div className="trk-panel-head">
               <div>
-                <h3>Horários disponíveis ({selectedDay.slice(8, 10)}/{selectedDay.slice(5, 7)})</h3>
+                <h3>{tr('Horários disponíveis ({{dia}})', { dia: `${selectedDay.slice(8, 10)}/${selectedDay.slice(5, 7)}` })}</h3>
                 <p>
                   {availLoading
-                    ? 'Verificando disponibilidade...'
-                    : `${availability.filter((s) => s.available).length} livre(s) · ${availability.filter((s) => !s.available).length} ocupado(s)`}
+                    ? tr('Verificando disponibilidade...')
+                    : tr('{{livres}} livre(s) · {{ocupados}} ocupado(s)', { livres: availability.filter((s) => s.available).length, ocupados: availability.filter((s) => !s.available).length })}
                 </p>
               </div>
             </div>
@@ -529,7 +530,7 @@ export function AgendaModule({
                   type="button"
                   disabled={!slot.available}
                   className={`ag-slot-btn mono ${slot.available ? 'is-free' : 'is-busy'}`}
-                  title={slot.available ? `Agendar às ${slot.time}` : `Ocupado: ${slot.conflictTitle || 'Compromisso'}`}
+                  title={slot.available ? tr('Agendar às {{hora}}', { hora: slot.time }) : tr('Ocupado: {{titulo}}', { titulo: slot.conflictTitle || tr('Compromisso') })}
                   onClick={() => {
                     setFormDate(slot.start);
                     setDrawerMode('create');
@@ -545,12 +546,12 @@ export function AgendaModule({
           <section className="trk-panel">
             <div className="trk-panel-head">
               <div>
-                <h3>Dia {selectedDay.slice(8, 10)}/{selectedDay.slice(5, 7)}</h3>
-                <p>{dayMeetings.length} compromisso(s)</p>
+                <h3>{tr('Dia {{dia}}', { dia: `${selectedDay.slice(8, 10)}/${selectedDay.slice(5, 7)}` })}</h3>
+                <p>{tr('{{n}} compromisso(s)', { n: dayMeetings.length })}</p>
               </div>
             </div>
             {dayMeetings.length === 0 ? (
-              <div className="raia-vazia">Dia livre. Clique em um horário disponível para agendar.</div>
+              <div className="raia-vazia">{tr('Dia livre. Clique em um horário disponível para agendar.')}</div>
             ) : (
               <div className="trk-flat-list">
                 {dayMeetings.map((m) => (
@@ -563,12 +564,12 @@ export function AgendaModule({
                     <div>
                       <strong>{m.title}</strong>
                       <span>
-                        {m.contact_name || 'Sem cliente'} · {m.scheduled_at.slice(11, 16)} ({m.duration_minutes || 30}m)
+                        {m.contact_name || tr('Sem cliente')} · {m.scheduled_at.slice(11, 16)} ({m.duration_minutes || 30}m)
                         {m.agent_name ? ` · ${m.agent_name}` : ''}
                       </span>
                     </div>
                     <span className={`fin-status-dot tone-${m.status === 'canceled' ? 'alerta' : m.status === 'done' ? 'ok' : 'warn'}`}>
-                      {m.status === 'canceled' ? 'Cancelada' : m.status === 'done' ? 'Realizada' : m.meet_url ? 'Meet' : 'Agendada'}
+                      {m.status === 'canceled' ? tr('Cancelada') : m.status === 'done' ? tr('Realizada') : m.meet_url ? 'Meet' : tr('Agendada')}
                     </span>
                   </button>
                 ))}
@@ -580,41 +581,41 @@ export function AgendaModule({
 
       {/* DRAWER: CRIAR NOVA REUNIÃO */}
       {drawerMode === 'create' && (
-        <aside className="proposal-drawer-backdrop" role="dialog" aria-modal="true" aria-label="Agendar reunião" onClick={() => setDrawerMode('none')}>
+        <aside className="proposal-drawer-backdrop" role="dialog" aria-modal="true" aria-label={tr('Agendar reunião')} onClick={() => setDrawerMode('none')}>
           <section className="proposal-drawer" onClick={(e) => e.stopPropagation()}>
             <div className="proposal-drawer-head">
               <div>
-                <span className="proposal-kicker">AGENDA & GOOGLE MEET</span>
-                <h3>Agendar reunião</h3>
+                <span className="proposal-kicker">{tr('AGENDA & GOOGLE MEET')}</span>
+                <h3>{tr('Agendar reunião')}</h3>
               </div>
-              <button type="button" className="btn btn-quieto" aria-label="Fechar" onClick={() => setDrawerMode('none')}>
+              <button type="button" className="btn btn-quieto" aria-label={tr('Fechar')} onClick={() => setDrawerMode('none')}>
                 <X size={16} />
               </button>
             </div>
 
             <form className="proposal-fields" onSubmit={handleCreateMeeting}>
               <label>
-                Cliente
+                {tr('Cliente')}
                 <BuscaCliente required clientes={data.contacts} valor={formContactId} onChange={(id) => setFormContactId(id)} />
               </label>
 
               <label>
-                Assunto da reunião
-                <input required value={formTitle} onChange={(e) => setFormTitle(e.target.value)} placeholder="Ex.: Apresentação de proposta" />
+                {tr('Assunto da reunião')}
+                <input required value={formTitle} onChange={(e) => setFormTitle(e.target.value)} placeholder={tr('Ex.: Apresentação de proposta')} />
               </label>
 
               <div className="sys-form-grid">
                 <label>
-                  Data e hora
+                  {tr('Data e hora')}
                   <input required type="datetime-local" className="mono" value={formDate} onChange={(e) => setFormDate(e.target.value)} />
                 </label>
                 <label>
-                  Duração
+                  {tr('Duração')}
                   <select value={formDuration} onChange={(e) => setFormDuration(e.target.value)}>
-                    <option value="15">15 min</option>
-                    <option value="30">30 min</option>
-                    <option value="45">45 min</option>
-                    <option value="60">1 hora</option>
+                    <option value="15">{tr('{{n}} min', { n: 15 })}</option>
+                    <option value="30">{tr('{{n}} min', { n: 30 })}</option>
+                    <option value="45">{tr('{{n}} min', { n: 45 })}</option>
+                    <option value="60">{tr('1 hora')}</option>
                     <option value="90">1h30</option>
                   </select>
                 </label>
@@ -622,18 +623,18 @@ export function AgendaModule({
 
               <div className="sys-form-grid">
                 <label>
-                  Agente responsável
+                  {tr('Agente responsável')}
                   <select value={formAgentId} onChange={(e) => setFormAgentId(e.target.value)}>
-                    <option value="">Sem agente vinculado</option>
+                    <option value="">{tr('Sem agente vinculado')}</option>
                     {data.agents.map((a) => (
                       <option key={a.id} value={a.id}>{a.name}</option>
                     ))}
                   </select>
                 </label>
                 <label>
-                  Pedido / Negociação (opcional)
+                  {tr('Pedido / Negociação (opcional)')}
                   <select value={formDealId} onChange={(e) => setFormDealId(e.target.value)}>
-                    <option value="">Nenhum</option>
+                    <option value="">{tr('Nenhum')}</option>
                     {data.orders.map((o) => (
                       <option key={o.id} value={o.id}>{o.customer_name} · {o.item_name}</option>
                     ))}
@@ -642,36 +643,36 @@ export function AgendaModule({
               </div>
 
               <label>
-                Convidados (e-mails separados por vírgula)
-                <input value={formAttendees} onChange={(e) => setFormAttendees(e.target.value)} placeholder="cliente@empresa.com, socio@empresa.com" />
+                {tr('Convidados (e-mails separados por vírgula)')}
+                <input value={formAttendees} onChange={(e) => setFormAttendees(e.target.value)} placeholder={tr('cliente@empresa.com, socio@empresa.com')} />
               </label>
 
               <label>
-                Observações / pauta
-                <textarea rows={2} value={formNotes} onChange={(e) => setFormNotes(e.target.value)} placeholder="Pontos principais da conversa..." />
+                {tr('Observações / pauta')}
+                <textarea rows={2} value={formNotes} onChange={(e) => setFormNotes(e.target.value)} placeholder={tr('Pontos principais da conversa...')} />
               </label>
 
               {gcal?.connected ? (
                 <label className="trk-check-row">
                   <input type="checkbox" checked={formCreateMeet} onChange={(e) => setFormCreateMeet(e.target.checked)} />
-                  Gerar link oficial do Google Meet automaticamente via Google Calendar
+                  {tr('Gerar link oficial do Google Meet automaticamente via Google Calendar')}
                 </label>
               ) : (
                 <div className="ag-info-note">
-                  <span>Google Calendar não conectado — nenhum link fictício será inventado. Conecte em Conexões ou informe um link manual abaixo.</span>
-                  <input value={formManualMeet} onChange={(e) => setFormManualMeet(e.target.value)} placeholder="Link de vídeo opcional (https://meet.google.com/...)" />
+                  <span>{tr('Google Calendar não conectado — nenhum link fictício será inventado. Conecte em Conexões ou informe um link manual abaixo.')}</span>
+                  <input value={formManualMeet} onChange={(e) => setFormManualMeet(e.target.value)} placeholder={tr('Link de vídeo opcional (https://meet.google.com/...)')} />
                 </div>
               )}
 
               <label className="trk-check-row">
                 <input type="checkbox" checked={formSendConfirm} onChange={(e) => setFormSendConfirm(e.target.checked)} />
-                Enviar confirmação automática no WhatsApp ({data.whatsapp.status === 'connected' ? 'WhatsApp online' : 'WhatsApp desconectado'})
+                {tr('Enviar confirmação automática no WhatsApp ({{estado}})', { estado: data.whatsapp.status === 'connected' ? tr('WhatsApp online') : tr('WhatsApp desconectado') })}
               </label>
 
               <div className="proposal-drawer-actions">
-                <button type="button" className="btn" onClick={() => setDrawerMode('none')}>Cancelar</button>
+                <button type="button" className="btn" onClick={() => setDrawerMode('none')}>{tr('Cancelar')}</button>
                 <button type="submit" className="btn btn-acao" disabled={saving}>
-                  <Calendar size={14} /> {saving ? 'Agendando...' : 'Confirmar agendamento'}
+                  <Calendar size={14} /> {saving ? tr('Agendando...') : tr('Confirmar agendamento')}
                 </button>
               </div>
             </form>
@@ -681,16 +682,16 @@ export function AgendaModule({
 
       {/* DRAWER: DETALHES, REAGENDAMENTO, CANCELAMENTO E HISTÓRICO */}
       {drawerMode === 'detail' && selectedMeeting && (
-        <aside className="proposal-drawer-backdrop" role="dialog" aria-modal="true" aria-label="Detalhes da reunião" onClick={() => setDrawerMode('none')}>
+        <aside className="proposal-drawer-backdrop" role="dialog" aria-modal="true" aria-label={tr('Detalhes da reunião')} onClick={() => setDrawerMode('none')}>
           <section className="proposal-drawer" onClick={(e) => e.stopPropagation()}>
             <div className="proposal-drawer-head">
               <div>
                 <span className="proposal-kicker">
-                  {selectedMeeting.google_event_id ? 'SINCRONIZADO COM GOOGLE CALENDAR' : 'COMPROMISSO LOCAL'}
+                  {selectedMeeting.google_event_id ? tr('SINCRONIZADO COM GOOGLE CALENDAR') : tr('COMPROMISSO LOCAL')}
                 </span>
                 <h3>{selectedMeeting.title}</h3>
               </div>
-              <button type="button" className="btn btn-quieto" aria-label="Fechar" onClick={() => setDrawerMode('none')}>
+              <button type="button" className="btn btn-quieto" aria-label={tr('Fechar')} onClick={() => setDrawerMode('none')}>
                 <X size={16} />
               </button>
             </div>
@@ -698,37 +699,37 @@ export function AgendaModule({
             <div className="proposal-fields">
               <ul className="trk-cov-list">
                 <li>
-                  <span><User size={12} /> Cliente</span>
+                  <span><User size={12} /> {tr('Cliente')}</span>
                   <strong>{selectedMeeting.contact_name || '—'}</strong>
                 </li>
                 <li>
-                  <span><Clock size={12} /> Horário</span>
+                  <span><Clock size={12} /> {tr('Horário')}</span>
                   <strong className="mono">
-                    {selectedMeeting.scheduled_at.slice(8, 10)}/{selectedMeeting.scheduled_at.slice(5, 7)}/{selectedMeeting.scheduled_at.slice(0, 4)} às {selectedMeeting.scheduled_at.slice(11, 16)} ({selectedMeeting.duration_minutes || 30}m)
+                    {tr('{{data}} às {{hora}}', { data: `${selectedMeeting.scheduled_at.slice(8, 10)}/${selectedMeeting.scheduled_at.slice(5, 7)}/${selectedMeeting.scheduled_at.slice(0, 4)}`, hora: selectedMeeting.scheduled_at.slice(11, 16) })} ({selectedMeeting.duration_minutes || 30}m)
                   </strong>
                 </li>
                 <li>
-                  <span>Status</span>
+                  <span>{tr('Status')}</span>
                   <strong className={`fin-status-dot tone-${selectedMeeting.status === 'canceled' ? 'alerta' : selectedMeeting.status === 'done' ? 'ok' : 'warn'}`}>
-                    {selectedMeeting.status === 'canceled' ? 'Cancelada' : selectedMeeting.status === 'done' ? 'Realizada' : 'Agendada'}
+                    {selectedMeeting.status === 'canceled' ? tr('Cancelada') : selectedMeeting.status === 'done' ? tr('Realizada') : tr('Agendada')}
                   </strong>
                 </li>
                 {selectedMeeting.agent_name && (
-                  <li><span>Agente</span><strong>{selectedMeeting.agent_name}</strong></li>
+                  <li><span>{tr('Agente')}</span><strong>{selectedMeeting.agent_name}</strong></li>
                 )}
                 <li>
-                  <span><Video size={12} /> Google Meet</span>
+                  <span><Video size={12} /> Google Meet</span>{/* i18n-ignore */}
                   {selectedMeeting.meet_url ? (
                     <a href={selectedMeeting.meet_url} target="_blank" rel="noreferrer" className="btn btn-quieto" style={{ minHeight: 28, padding: '2px 8px' }}>
-                      Abrir Meet <ExternalLink size={12} />
+                      {tr('Abrir Meet')} <ExternalLink size={12} />
                     </a>
                   ) : (
-                    <strong style={{ color: 'var(--tinta-3)' }}>Indisponível (sem link gerado)</strong>
+                    <strong style={{ color: 'var(--tinta-3)' }}>{tr('Indisponível (sem link gerado)')}</strong>
                   )}
                 </li>
                 {(selectedMeeting.attendees || []).length > 0 && (
                   <li>
-                    <span><Users size={12} /> Participantes</span>
+                    <span><Users size={12} /> {tr('Participantes')}</span>
                     <strong>{(selectedMeeting.attendees || []).map((a) => a.email).join(', ')}</strong>
                   </li>
                 )}
@@ -736,59 +737,59 @@ export function AgendaModule({
 
               {selectedMeeting.status === 'scheduled' && (
                 <>
-                  <h4 className="fin-subhead">Reagendar ou editar</h4>
+                  <h4 className="fin-subhead">{tr('Reagendar ou editar')}</h4>
                   <label>
-                    Assunto
+                    {tr('Assunto')}
                     <input value={reschedTitle} onChange={(e) => setReschedTitle(e.target.value)} />
                   </label>
                   <div className="sys-form-grid">
                     <label>
-                      Nova data e hora
+                      {tr('Nova data e hora')}
                       <input type="datetime-local" className="mono" value={reschedDate} onChange={(e) => setReschedDate(e.target.value)} />
                     </label>
                     <label>
-                      Duração (min)
+                      {tr('Duração (min)')}
                       <select value={reschedDuration} onChange={(e) => setReschedDuration(e.target.value)}>
-                        <option value="15">15 min</option>
-                        <option value="30">30 min</option>
-                        <option value="45">45 min</option>
-                        <option value="60">60 min</option>
-                        <option value="90">90 min</option>
+                        <option value="15">{tr('{{n}} min', { n: 15 })}</option>
+                        <option value="30">{tr('{{n}} min', { n: 30 })}</option>
+                        <option value="45">{tr('{{n}} min', { n: 45 })}</option>
+                        <option value="60">{tr('{{n}} min', { n: 60 })}</option>
+                        <option value="90">{tr('{{n}} min', { n: 90 })}</option>
                       </select>
                     </label>
                   </div>
                   <label>
-                    Observações
+                    {tr('Observações')}
                     <textarea rows={2} value={reschedNotes} onChange={(e) => setReschedNotes(e.target.value)} />
                   </label>
 
                   <div className="proposal-drawer-actions">
                     <button type="button" className="btn btn-acao" disabled={saving} onClick={handleReschedule}>
-                      Salvar / Reagendar
+                      {tr('Salvar / Reagendar')}
                     </button>
                     <button type="button" className="btn" disabled={saving} onClick={handleMarkDone}>
-                      <CheckCircle2 size={14} /> Concluir
+                      <CheckCircle2 size={14} /> {tr('Concluir')}
                     </button>
                   </div>
 
-                  <h4 className="fin-subhead">Cancelar compromisso</h4>
+                  <h4 className="fin-subhead">{tr('Cancelar compromisso')}</h4>
                   <div style={{ display: 'flex', gap: 8 }}>
                     <input
                       className="input"
-                      placeholder="Motivo do cancelamento (opcional)"
+                      placeholder={tr('Motivo do cancelamento (opcional)')}
                       value={cancelReason}
                       onChange={(e) => setCancelReason(e.target.value)}
                     />
                     <button type="button" className="btn" disabled={saving} onClick={handleCancel}>
-                      <XCircle size={14} /> Cancelar
+                      <XCircle size={14} /> {tr('Cancelar')}
                     </button>
                   </div>
                 </>
               )}
 
-              <h4 className="fin-subhead"><History size={12} /> Histórico de alterações</h4>
+              <h4 className="fin-subhead"><History size={12} /> {tr('Histórico de alterações')}</h4>
               {meetingHistory.length === 0 ? (
-                <p className="cli-d-muted">Sem registros adicionais.</p>
+                <p className="cli-d-muted">{tr('Sem registros adicionais.')}</p>
               ) : (
                 <div className="trk-flat-list">
                   {meetingHistory.map((h) => (

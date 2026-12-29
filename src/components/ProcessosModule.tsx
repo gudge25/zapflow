@@ -10,6 +10,7 @@ import { Avatar, Kpi, KpiGrade, Painel } from './ui/Kit';
 import { Activity, Clock3, PauseCircle, ShieldAlert, Workflow } from 'lucide-react';
 import { chamar, SAUDE, type EtapaDeModelo, type Modelo, type ProcessoResumo, type Saude } from '../lib/processos';
 import type { ProductItem } from '../types';
+import { tr } from '../i18n';
 
 type Filtro = 'todos' | 'travados' | Saude;
 
@@ -21,10 +22,10 @@ export function ProcessosModule({ products, abrirCliente, abrirProcessoId, onAbr
   return (
     <div className="miolo prc">
       <div className="trk-toolbar">
-        <div className="segmentado" role="tablist" aria-label="Processos">
-          <button type="button" role="tab" aria-selected={secao === 'andamento'} className={secao === 'andamento' ? 'active' : ''} onClick={() => setSecao('andamento')}>Em andamento</button>
-          <button type="button" role="tab" aria-selected={secao === 'modelos'} className={secao === 'modelos' ? 'active' : ''} onClick={() => setSecao('modelos')}><Layers size={14} /> Modelos</button>
-          <button type="button" role="tab" aria-selected={secao === 'horas'} className={secao === 'horas' ? 'active' : ''} onClick={() => setSecao('horas')}><Clock size={14} /> Horas</button>
+        <div className="segmentado" role="tablist" aria-label={tr('Processos')}>
+          <button type="button" role="tab" aria-selected={secao === 'andamento'} className={secao === 'andamento' ? 'active' : ''} onClick={() => setSecao('andamento')}>{tr('Em andamento')}</button>
+          <button type="button" role="tab" aria-selected={secao === 'modelos'} className={secao === 'modelos' ? 'active' : ''} onClick={() => setSecao('modelos')}><Layers size={14} /> {tr('Modelos')}</button>
+          <button type="button" role="tab" aria-selected={secao === 'horas'} className={secao === 'horas' ? 'active' : ''} onClick={() => setSecao('horas')}><Clock size={14} /> {tr('Horas')}</button>
         </div>
       </div>
       {secao === 'andamento' ? <Andamento abrirCliente={abrirCliente} abrirProcessoId={abrirProcessoId} onAbriuProcesso={onAbriuProcesso} /> : secao === 'horas' ? <HorasModule /> : <Modelos products={products} />}
@@ -48,7 +49,7 @@ function Andamento({ abrirCliente, abrirProcessoId, onAbriuProcesso }: { abrirCl
     try {
       setLista((await chamar<{ processos: ProcessoResumo[] }>('/api/processos')).processos);
     } catch (e) {
-      setErro(e instanceof Error ? e.message : 'Falha ao carregar.');
+      setErro(e instanceof Error ? e.message : tr('Falha ao carregar.'));
     }
   }, []);
   useEffect(() => {
@@ -71,27 +72,27 @@ function Andamento({ abrirCliente, abrirProcessoId, onAbriuProcesso }: { abrirCl
     .sort((a, b) => ['atrasado', 'em_risco', 'pausado', 'em_dia'].indexOf(a.saude) - ['atrasado', 'em_risco', 'pausado', 'em_dia'].indexOf(b.saude));
   const travas = (lista || []).flatMap((p) => p.travas.map((t) => ({ ...t, cliente: p.cliente, clienteId: p.clienteId }))).sort((a, b) => b.dias - a.dias);
 
-  if (!lista) return <p className="cab-vazio">{erro || 'Carregando…'}</p>;
+  if (!lista) return <p className="cab-vazio">{erro || tr('Carregando…')}</p>;
 
   const FILTROS: { id: Filtro; nome: string }[] = [
-    { id: 'todos', nome: 'Todos' },
-    { id: 'atrasado', nome: 'Atrasados' },
-    { id: 'em_risco', nome: 'Em risco' },
-    { id: 'travados', nome: 'Travados' },
-    { id: 'pausado', nome: 'Pausados' },
-    { id: 'em_dia', nome: 'Em dia' },
+    { id: 'todos', nome: tr('Todos') },
+    { id: 'atrasado', nome: tr('Atrasados') },
+    { id: 'em_risco', nome: tr('Em risco') },
+    { id: 'travados', nome: tr('Travados') },
+    { id: 'pausado', nome: tr('Pausados') },
+    { id: 'em_dia', nome: tr('Em dia') },
   ];
 
   return (
     <div className="prc-corpo">
       <KpiGrade>
         {([
-          { id: 'todos', nome: 'Processos abertos', icon: Workflow, tom: undefined },
-          { id: 'em_dia', nome: 'Em dia', icon: Activity, tom: undefined },
-          { id: 'em_risco', nome: 'Em risco', icon: ShieldAlert, tom: 'alerta' },
-          { id: 'atrasado', nome: 'Atrasados', icon: Clock3, tom: 'erro' },
-          { id: 'travados', nome: 'Travados', icon: Lock, tom: 'roxo' },
-          { id: 'pausado', nome: 'Pausados', icon: PauseCircle, tom: undefined },
+          { id: 'todos', nome: tr('Processos abertos'), icon: Workflow, tom: undefined },
+          { id: 'em_dia', nome: tr('Em dia'), icon: Activity, tom: undefined },
+          { id: 'em_risco', nome: tr('Em risco'), icon: ShieldAlert, tom: 'alerta' },
+          { id: 'atrasado', nome: tr('Atrasados'), icon: Clock3, tom: 'erro' },
+          { id: 'travados', nome: tr('Travados'), icon: Lock, tom: 'roxo' },
+          { id: 'pausado', nome: tr('Pausados'), icon: PauseCircle, tom: undefined },
         ] as const).map((f) => (
           <Kpi
             key={f.id}
@@ -99,7 +100,7 @@ function Andamento({ abrirCliente, abrirProcessoId, onAbriuProcesso }: { abrirCl
             tom={contagem[f.id] ? f.tom : undefined}
             rotulo={f.nome}
             valor={contagem[f.id] || 0}
-            sub={f.id === 'todos' ? `${lista.length ? Math.round(((contagem.em_dia || 0) / lista.length) * 100) : 0}% no prazo` : undefined}
+            sub={f.id === 'todos' ? tr('{{pct}}% no prazo', { pct: lista.length ? Math.round(((contagem.em_dia || 0) / lista.length) * 100) : 0 }) : undefined}
             sel={filtro === f.id && f.id !== 'todos'}
             onClick={() => setFiltro(filtro === f.id ? 'todos' : f.id)}
           />
@@ -107,7 +108,7 @@ function Andamento({ abrirCliente, abrirProcessoId, onAbriuProcesso }: { abrirCl
       </KpiGrade>
 
       {travas.length > 0 && (
-        <Painel icon={Lock} titulo="Onde está travado" sub={`${travas.length} trava(s) segurando entregas`}>
+        <Painel icon={Lock} titulo={tr('Onde está travado')} sub={tr('{{n}} trava(s) segurando entregas', { n: travas.length })}>
           <div className="prc-travas-grade">
             {travas.slice(0, 6).map((t) => (
               <button type="button" key={`${t.processoId}-${t.etapaId}`} className="prc-trava" onClick={() => setAberto(t.processoId)}>
@@ -129,11 +130,11 @@ function Andamento({ abrirCliente, abrirProcessoId, onAbriuProcesso }: { abrirCl
       <Painel
         icon={Workflow}
         titulo={`${FILTROS.find((f) => f.id === filtro)?.nome} · ${visiveis.length}`}
-        sub="Cada linha é um processo; cada barra, uma etapa. Clique para abrir."
+        sub={tr('Cada linha é um processo; cada barra, uma etapa. Clique para abrir.')}
         acoes={
           responsaveis.length > 0 ? (
-            <select className="input prc-resp" value={resp} onChange={(e) => setResp(e.target.value)} aria-label="Filtrar por responsável">
-              <option value="">Todos os responsáveis</option>
+            <select className="input prc-resp" value={resp} onChange={(e) => setResp(e.target.value)} aria-label={tr('Filtrar por responsável')}>
+              <option value="">{tr('Todos os responsáveis')}</option>
               {responsaveis.map(([id, nome]) => <option key={id} value={id}>{nome}</option>)}
             </select>
           ) : undefined
@@ -142,7 +143,7 @@ function Andamento({ abrirCliente, abrirProcessoId, onAbriuProcesso }: { abrirCl
         {visiveis.length ? (
           <Gantt processos={visiveis} abrir={setAberto} />
         ) : (
-          <p className="cab-vazio">{lista.length ? 'Nada neste filtro.' : 'Nenhum processo aberto. Eles nascem quando um contrato é aceito (item ligado a um modelo) ou na aba Operação do cliente.'}</p>
+          <p className="cab-vazio">{lista.length ? tr('Nada neste filtro.') : tr('Nenhum processo aberto. Eles nascem quando um contrato é aceito (item ligado a um modelo) ou na aba Operação do cliente.')}</p>
         )}
       </Painel>
 
@@ -168,7 +169,7 @@ function Modelos({ products }: { products: ProductItem[] }) {
     try {
       setModelos((await chamar<{ modelos: Modelo[] }>('/api/processos/modelos?arquivados=1')).modelos);
     } catch (e) {
-      setErro(e instanceof Error ? e.message : 'Falha ao carregar.');
+      setErro(e instanceof Error ? e.message : tr('Falha ao carregar.'));
     }
   }, []);
   useEffect(() => {
@@ -201,16 +202,16 @@ function Modelos({ products }: { products: ProductItem[] }) {
       if (arquivar) setEditando(null);
       else {
         abrir(m);
-        setOk(editando.id ? `Salvo (versão ${m.versao}). Processos já abertos continuam como estão.` : 'Modelo criado.');
+        setOk(editando.id ? tr('Salvo (versão {{versao}}). Processos já abertos continuam como estão.', { versao: m.versao }) : tr('Modelo criado.'));
       }
     } catch (e) {
-      setErro(e instanceof Error ? e.message : 'Não foi possível salvar.');
+      setErro(e instanceof Error ? e.message : tr('Não foi possível salvar.'));
     } finally {
       setOcupado(false);
     }
   };
 
-  if (!modelos) return <p className="cab-vazio">{erro || 'Carregando…'}</p>;
+  if (!modelos) return <p className="cab-vazio">{erro || tr('Carregando…')}</p>;
 
   if (editando) {
     const set = (patch: Partial<typeof editando>) => setEditando({ ...editando, ...patch });
@@ -227,46 +228,46 @@ function Modelos({ products }: { products: ProductItem[] }) {
       <div className="prc-corpo">
         <section className="cab-bloco prc-editor">
           <div className="cab-cabeca">
-            <h3>{editando.id ? `Modelo: ${editando.nome}` : 'Novo modelo'}</h3>
-            <button type="button" className="btn" onClick={() => setEditando(null)}>Voltar</button>
+            <h3>{editando.id ? tr('Modelo: {{nome}}', { nome: editando.nome }) : tr('Novo modelo')}</h3>
+            <button type="button" className="btn" onClick={() => setEditando(null)}>{tr('Voltar')}</button>
           </div>
-          {editando.versaoAntiga ? <p className="pp-alerta"><AlertTriangle size={14} /> {editando.versaoAntiga} processo(s) aberto(s) usam uma versão antiga deste modelo. Mudar aqui não mexe neles.</p> : null}
+          {editando.versaoAntiga ? <p className="pp-alerta"><AlertTriangle size={14} /> {tr('{{n}} processo(s) aberto(s) usam uma versão antiga deste modelo. Mudar aqui não mexe neles.', { n: editando.versaoAntiga })}</p> : null}
           <div className="pn-grade">
-            <label className="pn-campo pn-largo"><span>Nome (do jeito que a sua empresa chama)</span><input className="input" value={editando.nome || ''} onChange={(e) => set({ nome: e.target.value })} placeholder="Ex.: Projeto de site, Tratamento ortodôntico, Obra de reforma" /></label>
-            <label className="pn-campo pn-largo"><span>Descrição</span><input className="input" value={editando.descricao || ''} onChange={(e) => set({ descricao: e.target.value })} /></label>
-            <label className="pp-check pn-largo"><input type="checkbox" checked={editando.dias_uteis !== false} onChange={(e) => set({ dias_uteis: e.target.checked })} /> Prazos em dias úteis (pula fim de semana e feriado nacional)</label>
+            <label className="pn-campo pn-largo"><span>{tr('Nome (do jeito que a sua empresa chama)')}</span><input className="input" value={editando.nome || ''} onChange={(e) => set({ nome: e.target.value })} placeholder={tr('Ex.: Projeto de site, Tratamento ortodôntico, Obra de reforma')} /></label>
+            <label className="pn-campo pn-largo"><span>{tr('Descrição')}</span><input className="input" value={editando.descricao || ''} onChange={(e) => set({ descricao: e.target.value })} /></label>
+            <label className="pp-check pn-largo"><input type="checkbox" checked={editando.dias_uteis !== false} onChange={(e) => set({ dias_uteis: e.target.checked })} /> {tr('Prazos em dias úteis (pula fim de semana e feriado nacional)')}</label>
           </div>
 
           <ol className="prc-etapas">
             {editando.etapas.map((e, i) => (
               <li key={e._k}>
                 <span className="prc-n mono">{i + 1}</span>
-                <input className="input" aria-label="Nome da etapa" value={e.nome} placeholder="Nome da etapa" onChange={(ev) => setEtapa(i, { nome: ev.target.value })} />
-                <label className="prc-dias"><input className="input" type="number" min={0} max={3650} aria-label="Dias" value={e.duracao_dias} onChange={(ev) => setEtapa(i, { duracao_dias: Number(ev.target.value) })} /> dias</label>
-                {i > 0 ? <label className="pp-check"><input type="checkbox" checked={Boolean(e.paralela)} onChange={(ev) => setEtapa(i, { paralela: ev.target.checked })} /> junto com a anterior</label> : <span aria-hidden />}
+                <input className="input" aria-label={tr('Nome da etapa')} value={e.nome} placeholder={tr('Nome da etapa')} onChange={(ev) => setEtapa(i, { nome: ev.target.value })} />
+                <label className="prc-dias"><input className="input" type="number" min={0} max={3650} aria-label={tr('Dias')} value={e.duracao_dias} onChange={(ev) => setEtapa(i, { duracao_dias: Number(ev.target.value) })} /> {tr('dias')}</label>
+                {i > 0 ? <label className="pp-check"><input type="checkbox" checked={Boolean(e.paralela)} onChange={(ev) => setEtapa(i, { paralela: ev.target.checked })} /> {tr('junto com a anterior')}</label> : <span aria-hidden />}
                 <input
                   className="input prc-ent"
-                  aria-label="Entregáveis"
-                  placeholder="Entregáveis (separe por vírgula)"
+                  aria-label={tr('Entregáveis')}
+                  placeholder={tr('Entregáveis (separe por vírgula)')}
                   defaultValue={e.entregaveis.map((x) => x.nome).join(', ')}
                   onBlur={(ev) => setEtapa(i, { entregaveis: ev.target.value.split(',').map((x) => x.trim()).filter(Boolean).map((nome) => ({ nome, obrigatorio: true })) })}
                 />
                 <span className="prc-botoes">
-                  <button type="button" className="btn pp-icone" aria-label="Subir" onClick={() => mover(i, -1)}><ArrowUp size={14} /></button>
-                  <button type="button" className="btn pp-icone" aria-label="Descer" onClick={() => mover(i, 1)}><ArrowDown size={14} /></button>
-                  <button type="button" className="btn pp-icone" aria-label="Tirar etapa" onClick={() => set({ etapas: editando.etapas.filter((_, k) => k !== i) })}><Trash2 size={14} /></button>
+                  <button type="button" className="btn pp-icone" aria-label={tr('Subir')} onClick={() => mover(i, -1)}><ArrowUp size={14} /></button>
+                  <button type="button" className="btn pp-icone" aria-label={tr('Descer')} onClick={() => mover(i, 1)}><ArrowDown size={14} /></button>
+                  <button type="button" className="btn pp-icone" aria-label={tr('Tirar etapa')} onClick={() => set({ etapas: editando.etapas.filter((_, k) => k !== i) })}><Trash2 size={14} /></button>
                 </span>
               </li>
             ))}
           </ol>
           <div className="pn-acoes prc-acoes-etapas">
-            <span className="prc-total">≈ {total} dia(s) {editando.dias_uteis !== false ? 'úteis' : 'corridos'} do começo ao fim</span>
-            <button type="button" className="btn" onClick={() => set({ etapas: [...editando.etapas, etapaVazia()] })}><Plus size={14} /> Etapa</button>
+            <span className="prc-total">≈ {editando.dias_uteis !== false ? tr('{{n}} dia(s) úteis do começo ao fim', { n: total }) : tr('{{n}} dia(s) corridos do começo ao fim', { n: total })}</span>
+            <button type="button" className="btn" onClick={() => set({ etapas: [...editando.etapas, etapaVazia()] })}><Plus size={14} /> {tr('Etapa')}</button>
           </div>
 
           {products.length > 0 && (
             <div className="prc-produtos">
-              <small>Abrir este processo sozinho quando o contrato tiver:</small>
+              <small>{tr('Abrir este processo sozinho quando o contrato tiver:')}</small>
               <div>
                 {products.map((p) => (
                   <label key={p.id} className="pp-check">
@@ -278,12 +279,12 @@ function Modelos({ products }: { products: ProductItem[] }) {
             </div>
           )}
 
-          {editando.id ? <PosVendaDoModelo modeloId={editando.id} /> : <p className="ng-nota">Salve o modelo para configurar o pós-venda.</p>}
+          {editando.id ? <PosVendaDoModelo modeloId={editando.id} /> : <p className="ng-nota">{tr('Salve o modelo para configurar o pós-venda.')}</p>}
           {(erro || ok) && <p className={erro ? 'proposal-error' : 'pn-ok'} role={erro ? 'alert' : 'status'}>{erro || ok}</p>}
           <div className="pn-acoes">
-            {editando.id && !editando.arquivado && <button type="button" className="btn btn-quieto" disabled={ocupado} onClick={() => salvar(true)}><Archive size={14} /> Arquivar</button>}
-            {editando.arquivado && <button type="button" className="btn" disabled={ocupado} onClick={() => salvar(false)}>Desarquivar</button>}
-            <button type="button" className="btn btn-acao" disabled={ocupado} onClick={() => salvar()}><Save size={14} /> Salvar modelo</button>
+            {editando.id && !editando.arquivado && <button type="button" className="btn btn-quieto" disabled={ocupado} onClick={() => salvar(true)}><Archive size={14} /> {tr('Arquivar')}</button>}
+            {editando.arquivado && <button type="button" className="btn" disabled={ocupado} onClick={() => salvar(false)}>{tr('Desarquivar')}</button>}
+            <button type="button" className="btn btn-acao" disabled={ocupado} onClick={() => salvar()}><Save size={14} /> {tr('Salvar modelo')}</button>
           </div>
         </section>
       </div>
@@ -295,14 +296,14 @@ function Modelos({ products }: { products: ProductItem[] }) {
   return (
     <div className="prc-corpo">
       <div className="prc-mod-topo">
-        <span className="prc-mod-conta"><b className="num">{ativos.length}</b> modelo(s) · <b className="num">{ativos.reduce((t, m) => t + m.emUso, 0)}</b> processo(s) rodando</span>
+        <span className="prc-mod-conta"><b className="num">{ativos.length}</b> {tr('modelo(s)')} · <b className="num">{ativos.reduce((t, m) => t + m.emUso, 0)}</b> {tr('processo(s) rodando')}</span>
         <div className="prc-botoes-topo">
-          {!montando && <button type="button" className="btn" onClick={() => setMontando(true)}><Wand2 size={14} /> Montar com IA</button>}
-          <button type="button" className="btn btn-acao" onClick={() => abrir()}><Plus size={14} /> Novo modelo</button>
+          {!montando && <button type="button" className="btn" onClick={() => setMontando(true)}><Wand2 size={14} /> {tr('Montar com IA')}</button>}
+          <button type="button" className="btn btn-acao" onClick={() => abrir()}><Plus size={14} /> {tr('Novo modelo')}</button>
         </div>
       </div>
       {montando && <MontarComIA onCriou={carregar} onFechar={() => setMontando(false)} />}
-      {!ativos.length && <p className="cab-vazio">Nenhum modelo ainda. Crie o primeiro com as etapas do jeito que a sua empresa trabalha.</p>}
+      {!ativos.length && <p className="cab-vazio">{tr('Nenhum modelo ainda. Crie o primeiro com as etapas do jeito que a sua empresa trabalha.')}</p>}
       <div className="prc-modelos">
         {ativos.map((m) => (
           <button type="button" key={m.id} className="prc-modelo" onClick={() => abrir(m)}>
@@ -310,7 +311,7 @@ function Modelos({ products }: { products: ProductItem[] }) {
               <strong>{m.nome}</strong>
               <span className="k-pil">v{m.versao}</span>
             </span>
-            <small>{m.etapas.length} etapas · ≈ {m.etapas.filter((e, i) => i === 0 || !e.paralela).reduce((t, e) => t + (Number(e.duracao_dias) || 0), 0)} {m.dias_uteis ? 'dias úteis' : 'dias corridos'}</small>
+            <small>{tr('{{n}} etapas', { n: m.etapas.length })} · ≈ {m.etapas.filter((e, i) => i === 0 || !e.paralela).reduce((t, e) => t + (Number(e.duracao_dias) || 0), 0)} {m.dias_uteis ? tr('dias úteis') : tr('dias corridos')}</small>
             <span className="prc-mod-barra" aria-hidden>
               {m.etapas.map((e, i) => <i key={i} style={{ flexGrow: Math.max(1, Number(e.duracao_dias) || 1) }} />)}
             </span>
@@ -320,14 +321,14 @@ function Modelos({ products }: { products: ProductItem[] }) {
               ))}
             </span>
             <span className="prc-mod-pe">
-              <span><b className="num">{m.emUso}</b> em uso</span>
-              {m.produtos.length > 0 && <span className="prc-mod-prod">abre com {m.produtos.map((p) => p.name).join(', ')}</span>}
+              <span><b className="num">{m.emUso}</b> {tr('em uso')}</span>
+              {m.produtos.length > 0 && <span className="prc-mod-prod">{tr('abre com {{lista}}', { lista: m.produtos.map((p) => p.name).join(', ') })}</span>}
             </span>
           </button>
         ))}
       </div>
       {arquivados.length > 0 && (
-        <p className="cab-vazio">Arquivados: {arquivados.map((m) => <button key={m.id} type="button" className="pp-link" onClick={() => abrir(m)}>{m.nome}</button>)}</p>
+        <p className="cab-vazio">{tr('Arquivados:')} {arquivados.map((m) => <button key={m.id} type="button" className="pp-link" onClick={() => abrir(m)}>{m.nome}</button>)}</p>
       )}
     </div>
   );

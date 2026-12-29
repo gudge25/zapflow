@@ -19,6 +19,7 @@ import {
   ZoomOut,
 } from 'lucide-react';
 import { sanitizarHtml } from '../lib/sanitizar-html';
+import { tr } from '../i18n';
 import type { Contact, ProposalItem } from '../types';
 import {
   A4_LAYOUT_THEMES,
@@ -59,7 +60,9 @@ type Props = {
 };
 
 const RULER_NUMBERS = [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20];
+const ZONA_NOME = { cabecalho: tr('Cabeçalho'), corpo: tr('Corpo'), rodape: tr('Rodapé') };
 
+// Texto do documento (vai para o cliente): fica em português, não passa por tr().
 const DOC_KIND_LABEL: Record<string, string> = {
   proposta: 'PROPOSTA COMERCIAL',
   contrato: 'CONTRATO',
@@ -89,6 +92,7 @@ export function ProposalA4Editor({ proposal, contact, systemName = 'ZapFlow OS',
 
   const storageKey = `zapflow-a4-${proposal.id}`;
 
+  // Valores que entram no documento do cliente: ficam em português (datas pt-BR), não passam por tr().
   const varValues = useMemo<Record<string, string>>(() => {
     const created = new Date(proposal.created_at);
     const validUntil = new Date(created.getTime() + 7 * 86400000);
@@ -260,40 +264,40 @@ export function ProposalA4Editor({ proposal, contact, systemName = 'ZapFlow OS',
   return (
     <div className="guia-studio">
       {/* Ribbon de edição (estilo Word / secretaria-saude) */}
-      <div className="guia-ribbon" role="toolbar" aria-label="Ferramentas da folha A4">
+      <div className="guia-ribbon" role="toolbar" aria-label={tr('Ferramentas da folha A4')}>
         <div className="guia-ribbon-group">
-          <button type="button" title="Negrito" onClick={() => execCmd('bold')}><Bold size={14} /></button>
-          <button type="button" title="Itálico" onClick={() => execCmd('italic')}><Italic size={14} /></button>
-          <button type="button" title="Sublinhado" onClick={() => execCmd('underline')}><Underline size={14} /></button>
+          <button type="button" title={tr('Negrito')} onClick={() => execCmd('bold')}><Bold size={14} /></button>
+          <button type="button" title={tr('Itálico')} onClick={() => execCmd('italic')}><Italic size={14} /></button>
+          <button type="button" title={tr('Sublinhado')} onClick={() => execCmd('underline')}><Underline size={14} /></button>
         </div>
         <div className="guia-ribbon-group">
-          <button type="button" title="Alinhar à esquerda" onClick={() => execCmd('justifyLeft')}><AlignLeft size={14} /></button>
-          <button type="button" title="Centralizar" onClick={() => execCmd('justifyCenter')}><AlignCenter size={14} /></button>
-          <button type="button" title="Alinhar à direita" onClick={() => execCmd('justifyRight')}><AlignRight size={14} /></button>
-          <button type="button" title="Lista" onClick={() => execCmd('insertUnorderedList')}><List size={14} /></button>
+          <button type="button" title={tr('Alinhar à esquerda')} onClick={() => execCmd('justifyLeft')}><AlignLeft size={14} /></button>
+          <button type="button" title={tr('Centralizar')} onClick={() => execCmd('justifyCenter')}><AlignCenter size={14} /></button>
+          <button type="button" title={tr('Alinhar à direita')} onClick={() => execCmd('justifyRight')}><AlignRight size={14} /></button>
+          <button type="button" title={tr('Lista')} onClick={() => execCmd('insertUnorderedList')}><List size={14} /></button>
         </div>
         <div className="guia-ribbon-group">
           <button type="button" className={`guia-ribbon-txt ${showThemes ? 'active' : ''}`} onClick={() => setShowThemes((v) => !v)}>
-            <LayoutTemplate size={14} /> Temas A4
+            <LayoutTemplate size={14} /> {tr('Temas A4')}
           </button>
           <button type="button" className="guia-ribbon-txt" onClick={insertSignature}>
-            <PenTool size={14} /> Assinatura
+            <PenTool size={14} /> {tr('Assinatura')}
           </button>
           <button type="button" className={`guia-ribbon-txt ${showMargins ? 'active' : ''}`} onClick={() => setShowMargins((v) => !v)}>
-            <SlidersHorizontal size={14} /> Margens
+            <SlidersHorizontal size={14} /> {tr('Margens')}
           </button>
           <button type="button" className={`guia-ribbon-txt ${showVars ? 'active' : ''}`} onClick={() => setShowVars((v) => !v)}>
-            <Variable size={14} /> Variáveis
+            <Variable size={14} /> {tr('Variáveis')}
           </button>
           <button type="button" className={`guia-ribbon-txt ${fillMode ? 'active' : ''}`} onClick={() => setFillMode((v) => !v)}>
-            {fillMode ? <><Eye size={14} /> Preenchido</> : <><Sparkles size={14} /> Editando</>}
+            {fillMode ? <><Eye size={14} /> {tr('Preenchido')}</> : <><Sparkles size={14} /> {tr('Editando')}</>}
           </button>
         </div>
         <div className="guia-ribbon-group right">
-          <button type="button" title="Diminuir zoom" onClick={() => setScale((s) => Math.max(0.55, Number((s - 0.1).toFixed(2))))}><ZoomOut size={14} /></button>
+          <button type="button" title={tr('Diminuir zoom')} onClick={() => setScale((s) => Math.max(0.55, Number((s - 0.1).toFixed(2))))}><ZoomOut size={14} /></button>
           <span className="guia-zoom-val mono">{Math.round(scale * 100)}%</span>
-          <button type="button" title="Aumentar zoom" onClick={() => setScale((s) => Math.min(1.15, Number((s + 0.1).toFixed(2))))}><ZoomIn size={14} /></button>
-          <button type="button" title="Restaurar modelo padrão" onClick={resetTemplate}><RotateCcw size={14} /></button>
+          <button type="button" title={tr('Aumentar zoom')} onClick={() => setScale((s) => Math.min(1.15, Number((s + 0.1).toFixed(2))))}><ZoomIn size={14} /></button>
+          <button type="button" title={tr('Restaurar modelo padrão')} onClick={resetTemplate}><RotateCcw size={14} /></button>
           {onSaveTemplate && (
             <button
               type="button"
@@ -311,7 +315,7 @@ export function ProposalA4Editor({ proposal, contact, systemName = 'ZapFlow OS',
                 }
               }}
             >
-              {savingTpl ? 'Salvando…' : 'Salvar modelo'}
+              {savingTpl ? tr('Salvando…') : tr('Salvar modelo')}
             </button>
           )}
           <button type="button" className={onSaveTemplate ? 'btn guia-print-btn' : 'btn btn-acao guia-print-btn'} onClick={printA4Pdf}>
@@ -322,7 +326,7 @@ export function ProposalA4Editor({ proposal, contact, systemName = 'ZapFlow OS',
 
       {/* Galeria visual de Temas A4 (estilo PowerPoint / Pitch Deck) */}
       {showThemes && (
-        <div className="a4-theme-strip" role="radiogroup" aria-label="Temas de layout A4">
+        <div className="a4-theme-strip" role="radiogroup" aria-label={tr('Temas de layout A4')}>
           {A4_LAYOUT_THEMES.map((t) => {
             const active = t.id === themeId;
             return (
@@ -364,12 +368,12 @@ export function ProposalA4Editor({ proposal, contact, systemName = 'ZapFlow OS',
         <div className="guia-margins-bar">
           {(
             [
-              ['superior', 'Superior (cm)'],
-              ['inferior', 'Inferior (cm)'],
-              ['esquerda', 'Esquerda (cm)'],
-              ['direita', 'Direita (cm)'],
-              ['cabecalhoTopo', 'Cabeçalho (cm)'],
-              ['rodapeBase', 'Rodapé (cm)'],
+              ['superior', tr('Superior (cm)')],
+              ['inferior', tr('Inferior (cm)')],
+              ['esquerda', tr('Esquerda (cm)')],
+              ['direita', tr('Direita (cm)')],
+              ['cabecalhoTopo', tr('Cabeçalho (cm)')],
+              ['rodapeBase', tr('Rodapé (cm)')],
             ] as [keyof ProposalMarginsCm, string][]
           ).map(([key, label]) => (
             <label key={key}>
@@ -394,8 +398,8 @@ export function ProposalA4Editor({ proposal, contact, systemName = 'ZapFlow OS',
 
       {/* Barra recolhível de variáveis dinâmicas (ZERO sidebar fixa!) */}
       {showVars && (
-        <div className="guia-vars-bar" aria-label="Variáveis dinâmicas">
-          <span className="guia-vars-bar-label">Inserir em <b>{activeZone}</b>:</span>
+        <div className="guia-vars-bar" aria-label={tr('Variáveis dinâmicas')}>
+          <span className="guia-vars-bar-label">{tr('Inserir em')} <b>{ZONA_NOME[activeZone]}</b>:</span>
           <div className="guia-vars-chips">
             {PROPOSAL_VARIABLES.map((v) => (
               <button key={v.token} type="button" className="guia-var-chip" title={v.token} onClick={() => insertVariable(v.token)}>

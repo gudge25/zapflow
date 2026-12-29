@@ -3,6 +3,7 @@
 // digita parte do nome, telefone, e-mail ou documento e vê no máximo LIMITE resultados.
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Search, X } from 'lucide-react';
+import { tr } from '../../i18n';
 
 export type ClienteBusca = { id: string; name: string; phone?: string; email?: string; doc?: string; stage?: string };
 
@@ -17,12 +18,12 @@ export function BuscaCliente({
   clientes,
   valor,
   onChange,
-  placeholder = 'Buscar cliente por nome, telefone ou e-mail',
+  placeholder = tr('Buscar cliente por nome, telefone ou e-mail'),
   rotuloVazio,
   required,
   disabled,
   detalhe,
-  ariaLabel = 'Cliente',
+  ariaLabel = tr('Cliente'),
 }: {
   clientes: ClienteBusca[];
   valor: string;
@@ -134,7 +135,7 @@ export function BuscaCliente({
       {/* Para o "required" do formulário funcionar com o valor escolhido (não com o texto digitado). */}
       {required && <input className="busca-cli-req" tabIndex={-1} aria-hidden required value={valor} onChange={() => {}} />}
       {escolhido && !disabled && !required && (
-        <button type="button" className="busca-cli-limpar" aria-label="Tirar o cliente" onClick={() => escolher(null)}>
+        <button type="button" className="busca-cli-limpar" aria-label={tr('Tirar o cliente')} onClick={() => escolher(null)}>
           <X size={14} />
         </button>
       )}
@@ -164,10 +165,10 @@ export function BuscaCliente({
               )}
             </li>
           ))}
-          {!achados.length && <li className="busca-cli-nada">Nenhum cliente com “{texto.trim()}”.</li>}
+          {!achados.length && <li className="busca-cli-nada">{tr('Nenhum cliente com “{{busca}}”.', { busca: texto.trim() })}</li>}
           {total > achados.length && (
             <li className="busca-cli-mais" aria-hidden>
-              Mostrando {achados.length} de {total.toLocaleString('pt-BR')}. Digite mais para achar.
+              {tr('Mostrando {{n}} de {{total}}. Digite mais para achar.', { n: achados.length, total: total.toLocaleString('pt-BR') })}
             </li>
           )}
         </ul>

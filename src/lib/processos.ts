@@ -1,4 +1,5 @@
 // Tipos e chamadas da V2 (processos, modelos e cabine do cliente).
+import { tr } from '../i18n';
 
 export type Saude = 'em_dia' | 'em_risco' | 'atrasado' | 'pausado' | 'concluido' | 'cancelado';
 export type StatusEtapa = 'nao_iniciada' | 'andamento' | 'bloqueada' | 'concluida' | 'pulada';
@@ -123,31 +124,31 @@ export async function chamar<T>(url: string, init?: { method?: string; body?: un
     body: init?.body === undefined ? undefined : JSON.stringify(init.body),
   });
   const out = await r.json().catch(() => ({}));
-  if (!r.ok) throw Object.assign(new Error(out.error || 'Não foi possível concluir.'), { status: r.status });
+  if (!r.ok) throw Object.assign(new Error(out.error || tr('Não foi possível concluir.')), { status: r.status });
   return out as T;
 }
 
 export const SAUDE: Record<Saude, { nome: string; tom: string }> = {
-  em_dia: { nome: 'Em dia', tom: 'ok' },
-  em_risco: { nome: 'Em risco', tom: 'risco' },
-  atrasado: { nome: 'Atrasado', tom: 'atraso' },
-  pausado: { nome: 'Pausado', tom: 'pausa' },
-  concluido: { nome: 'Concluído', tom: 'feito' },
-  cancelado: { nome: 'Cancelado', tom: 'neutro' },
+  em_dia: { nome: tr('Em dia'), tom: 'ok' },
+  em_risco: { nome: tr('Em risco'), tom: 'risco' },
+  atrasado: { nome: tr('Atrasado'), tom: 'atraso' },
+  pausado: { nome: tr('Pausado'), tom: 'pausa' },
+  concluido: { nome: tr('Concluído'), tom: 'feito' },
+  cancelado: { nome: tr('Cancelado'), tom: 'neutro' },
 };
 export const STATUS_ETAPA: Record<StatusEtapa, string> = {
-  nao_iniciada: 'Não iniciada',
-  andamento: 'Em andamento',
-  bloqueada: 'Travada',
-  concluida: 'Concluída',
-  pulada: 'Pulada',
+  nao_iniciada: tr('Não iniciada'),
+  andamento: tr('Em andamento'),
+  bloqueada: tr('Travada'),
+  concluida: tr('Concluída'),
+  pulada: tr('Pulada'),
 };
 export const TRAVAS: { id: TipoTrava; nome: string }[] = [
-  { id: 'cliente', nome: 'Cliente' },
-  { id: 'fornecedor', nome: 'Fornecedor' },
-  { id: 'equipe', nome: 'Equipe' },
-  { id: 'pagamento', nome: 'Pagamento' },
-  { id: 'outro', nome: 'Outro' },
+  { id: 'cliente', nome: tr('Cliente') },
+  { id: 'fornecedor', nome: tr('Fornecedor') },
+  { id: 'equipe', nome: tr('Equipe') },
+  { id: 'pagamento', nome: tr('Pagamento') },
+  { id: 'outro', nome: tr('Outro') },
 ];
 
 export const dataBr = (iso?: string | null) => (iso ? iso.slice(0, 10).split('-').reverse().join('/') : '—');

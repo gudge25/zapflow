@@ -6,6 +6,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { CalendarClock, Check, FileText, HeartPulse, Plus, RefreshCw, Send, UserRound, Users, X } from 'lucide-react';
 import { chamar, dataBr, hojeIso, reais } from '../lib/processos';
 import { emitZapFlowSync } from '../lib/liveSync';
+import { tr } from '../i18n';
 
 type Pessoa = { id: string; nome: string };
 export type PosVenda = {
@@ -47,7 +48,8 @@ type CarteiraDoCliente = {
 };
 
 export const CICLO_TOM: Record<string, string> = { lead: '', ativo: 'ok', em_risco: 'risco', inativo: 'pausa', perdido: 'atraso' };
-const CICLO_NOME: Record<string, string> = { lead: 'Lead', ativo: 'Ativo', em_risco: 'Em risco', inativo: 'Inativo', perdido: 'Perdido' };
+const CICLO_NOME: Record<string, string> = { lead: tr('Lead'), ativo: tr('Ativo'), em_risco: tr('Em risco'), inativo: tr('Inativo'), perdido: tr('Perdido') };
+// Nomes como vêm do servidor; a tela traduz com tr() na hora de mostrar.
 const TIPOS_PADRAO: Record<string, string> = { retorno: 'Retorno', garantia: 'Garantia', revisao: 'Revisão', recompra: 'Recompra', renovacao: 'Renovação', upsell: 'Vender mais', outro: 'Outro' };
 const msg = (e: unknown, p: string) => (e instanceof Error ? e.message : p);
 
@@ -64,6 +66,7 @@ export function PosVendaItem({ pv, mostrarCliente, abrirCliente, onMudou, abrirP
   const [ocupado, setOcupado] = useState(false);
   const [erro, setErro] = useState('');
   const [aviso, setAviso] = useState('');
+  const [comLink, setComLink] = useState(false);
   const fazer = async (fn: () => Promise<unknown>) => {
     setOcupado(true);
     setErro('');
@@ -72,7 +75,7 @@ export function PosVendaItem({ pv, mostrarCliente, abrirCliente, onMudou, abrirP
       setModo(null);
       await onMudou();
     } catch (e) {
-      setErro(msg(e, 'Não foi possível.'));
+      setErro(msg(e, tr('Não foi possível.')));
     } finally {
       setOcupado(false);
     }
@@ -81,7 +84,7 @@ export function PosVendaItem({ pv, mostrarCliente, abrirCliente, onMudou, abrirP
   return (
     <li className={`pv-item${pv.vencido ? ' vencido' : ''}${pv.hoje ? ' hoje' : ''}${aberto ? '' : ' fechado'}`}>
       <div className="pv-linha">
-        <span className={`pv-tipo t-${pv.tipo}`}>{pv.tipoNome}</span>
+        <span className={`pv-tipo t-${pv.tipo}`}>{tr(pv.tipoNome)}</span>
         <div className="pv-texto">
           <strong>
             {mostrarCliente && (
@@ -93,14 +96,14 @@ export function PosVendaItem({ pv, mostrarCliente, abrirCliente, onMudou, abrirP
             {pv.titulo}
           </strong>
           <span>
-            {aberto ? (pv.vencido ? `atrasado: era ${dataBr(pv.data)}` : pv.hoje ? 'hoje' : dataBr(pv.data)) : pv.status === 'feito' ? `feito ${pv.feitoEm ? dataBr(pv.feitoEm) : ''}${pv.feitoPor ? ` por ${pv.feitoPor}` : ''}` : 'cancelado'}
+            {aberto ? (pv.vencido ? tr('atrasado: era {{data}}', { data: dataBr(pv.data) }) : pv.hoje ? tr('hoje') : dataBr(pv.data)) : pv.status === 'feito' ? `${tr('feito {{data}}', { data: pv.feitoEm ? dataBr(pv.feitoEm) : '' })}${pv.feitoPor ? ` ${tr('por {{nome}}', { nome: pv.feitoPor })}` : ''}` : tr('cancelado')}
             {pv.processo && ` · ${pv.processo.numero}`}
             {mostrarCliente && pv.vendedor && ` · ${pv.vendedor}`}
             {pv.nota && ` · ${pv.nota}`}
           </span>
           {pv.tipo === 'renovacao' && pv.dados?.novoCents !== undefined && (
             <span className="pv-reajuste">
-              {pv.dados.pct !== null && pv.dados.pct !== undefined ? `${reais(pv.dados.valorCents || 0)} → ${reais(pv.dados.novoCents)} (${pv.dados.indice} ${String(pv.dados.pct).replace('.', ',')}%)` : `${reais(pv.dados.valorCents || 0)}${pv.dados.indice ? ` · não consegui buscar o ${pv.dados.indice}` : ' · sem índice no contrato'}`}
+              {pv.dados.pct !== null && pv.dados.pct !== undefined ? `${reais(pv.dados.valorCents || 0)} → ${reais(pv.dados.novoCents)} (${pv.dados.indice} ${String(pv.dados.pct).replace('.', ',')}%)` : `${reais(pv.dados.valorCents || 0)} · ${pv.dados.indice ? tr('não consegui buscar o {{indice}}', { indice: pv.dados.indice }) : tr('sem índice no contrato')}`}
             </span>
           )}
         </div>
@@ -114,24 +117,25 @@ export function PosVendaItem({ pv, mostrarCliente, abrirCliente, onMudou, abrirP
                 onClick={() =>
                   fazer(async () => {
                     const r = await chamar<{ propostaId: string; jaExistia?: boolean }>(`/api/pos-venda/${pv.id}/renovar`, { method: 'POST' });
-                    setAviso(r.jaExistia ? 'A proposta de renovação já existe em Propostas.' : 'Proposta de renovação criada (rascunho) em Propostas.');
+                    setAviso(r.jaExistia ? tr('A proposta de renovação já existe em Propostas.') : tr('Proposta de renovação criada (rascunho) em Propostas.'));
+                    setComLink(true);
                     emitZapFlowSync(['proposals']);
                   })
                 }
               >
-                <FileText size={13} /> {pv.propostaId ? 'Ver proposta' : 'Gerar proposta'}
+                <FileText size={13} /> {pv.propostaId ? tr('Ver proposta') : tr('Gerar proposta')}
               </button>
             )}
             <button type="button" className="btn" onClick={() => setModo(modo === 'mandar' ? null : 'mandar')}>
-              <Send size={13} /> Mandar
+              <Send size={13} /> {tr('Mandar')}
             </button>
             <button type="button" className="btn" onClick={() => setModo(modo === 'feito' ? null : 'feito')}>
-              <Check size={13} /> Feito
+              <Check size={13} /> {tr('Feito')}
             </button>
-            <button type="button" className="btn pp-icone" title="Adiar" aria-label="Adiar" onClick={() => setModo(modo === 'adiar' ? null : 'adiar')}>
+            <button type="button" className="btn pp-icone" title={tr('Adiar')} aria-label={tr('Adiar')} onClick={() => setModo(modo === 'adiar' ? null : 'adiar')}>
               <CalendarClock size={14} />
             </button>
-            <button type="button" className="btn pp-icone" title="Cancelar esta tarefa" aria-label="Cancelar esta tarefa" disabled={ocupado} onClick={() => fazer(() => chamar(`/api/pos-venda/${pv.id}/cancelar`, { method: 'POST', body: {} }))}>
+            <button type="button" className="btn pp-icone" title={tr('Cancelar esta tarefa')} aria-label={tr('Cancelar esta tarefa')} disabled={ocupado} onClick={() => fazer(() => chamar(`/api/pos-venda/${pv.id}/cancelar`, { method: 'POST', body: {} }))}>
               <X size={14} />
             </button>
           </div>
@@ -139,7 +143,7 @@ export function PosVendaItem({ pv, mostrarCliente, abrirCliente, onMudou, abrirP
       </div>
       {modo === 'mandar' && (
         <div className="pv-form">
-          <textarea className="input" rows={3} value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Mensagem para o cliente" />
+          <textarea className="input" rows={3} value={texto} onChange={(e) => setTexto(e.target.value)} placeholder={tr('Mensagem para o cliente')} />
           <div className="pv-form-botoes">
             <button
               type="button"
@@ -148,24 +152,25 @@ export function PosVendaItem({ pv, mostrarCliente, abrirCliente, onMudou, abrirP
               onClick={() =>
                 fazer(async () => {
                   const r = await chamar<{ enviado: boolean; motivo: string | null }>(`/api/pos-venda/${pv.id}/mandar`, { method: 'POST', body: { texto } });
-                  setAviso(r.enviado ? 'Mandado pelo WhatsApp.' : `Guardado na conversa; o WhatsApp não enviou${r.motivo ? ` (${r.motivo})` : ''}.`);
+                  setComLink(false);
+                  setAviso(r.enviado ? tr('Mandado pelo WhatsApp.') : r.motivo ? tr('Guardado na conversa; o WhatsApp não enviou ({{motivo}}).', { motivo: r.motivo }) : tr('Guardado na conversa; o WhatsApp não enviou.'));
                 })
               }
             >
-              <Send size={13} /> Mandar no WhatsApp e marcar feito
+              <Send size={13} /> {tr('Mandar no WhatsApp e marcar feito')}
             </button>
-            <button type="button" className="btn" onClick={() => setModo(null)}>Voltar</button>
+            <button type="button" className="btn" onClick={() => setModo(null)}>{tr('Voltar')}</button>
           </div>
         </div>
       )}
       {modo === 'feito' && (
         <div className="pv-form">
-          <input className="input" value={nota} onChange={(e) => setNota(e.target.value)} placeholder="Como foi? (opcional, ex.: gostou, quer orçamento do quarto)" />
+          <input className="input" value={nota} onChange={(e) => setNota(e.target.value)} placeholder={tr('Como foi? (opcional, ex.: gostou, quer orçamento do quarto)')} />
           <div className="pv-form-botoes">
             <button type="button" className="btn btn-acao" disabled={ocupado} onClick={() => fazer(() => chamar(`/api/pos-venda/${pv.id}/feito`, { method: 'POST', body: { nota } }))}>
-              <Check size={13} /> Marcar feito
+              <Check size={13} /> {tr('Marcar feito')}
             </button>
-            <button type="button" className="btn" onClick={() => setModo(null)}>Voltar</button>
+            <button type="button" className="btn" onClick={() => setModo(null)}>{tr('Voltar')}</button>
           </div>
         </div>
       )}
@@ -173,16 +178,16 @@ export function PosVendaItem({ pv, mostrarCliente, abrirCliente, onMudou, abrirP
         <div className="pv-form pv-form-linha">
           <input className="input" type="date" min={hojeIso()} value={data} onChange={(e) => setData(e.target.value)} />
           <button type="button" className="btn btn-acao" disabled={ocupado || !data} onClick={() => fazer(() => chamar(`/api/pos-venda/${pv.id}/adiar`, { method: 'POST', body: { data } }))}>
-            Adiar
+            {tr('Adiar')}
           </button>
-          <button type="button" className="btn" onClick={() => setModo(null)}>Voltar</button>
+          <button type="button" className="btn" onClick={() => setModo(null)}>{tr('Voltar')}</button>
         </div>
       )}
       {aviso && (
         <p className="pv-aviso" role="status">
           {aviso}
-          {/Propostas/.test(aviso) && abrirPropostas && (
-            <button type="button" className="cart-link" onClick={abrirPropostas}>Abrir Propostas</button>
+          {comLink && abrirPropostas && (
+            <button type="button" className="cart-link" onClick={abrirPropostas}>{tr('Abrir Propostas')}</button>
           )}
         </p>
       )}
@@ -202,7 +207,7 @@ function NovoPosVenda({ clienteId, tipos, onFeito, onCancelar }: { clienteId: st
       await chamar('/api/pos-venda', { method: 'POST', body: { cliente_id: clienteId, ...f } });
       await onFeito();
     } catch (e) {
-      setErro(msg(e, 'Não foi possível agendar.'));
+      setErro(msg(e, tr('Não foi possível agendar.')));
     } finally {
       setOcupado(false);
     }
@@ -210,16 +215,16 @@ function NovoPosVenda({ clienteId, tipos, onFeito, onCancelar }: { clienteId: st
   return (
     <div className="pv-novo">
       <div className="pv-novo-linha">
-        <select className="input" value={f.tipo} onChange={(e) => setF({ ...f, tipo: e.target.value })} aria-label="Tipo">
-          {Object.entries(tipos).filter(([k]) => k !== 'renovacao').map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+        <select className="input" value={f.tipo} onChange={(e) => setF({ ...f, tipo: e.target.value })} aria-label={tr('Tipo')}>
+          {Object.entries(tipos).filter(([k]) => k !== 'renovacao').map(([k, v]) => <option key={k} value={k}>{tr(v)}</option>)}
         </select>
-        <input className="input pv-novo-titulo" value={f.titulo} onChange={(e) => setF({ ...f, titulo: e.target.value })} placeholder="O que fazer (ex.: ligar para saber se ficou bom)" aria-label="O que fazer" />
-        <input className="input" type="date" min={hojeIso()} value={f.data} onChange={(e) => setF({ ...f, data: e.target.value })} aria-label="Quando" />
+        <input className="input pv-novo-titulo" value={f.titulo} onChange={(e) => setF({ ...f, titulo: e.target.value })} placeholder={tr('O que fazer (ex.: ligar para saber se ficou bom)')} aria-label={tr('O que fazer')} />
+        <input className="input" type="date" min={hojeIso()} value={f.data} onChange={(e) => setF({ ...f, data: e.target.value })} aria-label={tr('Quando')} />
       </div>
-      <textarea className="input" rows={2} value={f.mensagem} onChange={(e) => setF({ ...f, mensagem: e.target.value })} placeholder="Mensagem pronta para o cliente (opcional)" />
+      <textarea className="input" rows={2} value={f.mensagem} onChange={(e) => setF({ ...f, mensagem: e.target.value })} placeholder={tr('Mensagem pronta para o cliente (opcional)')} />
       <div className="pv-form-botoes">
-        <button type="button" className="btn btn-acao" disabled={ocupado || !f.titulo.trim()} onClick={salvar}>Agendar</button>
-        <button type="button" className="btn" onClick={onCancelar}>Cancelar</button>
+        <button type="button" className="btn btn-acao" disabled={ocupado || !f.titulo.trim()} onClick={salvar}>{tr('Agendar')}</button>
+        <button type="button" className="btn" onClick={onCancelar}>{tr('Cancelar')}</button>
       </div>
       {erro && <p className="proposal-error" role="alert">{erro}</p>}
     </div>
@@ -245,7 +250,7 @@ export function CarteiraCliente({ clienteId, sinal, abrirPropostas }: { clienteI
       setFreq(r.frequenciaDias ? String(r.frequenciaDias) : '');
       setErro('');
     } catch (e) {
-      setErro(msg(e, 'Falha ao carregar a carteira.'));
+      setErro(msg(e, tr('Falha ao carregar a carteira.')));
     }
   }, [clienteId]);
   useEffect(() => {
@@ -261,7 +266,7 @@ export function CarteiraCliente({ clienteId, sinal, abrirPropostas }: { clienteI
       emitZapFlowSync(['customers']);
       return true;
     } catch (e) {
-      setErro(msg(e, 'Não foi possível.'));
+      setErro(msg(e, tr('Não foi possível.')));
       return false;
     }
   };
@@ -272,9 +277,9 @@ export function CarteiraCliente({ clienteId, sinal, abrirPropostas }: { clienteI
   const tipos = c.tipos || TIPOS_PADRAO;
 
   return (
-    <section className="cab-bloco cart" aria-label="Carteira">
+    <section className="cab-bloco cart" aria-label={tr('Carteira')}>
       <div className="cab-cabeca">
-        <h3><HeartPulse size={16} /> Carteira</h3>
+        <h3><HeartPulse size={16} /> {tr('Carteira')}</h3>
         <div className="cart-ciclo">
           <CicloPill ciclo={c.ciclo} />
           {c.cicloMotivo && <span className="cart-motivo">{c.cicloMotivo}</span>}
@@ -283,7 +288,7 @@ export function CarteiraCliente({ clienteId, sinal, abrirPropostas }: { clienteI
 
       <div className="cart-grade">
         <label className="cart-campo">
-          <span>Vendedor dono</span>
+          <span>{tr('Vendedor dono')}</span>
           <select
             className="input"
             value={trocando ?? c.vendedorId ?? ''}
@@ -292,34 +297,34 @@ export function CarteiraCliente({ clienteId, sinal, abrirPropostas }: { clienteI
               setMotivoTroca('');
             }}
           >
-            {!c.vendedorId && <option value="">Sem dono: escolha</option>}
+            {!c.vendedorId && <option value="">{tr('Sem dono: escolha')}</option>}
             {c.vendedores.map((v) => <option key={v.id} value={v.id}>{v.nome}</option>)}
-            {c.vendedorId && !c.vendedores.some((v) => v.id === c.vendedorId) && <option value={c.vendedorId}>{c.vendedor} (sem acesso)</option>}
+            {c.vendedorId && !c.vendedores.some((v) => v.id === c.vendedorId) && <option value={c.vendedorId}>{tr('{{nome}} (sem acesso)', { nome: c.vendedor })}</option>}
           </select>
         </label>
         <label className="cart-campo">
-          <span>Compra a cada</span>
+          <span>{tr('Compra a cada')}</span>
           <span className="cart-freq">
-            <input className="input" inputMode="numeric" value={freq} onChange={(e) => setFreq(e.target.value.replace(/\D/g, '').slice(0, 4))} placeholder="—" aria-label="Frequência de compra em dias" />
-            <span>dias</span>
+            <input className="input" inputMode="numeric" value={freq} onChange={(e) => setFreq(e.target.value.replace(/\D/g, '').slice(0, 4))} placeholder="—" aria-label={tr('Frequência de compra em dias')} />
+            <span>{tr('dias')}</span>
             {(freq || '') !== (c.frequenciaDias ? String(c.frequenciaDias) : '') && (
-              <button type="button" className="btn" onClick={() => acao(`/api/contacts/${clienteId}/frequencia`, { dias: freq ? Number(freq) : null })}>Salvar</button>
+              <button type="button" className="btn" onClick={() => acao(`/api/contacts/${clienteId}/frequencia`, { dias: freq ? Number(freq) : null })}>{tr('Salvar')}</button>
             )}
           </span>
         </label>
         <div className="cart-campo">
-          <span>Última compra</span>
+          <span>{tr('Última compra')}</span>
           <strong>{c.ultimaCompra ? dataBr(c.ultimaCompra) : '—'}</strong>
         </div>
         <div className="cart-campo">
-          <span>Próxima esperada</span>
+          <span>{tr('Próxima esperada')}</span>
           <strong className={c.proximaCompra && c.proximaCompra < hojeIso() ? 'cart-passou' : ''}>{c.proximaCompra ? dataBr(c.proximaCompra) : '—'}</strong>
         </div>
       </div>
 
       {trocando !== null && trocando !== (c.vendedorId ?? '') && (
         <div className="pv-form pv-form-linha">
-          <input className="input" value={motivoTroca} onChange={(e) => setMotivoTroca(e.target.value)} placeholder={c.vendedorId ? 'Motivo da troca (fica no histórico)' : 'Observação (opcional)'} />
+          <input className="input" value={motivoTroca} onChange={(e) => setMotivoTroca(e.target.value)} placeholder={c.vendedorId ? tr('Motivo da troca (fica no histórico)') : tr('Observação (opcional)')} />
           <button
             type="button"
             className="btn btn-acao"
@@ -328,25 +333,25 @@ export function CarteiraCliente({ clienteId, sinal, abrirPropostas }: { clienteI
               if (await acao(`/api/contacts/${clienteId}/vendedor`, { vendedor_id: trocando, motivo: motivoTroca })) setTrocando(null);
             }}
           >
-            {c.vendedorId ? 'Trocar dono' : 'Definir dono'}
+            {c.vendedorId ? tr('Trocar dono') : tr('Definir dono')}
           </button>
-          <button type="button" className="btn" onClick={() => setTrocando(null)}>Voltar</button>
+          <button type="button" className="btn" onClick={() => setTrocando(null)}>{tr('Voltar')}</button>
         </div>
       )}
 
       <div className="cart-pv-cabeca">
-        <strong>Pós-venda</strong>
+        <strong>{tr('Pós-venda')}</strong>
         <div className="cart-pv-botoes">
           {c.ciclo === 'perdido' ? (
             <button type="button" className="btn" onClick={() => acao(`/api/contacts/${clienteId}/reativar`, {})}>
-              <RefreshCw size={13} /> Reativar cliente
+              <RefreshCw size={13} /> {tr('Reativar cliente')}
             </button>
           ) : (
-            !perdendo && <button type="button" className="btn btn-quieto" onClick={() => setPerdendo(true)}>Marcar como perdido</button>
+            !perdendo && <button type="button" className="btn btn-quieto" onClick={() => setPerdendo(true)}>{tr('Marcar como perdido')}</button>
           )}
           {!novo && (
             <button type="button" className="btn" onClick={() => setNovo(true)}>
-              <Plus size={13} /> Pós-venda
+              <Plus size={13} /> {tr('Pós-venda')}
             </button>
           )}
         </div>
@@ -355,13 +360,13 @@ export function CarteiraCliente({ clienteId, sinal, abrirPropostas }: { clienteI
       {perdendo && (
         <div className="pv-form">
           <div className="pv-novo-linha">
-            <select className="input" value={perda.motivo} onChange={(e) => setPerda({ ...perda, motivo: e.target.value })} aria-label="Motivo da perda">
-              <option value="">Por que perdeu?</option>
-              {c.motivosPerda.map((m) => <option key={m} value={m}>{m}</option>)}
+            <select className="input" value={perda.motivo} onChange={(e) => setPerda({ ...perda, motivo: e.target.value })} aria-label={tr('Motivo da perda')}>
+              <option value="">{tr('Por que perdeu?')}</option>
+              {c.motivosPerda.map((m) => <option key={m} value={m}>{tr(m)}</option>)}
             </select>
-            <input className="input pv-novo-titulo" value={perda.detalhe} onChange={(e) => setPerda({ ...perda, detalhe: e.target.value })} placeholder={perda.motivo === 'Outro' ? 'Conte o motivo' : 'Detalhe (opcional)'} />
+            <input className="input pv-novo-titulo" value={perda.detalhe} onChange={(e) => setPerda({ ...perda, detalhe: e.target.value })} placeholder={perda.motivo === 'Outro' ? tr('Conte o motivo') : tr('Detalhe (opcional)')} />
           </div>
-          <p className="ng-nota">Sai da recompra e do "vender mais". Garantia e o que já está contratado continuam.</p>
+          <p className="ng-nota">{tr('Sai da recompra e do "vender mais". Garantia e o que já está contratado continuam.')}</p>
           <div className="pv-form-botoes">
             <button
               type="button"
@@ -374,9 +379,9 @@ export function CarteiraCliente({ clienteId, sinal, abrirPropostas }: { clienteI
                 }
               }}
             >
-              Marcar perdido
+              {tr('Marcar perdido')}
             </button>
-            <button type="button" className="btn" onClick={() => setPerdendo(false)}>Voltar</button>
+            <button type="button" className="btn" onClick={() => setPerdendo(false)}>{tr('Voltar')}</button>
           </div>
         </div>
       )}
@@ -388,11 +393,11 @@ export function CarteiraCliente({ clienteId, sinal, abrirPropostas }: { clienteI
           {abertos.map((p) => <PosVendaItem key={p.id} pv={p} onMudou={carregar} abrirPropostas={abrirPropostas} />)}
         </ul>
       ) : (
-        !novo && <p className="cab-vazio">Nada agendado. O pós-venda do modelo entra sozinho quando um processo termina; itens recorrentes agendam a recompra.</p>
+        !novo && <p className="cab-vazio">{tr('Nada agendado. O pós-venda do modelo entra sozinho quando um processo termina; itens recorrentes agendam a recompra.')}</p>
       )}
       {fechados.length > 0 && (
         <button type="button" className="cart-link" onClick={() => setVerFeitos(!verFeitos)}>
-          {verFeitos ? 'Esconder' : `Ver ${fechados.length} encerrada(s) nos últimos 60 dias`}
+          {verFeitos ? tr('Esconder') : tr('Ver {{n}} encerrada(s) nos últimos 60 dias', { n: fechados.length })}
         </button>
       )}
       {verFeitos && (
@@ -433,14 +438,14 @@ export function CarteiraPainel({ abrirCliente, abrirPropostas }: { abrirCliente:
       if (!quem) setQuem(r.vendedor);
       setErro('');
     } catch (e) {
-      setErro(msg(e, 'Falha ao carregar a carteira.'));
+      setErro(msg(e, tr('Falha ao carregar a carteira.')));
     }
   }, [quem]);
   useEffect(() => {
     void carregar();
   }, [carregar]);
 
-  if (!p) return <p className="cab-vazio">{erro || 'Carregando a carteira…'}</p>;
+  if (!p) return <p className="cab-vazio">{erro || tr('Carregando a carteira…')}</p>;
   const hoje = p.posVenda.filter((x) => x.vencido || x.hoje);
   const semana = p.posVenda.filter((x) => !x.vencido && !x.hoje);
   const lista = ciclo ? p.clientes.filter((c) => c.ciclo === ciclo) : p.clientes;
@@ -459,18 +464,18 @@ export function CarteiraPainel({ abrirCliente, abrirPropostas }: { abrirCliente:
       <div className="cart-topo">
         {p.podeVerTodos ? (
           <label className="cart-campo cart-quem">
-            <span>Carteira de</span>
+            <span>{tr('Carteira de')}</span>
             <select className="input" value={quem} onChange={(e) => setQuem(e.target.value)}>
-              <option value="todos">Todos os vendedores</option>
-              <option value="eu">Minha carteira</option>
-              <option value="sem_dono">Sem dono ({p.resumo.semDono})</option>
+              <option value="todos">{tr('Todos os vendedores')}</option>
+              <option value="eu">{tr('Minha carteira')}</option>
+              <option value="sem_dono">{tr('Sem dono ({{n}})', { n: p.resumo.semDono })}</option>
               {p.vendedores.map((v) => <option key={v.id} value={v.id}>{v.nome}</option>)}
             </select>
           </label>
         ) : (
-          <strong className="cart-titulo"><UserRound size={16} /> Minha carteira</strong>
+          <strong className="cart-titulo"><UserRound size={16} /> {tr('Minha carteira')}</strong>
         )}
-        <div className="cart-resumo" role="group" aria-label="Filtrar por ciclo">
+        <div className="cart-resumo" role="group" aria-label={tr('Filtrar por ciclo')}>
           {(['ativo', 'em_risco', 'inativo', 'lead', 'perdido'] as const).map((k) => (
             <button key={k} type="button" className={`cart-num ${CICLO_TOM[k]}${ciclo === k ? ' sel' : ''}`} onClick={() => setCiclo(ciclo === k ? '' : k)} aria-pressed={ciclo === k}>
               <strong>{p.resumo[k] || 0}</strong>
@@ -480,24 +485,24 @@ export function CarteiraPainel({ abrirCliente, abrirPropostas }: { abrirCliente:
         </div>
         {p.podeVerTodos && !transf && (
           <button type="button" className="btn" onClick={() => setTransf({ de: '', para: '', motivo: '' })}>
-            <Users size={14} /> Transferir carteira
+            <Users size={14} /> {tr('Transferir carteira')}
           </button>
         )}
       </div>
 
       {transf && (
         <div className="cab-bloco">
-          <strong>Transferir carteira</strong>
+          <strong>{tr('Transferir carteira')}</strong>
           <div className="pv-novo-linha">
-            <select className="input" value={transf.de} onChange={(e) => setTransf({ ...transf, de: e.target.value })} aria-label="De quem">
-              <option value="">De quem</option>
+            <select className="input" value={transf.de} onChange={(e) => setTransf({ ...transf, de: e.target.value })} aria-label={tr('De quem')}>
+              <option value="">{tr('De quem')}</option>
               {p.vendedores.map((v) => <option key={v.id} value={v.id}>{v.nome}</option>)}
             </select>
-            <select className="input" value={transf.para} onChange={(e) => setTransf({ ...transf, para: e.target.value })} aria-label="Para quem">
-              <option value="">Para quem</option>
+            <select className="input" value={transf.para} onChange={(e) => setTransf({ ...transf, para: e.target.value })} aria-label={tr('Para quem')}>
+              <option value="">{tr('Para quem')}</option>
               {p.vendedores.filter((v) => v.id !== transf.de).map((v) => <option key={v.id} value={v.id}>{v.nome}</option>)}
             </select>
-            <input className="input pv-novo-titulo" value={transf.motivo} onChange={(e) => setTransf({ ...transf, motivo: e.target.value })} placeholder="Motivo (ex.: saiu da equipe)" />
+            <input className="input pv-novo-titulo" value={transf.motivo} onChange={(e) => setTransf({ ...transf, motivo: e.target.value })} placeholder={tr('Motivo (ex.: saiu da equipe)')} />
           </div>
           <div className="pv-form-botoes">
             <button
@@ -507,17 +512,17 @@ export function CarteiraPainel({ abrirCliente, abrirPropostas }: { abrirCliente:
               onClick={async () => {
                 try {
                   const r = await chamar<{ transferidos: number }>('/api/carteira/transferir', { method: 'POST', body: transf });
-                  setAviso(`${r.transferidos} cliente(s) transferido(s).`);
+                  setAviso(tr('{{n}} cliente(s) transferido(s).', { n: r.transferidos }));
                   setTransf(null);
                   await carregar();
                 } catch (e) {
-                  setErro(msg(e, 'Não foi possível transferir.'));
+                  setErro(msg(e, tr('Não foi possível transferir.')));
                 }
               }}
             >
-              Transferir todos os clientes
+              {tr('Transferir todos os clientes')}
             </button>
-            <button type="button" className="btn" onClick={() => setTransf(null)}>Voltar</button>
+            <button type="button" className="btn" onClick={() => setTransf(null)}>{tr('Voltar')}</button>
           </div>
         </div>
       )}
@@ -527,38 +532,38 @@ export function CarteiraPainel({ abrirCliente, abrirPropostas }: { abrirCliente:
       {ciclo ? (
         <section className="cab-bloco">
           <div className="cab-cabeca">
-            <h3><CicloPill ciclo={ciclo} /> {lista.length} cliente(s)</h3>
-            <button type="button" className="cart-link" onClick={() => setCiclo('')}>Voltar ao dia</button>
+            <h3><CicloPill ciclo={ciclo} /> {tr('{{n}} cliente(s)', { n: lista.length })}</h3>
+            <button type="button" className="cart-link" onClick={() => setCiclo('')}>{tr('Voltar ao dia')}</button>
           </div>
-          {lista.length ? <ul className="cart-lista">{lista.map((c) => <Linha key={c.id} c={c} />)}</ul> : <p className="cab-vazio">Ninguém aqui.</p>}
+          {lista.length ? <ul className="cart-lista">{lista.map((c) => <Linha key={c.id} c={c} />)}</ul> : <p className="cab-vazio">{tr('Ninguém aqui.')}</p>}
         </section>
       ) : (
         <div className="cart-colunas">
           <section className="cab-bloco">
-            <h3><CalendarClock size={16} /> Fazer hoje ({hoje.length})</h3>
+            <h3><CalendarClock size={16} /> {tr('Fazer hoje ({{n}})', { n: hoje.length })}</h3>
             {hoje.length ? (
               <ul className="pv-lista">{hoje.map((x) => <PosVendaItem key={x.id} pv={x} mostrarCliente abrirCliente={abrirCliente} onMudou={carregar} abrirPropostas={abrirPropostas} />)}</ul>
             ) : (
-              <p className="cab-vazio">Nenhum pós-venda para hoje.</p>
+              <p className="cab-vazio">{tr('Nenhum pós-venda para hoje.')}</p>
             )}
             {semana.length > 0 && (
               <>
-                <h4 className="cart-sub">Próximos 14 dias ({semana.length})</h4>
+                <h4 className="cart-sub">{tr('Próximos 14 dias ({{n}})', { n: semana.length })}</h4>
                 <ul className="pv-lista">{semana.map((x) => <PosVendaItem key={x.id} pv={x} mostrarCliente abrirCliente={abrirCliente} onMudou={carregar} abrirPropostas={abrirPropostas} />)}</ul>
               </>
             )}
           </section>
           <div className="cart-lado">
             <section className="cab-bloco">
-              <h3><HeartPulse size={16} /> Em risco ({p.emRisco.length})</h3>
-              {p.emRisco.length ? <ul className="cart-lista">{p.emRisco.map((c) => <Linha key={c.id} c={c} />)}</ul> : <p className="cab-vazio">Ninguém em risco.</p>}
+              <h3><HeartPulse size={16} /> {tr('Em risco ({{n}})', { n: p.emRisco.length })}</h3>
+              {p.emRisco.length ? <ul className="cart-lista">{p.emRisco.map((c) => <Linha key={c.id} c={c} />)}</ul> : <p className="cab-vazio">{tr('Ninguém em risco.')}</p>}
             </section>
             <section className="cab-bloco">
-              <h3><RefreshCw size={16} /> Reativar ({p.reativacao.length})</h3>
+              <h3><RefreshCw size={16} /> {tr('Reativar ({{n}})', { n: p.reativacao.length })}</h3>
               {p.reativacao.length ? (
-                <ul className="cart-lista">{p.reativacao.map((c) => <Linha key={c.id} c={c} extra={c.ultimaCompra ? `última compra ${dataBr(c.ultimaCompra)}${c.proximaCompra ? ` · esperada ${dataBr(c.proximaCompra)}` : ''}` : c.cicloMotivo} />)}</ul>
+                <ul className="cart-lista">{p.reativacao.map((c) => <Linha key={c.id} c={c} extra={c.ultimaCompra ? `${tr('última compra {{data}}', { data: dataBr(c.ultimaCompra) })}${c.proximaCompra ? ` · ${tr('esperada {{data}}', { data: dataBr(c.proximaCompra) })}` : ''}` : c.cicloMotivo} />)}</ul>
               ) : (
-                <p className="cab-vazio">Ninguém sumido. Quem passa da data de recompra ou fica muito tempo sem comprar aparece aqui.</p>
+                <p className="cab-vazio">{tr('Ninguém sumido. Quem passa da data de recompra ou fica muito tempo sem comprar aparece aqui.')}</p>
               )}
             </section>
           </div>
@@ -594,38 +599,38 @@ export function PosVendaDoModelo({ modeloId }: { modeloId: string }) {
       const r = await chamar<{ itens: typeof itens }>(`/api/processos/modelos/${modeloId}/pos-venda`, { method: 'PUT', body: { itens } });
       setItens(r.itens);
       setSujo(false);
-      setEstado('Pós-venda salvo.');
+      setEstado(tr('Pós-venda salvo.'));
     } catch (e) {
-      setEstado(msg(e, 'Não foi possível salvar.'));
+      setEstado(msg(e, tr('Não foi possível salvar.')));
     }
   };
   return (
     <fieldset className="pvm">
-      <legend><HeartPulse size={14} /> Pós-venda (quando o processo termina)</legend>
-      {itens.length === 0 && <p className="ng-nota">Nada agendado. Ex.: "Ligar para saber se ficou bom" em 7 dias; "Revisão" em 180 dias.</p>}
+      <legend><HeartPulse size={14} /> {tr('Pós-venda (quando o processo termina)')}</legend>
+      {itens.length === 0 && <p className="ng-nota">{tr('Nada agendado. Ex.: "Ligar para saber se ficou bom" em 7 dias; "Revisão" em 180 dias.')}</p>}
       {itens.map((x, i) => (
         <div key={i} className="pvm-item">
           <div className="pv-novo-linha">
-            <select className="input" value={x.tipo} onChange={(e) => mudar(i, { tipo: e.target.value })} aria-label="Tipo">
-              {Object.entries(tipos).filter(([k]) => k !== 'renovacao').map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+            <select className="input" value={x.tipo} onChange={(e) => mudar(i, { tipo: e.target.value })} aria-label={tr('Tipo')}>
+              {Object.entries(tipos).filter(([k]) => k !== 'renovacao').map(([k, v]) => <option key={k} value={k}>{tr(v)}</option>)}
             </select>
-            <input className="input pv-novo-titulo" value={x.titulo} onChange={(e) => mudar(i, { titulo: e.target.value })} placeholder="O que fazer" aria-label="O que fazer" />
+            <input className="input pv-novo-titulo" value={x.titulo} onChange={(e) => mudar(i, { titulo: e.target.value })} placeholder={tr('O que fazer')} aria-label={tr('O que fazer')} />
             <span className="pvm-dias">
-              <input className="input" inputMode="numeric" value={String(x.dias)} onChange={(e) => mudar(i, { dias: Number(e.target.value.replace(/\D/g, '') || 0) })} aria-label="Dias depois" />
-              dias depois
+              <input className="input" inputMode="numeric" value={String(x.dias)} onChange={(e) => mudar(i, { dias: Number(e.target.value.replace(/\D/g, '') || 0) })} aria-label={tr('Dias depois')} />
+              {tr('dias depois')}
             </span>
-            <button type="button" className="btn pp-icone" aria-label="Tirar" onClick={() => (setItens(itens.filter((_, n) => n !== i)), setSujo(true))}>
+            <button type="button" className="btn pp-icone" aria-label={tr('Tirar')} onClick={() => (setItens(itens.filter((_, n) => n !== i)), setSujo(true))}>
               <X size={14} />
             </button>
           </div>
-          <input className="input" value={x.mensagem} onChange={(e) => mudar(i, { mensagem: e.target.value })} placeholder="Mensagem pronta (use {primeiro_nome} e {processo})" aria-label="Mensagem pronta" />
+          <input className="input" value={x.mensagem} onChange={(e) => mudar(i, { mensagem: e.target.value })} placeholder={tr('Mensagem pronta (use {primeiro_nome} e {processo})')} aria-label={tr('Mensagem pronta')} />
         </div>
       ))}
       <div className="pv-form-botoes">
         <button type="button" className="btn" onClick={() => (setItens([...itens, { tipo: 'retorno', titulo: '', dias: 7, mensagem: '' }]), setSujo(true))}>
-          <Plus size={13} /> Tarefa de pós-venda
+          <Plus size={13} /> {tr('Tarefa de pós-venda')}
         </button>
-        {sujo && <button type="button" className="btn btn-acao" onClick={salvar}>Salvar pós-venda</button>}
+        {sujo && <button type="button" className="btn btn-acao" onClick={salvar}>{tr('Salvar pós-venda')}</button>}
         {estado && <span className="ng-nota" role="status">{estado}</span>}
       </div>
     </fieldset>
