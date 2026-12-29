@@ -502,6 +502,14 @@ export function FinanceModule({
   // Rentabilidade por cliente: com milhares de clientes, desenha aos poucos.
   const paginaRentab = useAosPoucos<any>(prof?.clients || [], 60, [prof, profTab]);
 
+  // Fora do Brasil a aba Pix só aparece se já houver cobranças antigas (só leitura).
+  const temPix = noBrasil || (ov?.pixCharges || []).length > 0;
+  // Antes dos retornos antecipados: hook depois deles derruba a tela (React #310).
+  useEffect(() => {
+    if (!temPix && lancSection === 'pix') setLancSection('ledger');
+    if (!noBrasil && payMethod === 'pix') setPayMethod('transfer');
+  }, [temPix, noBrasil, lancSection, payMethod]);
+
   if (loadError) {
     return (
       <section className="trk-panel" role="alert">
@@ -535,12 +543,6 @@ export function FinanceModule({
   const contacts: any[] = bootstrapData?.contacts || [];
   const suppliers: any[] = bootstrapData?.suppliers || [];
   const lowStock: any[] = bootstrapData?.dailyClose?.lowStock || [];
-  // Fora do Brasil a aba Pix só aparece se já houver cobranças antigas (só leitura).
-  const temPix = noBrasil || (ov?.pixCharges || []).length > 0;
-  useEffect(() => {
-    if (!temPix && lancSection === 'pix') setLancSection('ledger');
-    if (!noBrasil && payMethod === 'pix') setPayMethod('transfer');
-  }, [temPix, noBrasil, lancSection, payMethod]);
   const projectsList: any[] = prof?.projects || [];
   const accountsList: any[] = ov?.accounts || [];
   const cashSeries: any[] = ov?.cashflowSeries || [];
