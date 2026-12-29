@@ -6126,5 +6126,22 @@
  "Referência de mercado": "Ринкові орієнтири",
  "Checkout": "Оплата",
  "Stripe e outros meios de recebimento ficam em Conexões.": "Stripe та інші способи отримання оплати — у розділі «Підключення».",
- "sem checkout, cobranças ficam desativadas": "без оплати рахунки вимкнено"
+ "sem checkout, cobranças ficam desativadas": "без оплати рахунки вимкнено",
+ "Uma etapa foi concluída": "Етап завершено",
+ "Uma etapa travou": "Етап заблоковано",
+ "Um processo começou": "Процес розпочато",
+ "Um processo terminou": "Процес завершено",
+ "O cliente aceitou uma proposta": "Клієнт прийняв пропозицію",
+ "Chegou cliente de outra unidade": "Надійшов клієнт з іншого підрозділу",
+ "Um campo próprio mudou": "Змінилося власне поле",
+ "O prazo de uma etapa está chegando": "Наближається строк етапу",
+ "Cliente sem comprar há um tempo": "Клієнт давно нічого не купував",
+ "Uma parcela venceu e não foi paga": "Платіж прострочено й не сплачено",
+ "Avisar alguém da equipe": "Сповістити когось із команди",
+ "Mandar mensagem ao cliente (WhatsApp)": "Надіслати клієнту повідомлення (WhatsApp)",
+ "Criar atividade na ficha do cliente": "Створити активність у картці клієнта",
+ "Mudar o cliente de etapa no funil": "Перемістити клієнта на інший етап воронки",
+ "Abrir um processo": "Відкрити процес",
+ "processo": "процес",
+ "contrato": "договір"
 }

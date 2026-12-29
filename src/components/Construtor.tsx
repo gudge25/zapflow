@@ -5,6 +5,7 @@ const RegrasCanvas = lazy(() => import('./RegrasCanvas').then((m) => ({ default:
 import { Archive, ArchiveRestore, Building2, CalendarDays, Check, ChevronDown, ChevronUp, History, Pencil, Play, Plus, SlidersHorizontal, Store, Trash2, Workflow, X, Zap } from 'lucide-react';
 import { chamar, dataBr, type Modelo, type Pessoa } from '../lib/processos';
 import type { Campo } from './CamposProprios';
+import { nomePadrao } from '../lib/nomes-padrao';
 import { tr, dateLocale } from '../i18n';
 
 type Aba = 'calendario' | 'campos' | 'regras';
@@ -297,7 +298,21 @@ function Regras({ onToast }: { onToast?: (m: string) => void }) {
   const [apagar, setApagar] = useState<string | null>(null);
   const [desenho, setDesenho] = useState(false);
 
-  const carregar = useCallback(() => chamar<RegrasResp>('/api/construtor/regras').then(setR, (e) => setErro(msg(e, tr('Falha ao carregar.')))), []);
+  // Gatilhos, ações e etapas vêm do servidor em português (lista fixa): traduz para a tela.
+  const carregar = useCallback(
+    () =>
+      chamar<RegrasResp>('/api/construtor/regras').then(
+        (x) =>
+          setR({
+            ...x,
+            gatilhos: Object.fromEntries(Object.entries(x.gatilhos).map(([k, d]) => [k, { ...d, nome: tr(d.nome) }])),
+            acoes: Object.fromEntries(Object.entries(x.acoes).map(([k, d]) => [k, { ...d, nome: tr(d.nome) }])),
+            funil: x.funil.map((f) => ({ ...f, nome: String(nomePadrao(f.nome)) })),
+          }),
+        (e) => setErro(msg(e, tr('Falha ao carregar.')))
+      ),
+    []
+  );
   useEffect(() => {
     void carregar();
     chamar<{ modelos: Modelo[] }>('/api/processos/modelos').then((x) => setModelos(x.modelos), () => {});
@@ -466,7 +481,7 @@ function EditorDeRegra({ r, regra, modelos, pessoas, campos, onCancelar, onSalva
               <label className="pn-campo"><span>{tr('Campo')}</span>
                 <select className="input" required value={g.campo_id || ''} onChange={(e) => setG({ campo_id: e.target.value, valor: undefined })}>
                   <option value="">{tr('Escolha…')}</option>
-                  {campos.map((c) => <option key={c.id} value={c.id}>{c.nome} ({c.entidade})</option>)}
+                  {campos.map((c) => <option key={c.id} value={c.id}>{c.nome} ({tr(c.entidade)})</option>)}
                 </select>
               </label>
               <label className="pn-campo"><span>{tr('Ficou igual a')}</span>

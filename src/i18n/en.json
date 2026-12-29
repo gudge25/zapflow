@@ -5804,5 +5804,22 @@
  "Referência de mercado": "Market reference",
  "Checkout": "Checkout",
  "Stripe e outros meios de recebimento ficam em Conexões.": "Stripe and other payment methods are in Connections.",
- "sem checkout, cobranças ficam desativadas": "without checkout, charges stay off"
+ "sem checkout, cobranças ficam desativadas": "without checkout, charges stay off",
+ "Uma etapa foi concluída": "A stage was completed",
+ "Uma etapa travou": "A stage got blocked",
+ "Um processo começou": "A process started",
+ "Um processo terminou": "A process finished",
+ "O cliente aceitou uma proposta": "The customer accepted a proposal",
+ "Chegou cliente de outra unidade": "A customer arrived from another unit",
+ "Um campo próprio mudou": "A custom field changed",
+ "O prazo de uma etapa está chegando": "A stage deadline is approaching",
+ "Cliente sem comprar há um tempo": "Customer hasn’t bought in a while",
+ "Uma parcela venceu e não foi paga": "An installment is overdue and unpaid",
+ "Avisar alguém da equipe": "Notify someone on the team",
+ "Mandar mensagem ao cliente (WhatsApp)": "Send the customer a message (WhatsApp)",
+ "Criar atividade na ficha do cliente": "Create an activity on the customer record",
+ "Mudar o cliente de etapa no funil": "Move the customer to another funnel stage",
+ "Abrir um processo": "Open a process",
+ "processo": "process",
+ "contrato": "contract"
 }
