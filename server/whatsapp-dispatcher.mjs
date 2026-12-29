@@ -48,7 +48,13 @@ export function getActiveWhatsAppProvider() {
   return 'baileys';
 }
 
+// As telas e rotas leem `sentViaWhatsApp` (o nome de baileys.mjs); a automação lê `sent`. Vão os dois.
 export async function sendWhatsAppTextUnified(phone, text, opts = {}) {
+  const r = await enviarPeloProvedor(phone, text, opts);
+  return { ...r, sentViaWhatsApp: Boolean(r.sent) };
+}
+
+async function enviarPeloProvedor(phone, text, opts) {
   const digits = cleanDigits(phone);
   if (!digits || !text) return { sent: false, reason: 'Telefone ou mensagem vazios.' };
 
