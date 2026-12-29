@@ -68,6 +68,9 @@ function maskSecret(plain) {
   return `••••${s.slice(-4)}`;
 }
 
+// Vazio apaga (o formulário vem preenchido com o que está salvo).
+const campoReserva = { id: 'modeloReserva', rotulo: 'Modelos reserva', opcional: true, limpavel: true, dica: 'Separados por vírgula, na ordem de tentativa. Usados quando o principal está sobrecarregado ou não responde.' };
+
 export const CONNECTION_GROUPS = [
   {
     id: 'whatsapp',
@@ -158,6 +161,7 @@ export const CONNECTION_GROUPS = [
         campos: [
           { id: 'chave', rotulo: 'Chave de API', secreto: true, exemplo: 'sk-ant-…' },
           { id: 'modelo', rotulo: 'Modelo', exemplo: 'claude-sonnet-5-5', sugestoes: ['claude-sonnet-5-5', 'claude-haiku-5-5', 'claude-opus-5-5'] },
+          campoReserva,
         ],
       },
       {
@@ -168,6 +172,7 @@ export const CONNECTION_GROUPS = [
         campos: [
           { id: 'chave', rotulo: 'Chave de API', secreto: true, exemplo: 'sk-…' },
           { id: 'modelo', rotulo: 'Modelo', exemplo: 'gpt-5-mini', sugestoes: ['gpt-5-mini', 'gpt-5', 'gpt-5-nano'] },
+          campoReserva,
         ],
       },
       {
@@ -178,6 +183,7 @@ export const CONNECTION_GROUPS = [
         campos: [
           { id: 'chave', rotulo: 'Chave de API', secreto: true, exemplo: 'AIza…' },
           { id: 'modelo', rotulo: 'Modelo', exemplo: 'gemini-flash-latest', sugestoes: ['gemini-flash-latest', 'gemini-flash-lite-latest', 'gemini-pro-latest'] },
+          campoReserva,
         ],
       },
       {
@@ -188,6 +194,7 @@ export const CONNECTION_GROUPS = [
         campos: [
           { id: 'chave', rotulo: 'Chave de API', secreto: true, exemplo: 'xai-…' },
           { id: 'modelo', rotulo: 'Modelo', exemplo: 'grok-4.3', sugestoes: ['grok-4.3', 'grok-4.7'] },
+          campoReserva,
         ],
       },
       {
@@ -198,6 +205,7 @@ export const CONNECTION_GROUPS = [
         campos: [
           { id: 'chave', rotulo: 'Chave de API', secreto: true, exemplo: 'sk-…' },
           { id: 'modelo', rotulo: 'Modelo', exemplo: 'deepseek-chat', sugestoes: ['deepseek-chat', 'deepseek-reasoner'] },
+          campoReserva,
         ],
       },
       {
@@ -208,6 +216,7 @@ export const CONNECTION_GROUPS = [
         campos: [
           { id: 'chave', rotulo: 'Chave de API', secreto: true, exemplo: 'sk-or-…' },
           { id: 'modelo', rotulo: 'Modelo', exemplo: 'openai/gpt-5-mini', sugestoes: ['openai/gpt-5-mini', 'anthropic/claude-sonnet-5.5', 'google/gemini-flash-latest'] },
+          campoReserva,
         ],
       },
       {
@@ -218,6 +227,7 @@ export const CONNECTION_GROUPS = [
           { id: 'url', rotulo: 'Endereço base', tipo: 'url', exemplo: 'http://127.0.0.1:11434/v1', opcional: true },
           { id: 'chave', rotulo: 'Chave de API', secreto: true, opcional: true, dica: 'Ollama e LM Studio não pedem chave.' },
           { id: 'modelo', rotulo: 'Modelo', exemplo: 'llama3.2' },
+          campoReserva,
         ],
       },
     ],
@@ -743,6 +753,7 @@ function buildConnectionsSummary(deps, req) {
         provedores[mapped] = {
           chave: { preenchido: true, mostra: maskSecret(aiCfg.apiKey) },
           ...(aiCfg.model ? { modelo: { preenchido: true, mostra: aiCfg.model } } : {}),
+          ...(aiCfg.fallbackModel ? { modeloReserva: { preenchido: true, mostra: aiCfg.fallbackModel } } : {}),
         };
       }
       if (!ativo) ativo = mapped;
@@ -802,6 +813,7 @@ function syncToNativeConfig(groupId, providerId, plainValues) {
       ...prev,
       provider: providerId,
       model: plainValues.modelo || prev.model || 'gpt-5-mini',
+      fallbackModel: plainValues.modeloReserva || '',
       // Chave e endereço andam juntos: endereço novo sem chave nova não herda a chave antiga.
       apiKey: plainValues.chave !== undefined ? plainValues.chave : (plainValues.url || '') === (prev.baseUrl || '') ? prev.apiKey : '',
       baseUrl: plainValues.chave !== undefined ? plainValues.url || '' : plainValues.url || prev.baseUrl || '',
@@ -869,6 +881,10 @@ export function registerSystemRoutes(app, deps) {
         const val = incoming === true || incoming === 'true' || incoming === 'on' ? 'true' : 'false';
         nextStored[c.id] = val;
         plainValues[c.id] = val;
+        continue;
+      }
+      if (c.limpavel && String(incoming ?? 'x').trim() === '') {
+        delete nextStored[c.id];
         continue;
       }
       if (incoming === undefined || incoming === null || String(incoming).trim() === '') {

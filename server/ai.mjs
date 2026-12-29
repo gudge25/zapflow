@@ -1,5 +1,6 @@
 import { db, getSetting, operationTimezone, setSetting, uid } from './db.mjs';
 import { pedePreco } from './pede-preco.mjs';
+import { ESPERAS_MS, falhaPassageira } from './ai-repetir.mjs';
 import { simbolo } from './moeda.mjs';
 import { combinadosEmTexto } from './combinados.mjs';
 import { queryDataJudProcess, auditLeadWebsite } from './packs.mjs';
@@ -318,6 +319,7 @@ export async function callBYOK({
   signal,
   telemetry = {},
   maxRetries = 0,
+  retryDelaysMs = ESPERAS_MS,
   fetchImpl = fetch,
   providerOverride = null,
   modelOverride = null,
@@ -442,7 +444,7 @@ export async function callBYOK({
             }),
           });
           const data = await res.json();
-          if (!res.ok) throw new Error(data?.error?.message || `Anthropic HTTP ${res.status}`);
+          if (!res.ok) throw Object.assign(new Error(data?.error?.message || `Anthropic HTTP ${res.status}`), { status: res.status });
           text = (data?.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('');
           usedModel = data?.model || model;
           externalCallId = data?.id || null;
@@ -468,7 +470,7 @@ export async function callBYOK({
             }),
           });
           const data = await res.json();
-          if (!res.ok) throw new Error(data?.error?.message || `Gemini HTTP ${res.status}`);
+          if (!res.ok) throw Object.assign(new Error(data?.error?.message || `Gemini HTTP ${res.status}`), { status: res.status });
           text = (data?.candidates?.[0]?.content?.parts || []).filter((p) => !p.thought).map((p) => p.text || '').join('');
           usedModel = data?.modelVersion || model;
           externalCallId = data?.responseId || null;
@@ -497,7 +499,7 @@ export async function callBYOK({
             }),
           });
           const data = await res.json();
-          if (!res.ok) throw new Error(data?.error?.message || `${provider} HTTP ${res.status}`);
+          if (!res.ok) throw Object.assign(new Error(data?.error?.message || `${provider} HTTP ${res.status}`), { status: res.status });
           text = data?.choices?.[0]?.message?.content || '';
           usedModel = data?.model || model;
           externalCallId = data?.id || null;
@@ -552,7 +554,8 @@ export async function callBYOK({
         };
       } catch (err) {
         lastError = err?.message || String(err);
-        if (attempt < attemptsLimit) {
+        if (attempt < attemptsLimit && !signal?.aborted && falhaPassageira(err)) {
+          await new Promise((r) => setTimeout(r, retryDelaysMs[attempt] ?? retryDelaysMs.at(-1) ?? 0));
           attempt += 1;
           continue;
         }
@@ -721,7 +724,7 @@ ${combinados ? `Combinados da equipe com este cliente (siga sempre; são para vo
     content: m.body,
   }));
 
-  const res = await callBYOK({
+  const pedido = {
     system: systemPrompt,
     messages: aiMessages,
     maxTokens: 320,
@@ -740,7 +743,16 @@ ${combinados ? `Combinados da equipe com este cliente (siga sempre; são para vo
         user: text,
       },
     },
-  });
+  };
+  // Com cliente esperando no WhatsApp, insiste antes de deixar o aviso de "IA não respondeu".
+  // Com modelos reserva (separados por vírgula), insiste menos no principal e passa para o próximo
+  // em caso de erro ou resposta vazia.
+  const reservas = String(getSetting('ai_config', {}).fallbackModel || '').split(',').map((m) => m.trim()).filter(Boolean).slice(0, 3);
+  let res = await callBYOK({ ...pedido, maxRetries: live ? (reservas.length ? 1 : 3) : 0 });
+  for (const modelOverride of reservas) {
+    if (res.noKey || res.budgetBlocked || res.text?.trim()) break;
+    res = await callBYOK({ ...pedido, modelOverride, maxRetries: live ? 1 : 0 });
+  }
 
   let replyText = res.text?.trim();
   // Trava de saída: se a resposta vazar trechos das instruções internas (efeito de um comando escondido

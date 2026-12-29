@@ -6369,5 +6369,7 @@
  "Todas as {{count}} unidades_other": "All {{count}} units",
  "Fuso horário": "Time zone",
  "Fuso horário salvo": "Time zone saved",
- "Muda só o símbolo: os valores não são convertidos.": "Changes the symbol only: amounts are not converted."
+ "Muda só o símbolo: os valores não são convertidos.": "Changes the symbol only: amounts are not converted.",
+  "Modelos reserva": "Fallback models",
+  "Separados por vírgula, na ordem de tentativa. Usados quando o principal está sobrecarregado ou não responde.": "Comma-separated, tried in order. Used when the main model is overloaded or does not answer."
 }

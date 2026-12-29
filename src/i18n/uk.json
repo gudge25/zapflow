@@ -6693,5 +6693,7 @@
  "Todas as {{count}} unidades_many": "Усі {{count}} підрозділів",
  "Fuso horário": "Часовий пояс",
  "Fuso horário salvo": "Часовий пояс збережено",
- "Muda só o símbolo: os valores não são convertidos.": "Змінює лише символ: суми не перераховуються."
+ "Muda só o símbolo: os valores não são convertidos.": "Змінює лише символ: суми не перераховуються.",
+  "Modelos reserva": "Запасні моделі",
+  "Separados por vírgula, na ordem de tentativa. Usados quando o principal está sobrecarregado ou não responde.": "Через кому, у порядку спроб. Використовуються, коли основна модель перевантажена або не відповідає."
 }

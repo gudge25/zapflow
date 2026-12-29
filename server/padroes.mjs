@@ -30,7 +30,7 @@ export const GRUPOS_HERDAVEIS = ['ia', 'voz', 'transcricao', 'checkout', 'email'
 const NOMES = { ia: 'IA', voz: 'Voz', transcricao: 'Transcrição', checkout: 'Checkout e Pix', email: 'E-mail', agenda: 'Agenda e Meet', midia: 'Mídia paga e analytics', apis_externas: 'APIs e dados públicos' };
 // Configurações "nativas" que acompanham o grupo.
 const NATIVA = { ai_config: 'ia', voice_config: 'voz', pix_config: 'checkout' };
-const CAMPOS_DA_IA = ['provider', 'model', 'apiKey', 'baseUrl'];
+const CAMPOS_DA_IA = ['provider', 'model', 'apiKey', 'baseUrl', 'fallbackModel'];
 const LOJA = 'garimpo_connections';
 const LOJA_VAZIA = () => ({ active: {}, providers: {} });
 const CHAVE_MODO = 'conexoes_modo';
