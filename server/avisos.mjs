@@ -281,7 +281,10 @@ export function registerAvisosRoutes(app) {
     const p = minhaPreferencia(req.authUser.id);
     if (!p.telefone) return res.status(400).json({ error: 'Cadastre o telefone primeiro.' });
     const r = await enviar(p.telefone, '*ZapFlow*\nTeste: os avisos vão chegar aqui.').catch((e) => ({ sent: false, reason: e.message }));
-    res.status(r?.sent ? 200 : 502).json(r?.sent ? { ok: true } : { error: `Não enviou: ${r?.reason || 'o WhatsApp da unidade está conectado?'}` });
+    if (r?.sent) return res.json({ ok: true });
+    console.warn('[avisos/whats] teste não enviado:', r?.reason || 'sem motivo');
+    // 422 e não 502: o Cloudflare troca a página de um 502 e a tela perde o motivo.
+    res.status(422).json({ error: `Não enviou: ${r?.reason || 'o WhatsApp da unidade está conectado?'}` });
   });
   app.post('/api/avisos/lidos', (req, res) => {
     marcarLidos(req, Array.isArray(req.body?.ids) ? req.body.ids.map(String).slice(0, 100) : null);
