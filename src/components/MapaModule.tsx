@@ -4,10 +4,12 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Building2, ChevronDown, MapPin, MapPinOff, Megaphone, Pause, Play, RefreshCw, Search, X } from 'lucide-react';
 import { MapaVivo, type PontoMapa, type UnidadeMapa } from './MapaVivo';
 import { carregarRede } from '../lib/rede';
+import { tr } from '../i18n';
+import { nomePadrao } from '../lib/nomes-padrao';
 
 const brl = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
 const num = (v: number) => v.toLocaleString('pt-BR');
-const PRECISAO: Record<string, string> = { endereco: 'endereço exato', rua: 'pela rua', manual: 'marcado à mão', cep: 'pelo CEP', cidade: 'centro da cidade', estado: 'pelo estado', ddd: 'pelo DDD' };
+const PRECISAO: Record<string, string> = { endereco: tr('endereço exato'), rua: tr('pela rua'), manual: tr('marcado à mão'), cep: tr('pelo CEP'), cidade: tr('centro da cidade'), estado: tr('pelo estado'), ddd: tr('pelo DDD') };
 const COR_ABERTO = '#f59e0b';
 const COR_FECHADO = '#16a34a';
 
@@ -24,9 +26,14 @@ type DadosMapa = { unidade: UnidadeInfo | null; clientes: ClienteMapa[]; porEsta
 async function pegar<T>(url: string): Promise<T> {
   const r = await fetch(url);
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error || 'Não foi possível carregar o mapa.');
+  if (!r.ok) throw new Error(j.error || tr('Não foi possível carregar o mapa.'));
   return j as T;
 }
+
+// Nomes padrão de empresa e unidade ("Empresa 1", "Unidade principal") no idioma da tela.
+const comNomes = <U extends { nome: string; empresa: string }>(u: U): U => ({ ...u, nome: nomePadrao(u.nome), empresa: nomePadrao(u.empresa) });
+const redeComNomes = (d: DadosRede): DadosRede => ({ ...d, unidades: d.unidades.map(comNomes) });
+const mapaComNomes = (d: DadosMapa): DadosMapa => ({ ...d, unidade: d.unidade && comNomes(d.unidade) });
 
 type Foco = { lat: number; lng: number; zoom: number; seq: number; pitch?: number; bearing?: number; duracao?: number };
 type UnidadeRede = UnidadeInfo & { clientes: number; receita30: number; novos30: number; conversas30: number; pipeline: number; cidade?: string; uf?: string };
@@ -62,8 +69,8 @@ export function MapaDaUnidade({
   const rede = soRede || (escopo === 'rede' && toda);
 
   const carregar = useCallback(() => {
-    pegar<DadosMapa>('/api/mapa').then(setDados, (e) => setErro((e as Error).message));
-    if (soRede || (toda && localStorage.getItem('zf-mapa-escopo') === 'rede')) pegar<DadosRede>('/api/rede/aguia').then(setDadosRede, (e) => soRede && setErro((e as Error).message));
+    pegar<DadosMapa>('/api/mapa').then((d) => setDados(mapaComNomes(d)), (e) => setErro((e as Error).message));
+    if (soRede || (toda && localStorage.getItem('zf-mapa-escopo') === 'rede')) pegar<DadosRede>('/api/rede/aguia').then((d) => setDadosRede(redeComNomes(d)), (e) => soRede && setErro((e as Error).message));
   }, [toda, soRede]);
   useEffect(() => {
     carregar();
@@ -77,7 +84,7 @@ export function MapaDaUnidade({
     setSoUnidade(null);
     setPasseio(null);
     setAberto(null);
-    if (e === 'rede' && !dadosRede) pegar<DadosRede>('/api/rede/aguia').then(setDadosRede, (x) => setErro((x as Error).message));
+    if (e === 'rede' && !dadosRede) pegar<DadosRede>('/api/rede/aguia').then((d) => setDadosRede(redeComNomes(d)), (x) => setErro((x as Error).message));
     setEnquadrar((n) => n + 1);
   };
 
@@ -86,7 +93,7 @@ export function MapaDaUnidade({
     if (!rede) return dados?.clientes || [];
     return (dadosRede?.pontos || []).map((p) => ({
       id: p.id,
-      nome: p.fechado ? 'Cliente' : 'Em negociação', // nomes ficam dentro da unidade
+      nome: p.fechado ? tr('Cliente') : tr('Em negociação'), // nomes ficam dentro da unidade
       etapa: '',
       fechado: p.fechado,
       valor: p.valor,
@@ -122,11 +129,11 @@ export function MapaDaUnidade({
         titulo: c.nome,
         linhas: [
           ...(c.endereco ? [c.endereco] : []),
-          [c.cidade, c.uf].filter(Boolean).join(' · ') + ` (${PRECISAO[c.precisao] || 'aproximado'})`,
-          c.fechado ? `Cliente${c.receita ? ` · ${brl(c.receita)}` : ''}` : `Em negociação${c.valor ? ` · ${brl(c.valor)}` : ''}`,
-          ...(c.campanha ? [`Campanha: ${c.campanha}`] : []),
-          ...(rede && c.unidadeId ? [`Unidade: ${nomeUnidade.get(c.unidadeId) || '—'}`] : []),
-          ...(c.atendente ? [`Com ${c.atendente}`] : []),
+          [c.cidade, c.uf].filter(Boolean).join(' · ') + ` (${PRECISAO[c.precisao] || tr('aproximado')})`,
+          (c.fechado ? tr('Cliente') : tr('Em negociação')) + ((c.fechado ? c.receita : c.valor) ? ` · ${brl(c.fechado ? c.receita : c.valor)}` : ''),
+          ...(c.campanha ? [tr('Campanha: {{nome}}', { nome: c.campanha })] : []),
+          ...(rede && c.unidadeId ? [tr('Unidade: {{nome}}', { nome: nomeUnidade.get(c.unidadeId) || '—' })] : []),
+          ...(c.atendente ? [tr('Com {{nome}}', { nome: c.atendente })] : []),
         ],
       })),
     [visiveis, dados, rede, nomeUnidade]
@@ -165,7 +172,7 @@ export function MapaDaUnidade({
   }, [passeio]);
 
   if (erro) return <div className="rede-vazio">{erro}</div>;
-  if (!dados || (soRede && !dadosRede)) return <div className="ms ms-carregando">Carregando o mapa…</div>;
+  if (!dados || (soRede && !dadosRede)) return <div className="ms ms-carregando">{tr('Carregando o mapa…')}</div>;
 
   const nClientes = todos.filter((c) => c.fechado).length;
   const contagem = { todos: todos.length, abertos: todos.length - nClientes, fechados: nClientes };
@@ -196,22 +203,22 @@ export function MapaDaUnidade({
         // A ficha só existe dentro da unidade: na visão da rede os nomes nem vêm para cá.
         onAbrirPonto={onAbrirCliente && !rede ? (p) => onAbrirCliente(p.id) : undefined}
       >
-        <div className="ms-barra" role="toolbar" aria-label="Filtros do mapa">
+        <div className="ms-barra" role="toolbar" aria-label={tr('Filtros do mapa')}>
           {toda && !soRede && (
-            <div className="ms-seg" role="radiogroup" aria-label="O que o mapa mostra">
+            <div className="ms-seg" role="radiogroup" aria-label={tr('O que o mapa mostra')}>
               <button type="button" role="radio" aria-checked={!rede} className={!rede ? 'is-on' : ''} onClick={() => trocarEscopo('unidade')}>
-                Esta unidade
+                {tr('Esta unidade')}
               </button>
               <button type="button" role="radio" aria-checked={rede} className={rede ? 'is-on' : ''} onClick={() => trocarEscopo('rede')}>
-                Toda a rede
+                {tr('Toda a rede')}
               </button>
             </div>
           )}
-          <div className="ms-seg" role="radiogroup" aria-label="Quem aparece">
+          <div className="ms-seg" role="radiogroup" aria-label={tr('Quem aparece')}>
             {(['todos', 'abertos', 'fechados'] as const).map((k) => (
               <button key={k} type="button" role="radio" aria-checked={so === k} className={so === k ? 'is-on' : ''} onClick={() => setSo(k)}>
                 {k !== 'todos' && <i style={{ background: k === 'abertos' ? COR_ABERTO : COR_FECHADO }} />}
-                {k === 'todos' ? 'Todos' : k === 'abertos' ? 'Negociando' : 'Clientes'}
+                {k === 'todos' ? tr('Todos') : k === 'abertos' ? tr('Negociando') : tr('Clientes')}
                 <b className="num">{num(contagem[k])}</b>
               </button>
             ))}
@@ -219,7 +226,7 @@ export function MapaDaUnidade({
           {rede && (
             <div className="ms-gaveta">
               <button type="button" className={`ms-botao ${aberto === 'unidades' || soUnidade ? 'is-on' : ''}`} aria-expanded={aberto === 'unidades'} onClick={() => setAberto(aberto === 'unidades' ? null : 'unidades')}>
-                <Building2 size={14} aria-hidden /> {unidadeFiltrada ? <span className="ms-botao-valor">{unidadeFiltrada.nome}</span> : `Unidades · ${unidadesRede.length}`} <ChevronDown size={13} aria-hidden />
+                <Building2 size={14} aria-hidden /> {unidadeFiltrada ? <span className="ms-botao-valor">{unidadeFiltrada.nome}</span> : tr('Unidades · {{n}}', { n: unidadesRede.length })} <ChevronDown size={13} aria-hidden />
               </button>
               {aberto === 'unidades' && (
                 <PainelUnidades
@@ -241,13 +248,13 @@ export function MapaDaUnidade({
           )}
           <div className="ms-gaveta">
             <button type="button" className={`ms-botao ${aberto === 'cidades' ? 'is-on' : ''}`} aria-expanded={aberto === 'cidades'} onClick={() => setAberto(aberto === 'cidades' ? null : 'cidades')}>
-              <MapPin size={14} aria-hidden /> Cidades <ChevronDown size={13} aria-hidden />
+              <MapPin size={14} aria-hidden /> {tr('Cidades')} <ChevronDown size={13} aria-hidden />
             </button>
             {aberto === 'cidades' && <PainelCidades clientes={visiveis} onIr={(c) => setFocar({ lat: c.lat, lng: c.lng, zoom: 10.5, seq: Date.now() })} onFechar={() => setAberto(null)} />}
           </div>
           <div className="ms-gaveta">
             <button type="button" className={`ms-botao ${aberto === 'campanhas' || campanha ? 'is-on' : ''}`} aria-expanded={aberto === 'campanhas'} onClick={() => setAberto(aberto === 'campanhas' ? null : 'campanhas')}>
-              <Megaphone size={14} aria-hidden /> {campanha ? <span className="ms-botao-valor">{campanha}</span> : 'Campanhas'} <ChevronDown size={13} aria-hidden />
+              <Megaphone size={14} aria-hidden /> {campanha ? <span className="ms-botao-valor">{campanha}</span> : tr('Campanhas')} <ChevronDown size={13} aria-hidden />
             </button>
             {aberto === 'campanhas' && <PainelCampanhas clientes={soUnidade ? todos.filter((c) => c.unidadeId === soUnidade) : todos} atual={campanha} onEscolher={escolher} onFechar={() => setAberto(null)} />}
           </div>
@@ -259,18 +266,18 @@ export function MapaDaUnidade({
                 setSoUnidade(null);
                 escolher(null);
               }}
-              aria-label="Limpar filtros"
+              aria-label={tr('Limpar filtros')}
             >
-              <X size={13} /> limpar
+              <X size={13} /> {tr('limpar')}
             </button>
           )}
           <span className="ms-barra-fim">
             {rede && roteiro.length > 1 && (
-              <button type="button" className={`ms-botao ${passeio !== null ? 'is-on' : ''}`} onClick={() => setPasseio(passeio === null ? 0 : null)} title="A câmera visita cada unidade">
-                {passeio === null ? <Play size={14} aria-hidden /> : <Pause size={14} aria-hidden />} {passeio === null ? 'Passeio' : 'Parar'}
+              <button type="button" className={`ms-botao ${passeio !== null ? 'is-on' : ''}`} onClick={() => setPasseio(passeio === null ? 0 : null)} title={tr('A câmera visita cada unidade')}>
+                {passeio === null ? <Play size={14} aria-hidden /> : <Pause size={14} aria-hidden />} {passeio === null ? tr('Passeio') : tr('Parar')}
               </button>
             )}
-            <button type="button" className="ms-botao ms-so-icone" onClick={carregar} aria-label="Atualizar o mapa" title="Atualiza sozinho a cada 30 segundos">
+            <button type="button" className="ms-botao ms-so-icone" onClick={carregar} aria-label={tr('Atualizar o mapa')} title={tr('Atualiza sozinho a cada 30 segundos')}>
               <RefreshCw size={14} />
             </button>
           </span>
@@ -288,31 +295,31 @@ export function MapaDaUnidade({
             </div>
             <dl>
               <div>
-                <dt>Já fechado</dt>
+                <dt>{tr('Já fechado')}</dt>
                 <dd className="num">{brl(porUnidade.get(daVez.id)?.fechado || 0)}</dd>
               </div>
               <div>
-                <dt>Clientes</dt>
+                <dt>{tr('Clientes')}</dt>
                 <dd className="num">{num(porUnidade.get(daVez.id)?.clientes || 0)}</dd>
               </div>
               <div>
-                <dt>Negociando</dt>
+                <dt>{tr('Negociando')}</dt>
                 <dd className="num">{num(porUnidade.get(daVez.id)?.negociando || 0)}</dd>
               </div>
               <div>
-                <dt>Na mesa</dt>
+                <dt>{tr('Na mesa')}</dt>
                 <dd className="num">{brl(porUnidade.get(daVez.id)?.aberto || 0)}</dd>
               </div>
             </dl>
             <button type="button" className="ms-passeio-entrar" onClick={() => entrarEm(daVez.id)}>
-              Entrar <ArrowRight size={14} />
+              {tr('Entrar')} <ArrowRight size={14} />
             </button>
           </div>
         )}
 
         {!rede && dados.semLocal > 0 && (
           <p className="ms-nota">
-            <MapPinOff size={12} aria-hidden /> {plural(dados.semLocal, 'contato sem local', 'contatos sem local')}
+            <MapPinOff size={12} aria-hidden /> {tr('{{count}} contatos sem local', { count: dados.semLocal })}
           </p>
         )}
 
@@ -345,13 +352,13 @@ function PainelUnidades({
   const lista = [...unidades].sort((a, b) => f(b.id) - f(a.id)).filter((u) => !q || semAcento(`${u.nome} ${u.empresa} ${u.cidade || ''}`).includes(semAcento(q)));
   const max = Math.max(1, ...unidades.map((u) => f(u.id)));
   return (
-    <div className="ms-pop is-largo" ref={ref} role="dialog" aria-label="Unidades">
-      <Busca valor={q} aoMudar={setQ} placeholder={`Buscar entre ${unidades.length} unidades`} />
+    <div className="ms-pop is-largo" ref={ref} role="dialog" aria-label={tr('Unidades')}>
+      <Busca valor={q} aoMudar={setQ} placeholder={tr('Buscar entre {{n}} unidades', { n: unidades.length })} />
       <ul className="ms-lista">
         {atual && (
           <li>
             <button type="button" className="ms-lista-todas" onClick={() => onVer(null)}>
-              <span className="ms-lista-nome">Todas as unidades</span>
+              <span className="ms-lista-nome">{tr('Todas as unidades')}</span>
             </button>
           </li>
         )}
@@ -363,14 +370,14 @@ function PainelUnidades({
               </span>
               <span className="ms-lista-n num">{brl(f(u.id))}</span>
               <span className="ms-lista-sub">
-                {[u.empresa, [u.cidade, u.uf].filter(Boolean).join('/')].filter(Boolean).join(' · ')} · {num(numeros.get(u.id)?.clientes || 0)} clientes
-                {u.id === aberta ? ' · aberta agora' : ''}
+                {[u.empresa, [u.cidade, u.uf].filter(Boolean).join('/')].filter(Boolean).join(' · ')} · {tr('{{count}} clientes', { count: numeros.get(u.id)?.clientes || 0 })}
+                {u.id === aberta ? ` · ${tr('aberta agora')}` : ''}
               </span>
               <span className="ms-lista-barra" aria-hidden>
                 <span style={{ width: `${(f(u.id) / max) * 100}%`, background: u.cor }} />
               </span>
             </button>
-            <button type="button" className="ms-unidade-entrar" onClick={() => onEntrar(u.id)} aria-label={`Entrar em ${u.nome}`} title="Entrar na operação desta unidade">
+            <button type="button" className="ms-unidade-entrar" onClick={() => onEntrar(u.id)} aria-label={tr('Entrar em {{nome}}', { nome: u.nome })} title={tr('Entrar na operação desta unidade')}>
               <ArrowRight size={14} />
             </button>
           </li>
@@ -433,12 +440,12 @@ function Busca({ valor, aoMudar, placeholder }: { valor: string; aoMudar: (v: st
 function PainelCidades({ clientes, onIr, onFechar }: { clientes: ClienteMapa[]; onIr: (g: Grupo) => void; onFechar: () => void }) {
   const ref = useFecharFora(onFechar);
   const [q, setQ] = useState('');
-  const grupos = useMemo(() => agrupar(clientes, (c) => (c.cidade ? `${c.cidade}/${c.uf}` : c.uf ? `${c.uf} · sem cidade` : null)), [clientes]);
+  const grupos = useMemo(() => agrupar(clientes, (c) => (c.cidade ? `${c.cidade}/${c.uf}` : c.uf ? tr('{{uf}} · sem cidade', { uf: c.uf }) : null)), [clientes]);
   const achados = q ? grupos.filter((g) => semAcento(g.nome).includes(semAcento(q))) : grupos;
   const max = Math.max(1, ...grupos.map((g) => g.n));
   return (
-    <div className="ms-pop" ref={ref} role="dialog" aria-label="Cidades">
-      <Busca valor={q} aoMudar={setQ} placeholder={`Buscar entre ${num(grupos.length)} cidades`} />
+    <div className="ms-pop" ref={ref} role="dialog" aria-label={tr('Cidades')}>
+      <Busca valor={q} aoMudar={setQ} placeholder={tr('Buscar entre {{n}} cidades', { n: num(grupos.length) })} />
       <ul className="ms-lista">
         {achados.slice(0, LIMITE).map((g) => (
           <li key={g.nome}>
@@ -454,8 +461,8 @@ function PainelCidades({ clientes, onIr, onFechar }: { clientes: ClienteMapa[]; 
           </li>
         ))}
       </ul>
-      {achados.length === 0 && <p className="ms-pop-vazio">Nenhuma cidade com esse nome.</p>}
-      {achados.length > LIMITE && <p className="ms-pop-mais">Mais {num(achados.length - LIMITE)}. Refine a busca.</p>}
+      {achados.length === 0 && <p className="ms-pop-vazio">{tr('Nenhuma cidade com esse nome.')}</p>}
+      {achados.length > LIMITE && <p className="ms-pop-mais">{tr('Mais {{n}}. Refine a busca.', { n: num(achados.length - LIMITE) })}</p>}
     </div>
   );
 }
@@ -476,38 +483,38 @@ function PainelCampanhas({ clientes, atual, onEscolher, onFechar }: { clientes: 
   }, [grupos, q, uf, ordem]);
   const alcance = (g: Grupo) => {
     if (g.cidades.size === 1) return [...g.cidades.keys()][0];
-    if (g.ufs.size === 1) return `${g.cidades.size} cidades · ${[...g.ufs][0]}`;
-    return `${g.ufs.size} estados · ${g.cidades.size} cidades`;
+    if (g.ufs.size === 1) return tr('{{count}} cidades · {{uf}}', { count: g.cidades.size, uf: [...g.ufs][0] });
+    return tr('{{estados}} estados · {{cidades}} cidades', { estados: g.ufs.size, cidades: g.cidades.size });
   };
   if (!grupos.length)
     return (
-      <div className="ms-pop" ref={ref} role="dialog" aria-label="Campanhas">
-        <p className="ms-pop-vazio">Nenhum cliente veio de campanha marcada ainda. Quando o contato chega com UTM ou tag de campanha, ele aparece aqui.</p>
+      <div className="ms-pop" ref={ref} role="dialog" aria-label={tr('Campanhas')}>
+        <p className="ms-pop-vazio">{tr('Nenhum cliente veio de campanha marcada ainda. Quando o contato chega com UTM ou tag de campanha, ele aparece aqui.')}</p>
       </div>
     );
   return (
-    <div className="ms-pop is-largo" ref={ref} role="dialog" aria-label="Campanhas">
-      <Busca valor={q} aoMudar={setQ} placeholder={`Buscar em ${num(grupos.length)} campanhas ou por cidade`} />
+    <div className="ms-pop is-largo" ref={ref} role="dialog" aria-label={tr('Campanhas')}>
+      <Busca valor={q} aoMudar={setQ} placeholder={tr('Buscar em {{n}} campanhas ou por cidade', { n: num(grupos.length) })} />
       <div className="ms-pop-filtros">
-        <select value={uf} onChange={(e) => setUf(e.target.value)} aria-label="Estado">
-          <option value="">Brasil inteiro</option>
+        <select value={uf} onChange={(e) => setUf(e.target.value)} aria-label={tr('Estado')}>
+          <option value="">{tr('Brasil inteiro')}</option>
           {ufs.map((x) => (
             <option key={x} value={x}>
               {x}
             </option>
           ))}
         </select>
-        <select value={ordem} onChange={(e) => setOrdem(e.target.value as typeof ordem)} aria-label="Ordenar">
-          <option value="clientes">Mais clientes</option>
-          <option value="conversao">Mais conversão</option>
-          <option value="valor">Mais R$</option>
+        <select value={ordem} onChange={(e) => setOrdem(e.target.value as typeof ordem)} aria-label={tr('Ordenar')}>
+          <option value="clientes">{tr('Mais clientes')}</option>
+          <option value="conversao">{tr('Mais conversão')}</option>
+          <option value="valor">{tr('Mais R$')}</option>
         </select>
       </div>
       <ul className="ms-lista">
         {atual && (
           <li>
             <button type="button" className="ms-lista-todas" onClick={() => onEscolher(null)}>
-              <span className="ms-lista-nome">Todas as campanhas</span>
+              <span className="ms-lista-nome">{tr('Todas as campanhas')}</span>
             </button>
           </li>
         )}
@@ -517,19 +524,17 @@ function PainelCampanhas({ clientes, atual, onEscolher, onFechar }: { clientes: 
               <span className="ms-lista-nome">{g.nome}</span>
               <span className="ms-lista-n num">{num(g.n)}</span>
               <span className="ms-lista-sub">
-                {alcance(g)} · {Math.round((g.fechados / g.n) * 100)}% fechou
+                {alcance(g)} · {tr('{{pct}}% fechou', { pct: Math.round((g.fechados / g.n) * 100) })}
               </span>
             </button>
           </li>
         ))}
       </ul>
-      {achados.length === 0 && <p className="ms-pop-vazio">Nenhuma campanha com esse filtro.</p>}
-      {achados.length > LIMITE && <p className="ms-pop-mais">Mais {num(achados.length - LIMITE)}. Refine a busca.</p>}
+      {achados.length === 0 && <p className="ms-pop-vazio">{tr('Nenhuma campanha com esse filtro.')}</p>}
+      {achados.length > LIMITE && <p className="ms-pop-mais">{tr('Mais {{n}}. Refine a busca.', { n: num(achados.length - LIMITE) })}</p>}
     </div>
   );
 }
-
-const plural = (n: number, um: string, varios: string) => `${n.toLocaleString('pt-BR')} ${n === 1 ? um : varios}`;
 
 /** A unidade ainda não tem endereço: sem ele não existe empresa no mapa para entrar. */
 function ColocarNoMapa({ unidade, onPronto }: { unidade: UnidadeInfo; onPronto: () => void }) {
@@ -563,7 +568,7 @@ function ColocarNoMapa({ unidade, onPronto }: { unidade: UnidadeInfo; onPronto: 
         body: JSON.stringify({ cep: achado.cep, endereco: achado.endereco, cidade: achado.cidade, uf: achado.uf, lat: achado.lat, lng: achado.lng, raioKm: unidade.raioKm || 15 }),
       });
       const j = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(j.error || 'Não deu para salvar o endereço.');
+      if (!r.ok) throw new Error(j.error || tr('Não deu para salvar o endereço.'));
       await carregarRede().catch(() => {});
       onPronto();
     } catch (e) {
@@ -584,13 +589,13 @@ function ColocarNoMapa({ unidade, onPronto }: { unidade: UnidadeInfo; onPronto: 
       <span className="ms-colocar-pino" aria-hidden>
         <MapPin size={22} />
       </span>
-      <h3>Onde fica a {unidade.empresa || unidade.nome}?</h3>
-      <p>Coloque o CEP e a sua empresa aparece aqui no mapa, com os clientes ao redor. Daí é só clicar nela para entrar na operação.</p>
+      <h3>{tr('Onde fica a {{nome}}?', { nome: unidade.empresa || unidade.nome })}</h3>
+      <p>{tr('Coloque o CEP e a sua empresa aparece aqui no mapa, com os clientes ao redor. Daí é só clicar nela para entrar na operação.')}</p>
       <div className="ms-colocar-linha">
         <input
           inputMode="numeric"
           autoComplete="postal-code"
-          aria-label="CEP da empresa"
+          aria-label={tr('CEP da empresa')}
           placeholder="00000-000"
           value={mascara}
           onChange={(e) => {
@@ -601,7 +606,7 @@ function ColocarNoMapa({ unidade, onPronto }: { unidade: UnidadeInfo; onPronto: 
           }}
         />
         <button type="submit" disabled={estado !== 'livre' || (!achado && digitos.length !== 8)}>
-          {estado === 'buscando' ? 'Procurando…' : estado === 'salvando' ? 'Colocando…' : achado ? 'Colocar no mapa' : 'Procurar'}
+          {estado === 'buscando' ? tr('Procurando…') : estado === 'salvando' ? tr('Colocando…') : achado ? tr('Colocar no mapa') : tr('Procurar')}
         </button>
       </div>
       {achado && (

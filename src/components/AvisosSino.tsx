@@ -2,6 +2,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AlertTriangle, ArrowRightLeft, ArrowUpRight, Bell, CheckCheck, Clock, Lock, MessageCircle } from 'lucide-react';
 import { chamar } from '../lib/processos';
+import { tr, dateLocale } from '../i18n';
 
 export type Aviso = { id: string; tipo: string; titulo: string; texto: string; clienteId: string | null; processoId: string | null; criadoEm: string; lido: boolean };
 
@@ -17,7 +18,7 @@ export function destinoDoAviso(a: Aviso): DestinoAviso | null {
   if (a.processoId) return { tipo: 'processo', id: a.processoId };
   return null;
 }
-const ROTULO_DESTINO = { cliente: 'Abrir cliente', processo: 'Abrir processo', equipe: 'Abrir calendário', gestao: 'Abrir na Gestão' } as const;
+const ROTULO_DESTINO = { cliente: tr('Abrir cliente'), processo: tr('Abrir processo'), equipe: tr('Abrir calendário'), gestao: tr('Abrir na Gestão') } as const;
 
 const ICONE: Record<string, React.ReactNode> = {
   atraso: <AlertTriangle size={15} />,
@@ -27,10 +28,10 @@ const ICONE: Record<string, React.ReactNode> = {
 };
 const quando = (iso: string) => {
   const min = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
-  if (min < 1) return 'agora';
-  if (min < 60) return `${min} min`;
-  if (min < 1440) return `${Math.round(min / 60)} h`;
-  return new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
+  if (min < 1) return tr('agora');
+  if (min < 60) return tr('{{n}} min', { n: min });
+  if (min < 1440) return tr('{{n}} h', { n: Math.round(min / 60) });
+  return new Date(iso).toLocaleDateString(dateLocale(), { day: '2-digit', month: 'short' });
 };
 
 export function AvisosSino({ onAbrir }: { onAbrir: (destino: DestinoAviso) => void }) {
@@ -87,9 +88,9 @@ export function AvisosSino({ onAbrir }: { onAbrir: (destino: DestinoAviso) => vo
       <button
         type="button"
         className="topbar-circle-btn sino-botao"
-        aria-label={dados.naoLidos ? `Avisos: ${dados.naoLidos} novo(s)` : 'Avisos'}
+        aria-label={dados.naoLidos ? tr('Avisos: {{count}} novo(s)', { count: dados.naoLidos }) : tr('Avisos')}
         aria-expanded={aberto}
-        title="Avisos"
+        title={tr('Avisos')}
         onClick={() => {
           setAberto((v) => !v);
           if (!aberto) void carregar();
@@ -103,12 +104,12 @@ export function AvisosSino({ onAbrir }: { onAbrir: (destino: DestinoAviso) => vo
         )}
       </button>
       {aberto && (
-        <div className="sino-caixa" role="dialog" aria-label="Avisos">
+        <div className="sino-caixa" role="dialog" aria-label={tr('Avisos')}>
           <div className="sino-topo">
-            <strong>Avisos</strong>
-            <button type="button" className={`btn btn-quieto sino-mini${verWhats ? ' on' : ''}`} onClick={() => setVerWhats(!verWhats)} aria-expanded={verWhats}><MessageCircle size={14} /> No WhatsApp</button>
+            <strong>{tr('Avisos')}</strong>
+            <button type="button" className={`btn btn-quieto sino-mini${verWhats ? ' on' : ''}`} onClick={() => setVerWhats(!verWhats)} aria-expanded={verWhats}><MessageCircle size={14} /> {tr('No WhatsApp')}</button>
             {dados.naoLidos > 0 && (
-              <button type="button" className="btn btn-quieto sino-mini" onClick={() => marcar()}><CheckCheck size={14} /> Marcar todos como lidos</button>
+              <button type="button" className="btn btn-quieto sino-mini" onClick={() => marcar()}><CheckCheck size={14} /> {tr('Marcar todos como lidos')}</button>
             )}
           </div>
           {verWhats && <AvisoNoWhats />}
@@ -121,7 +122,7 @@ export function AvisosSino({ onAbrir }: { onAbrir: (destino: DestinoAviso) => vo
                     <button
                       type="button"
                       className={`sino-item t-${a.tipo}${a.lido ? '' : ' novo'}${destino ? ' tem-destino' : ''}`}
-                      title={destino ? ROTULO_DESTINO[destino.tipo] : 'Marcar como lido'}
+                      title={destino ? ROTULO_DESTINO[destino.tipo] : tr('Marcar como lido')}
                       onClick={() => {
                         if (!a.lido) void marcar([a.id]);
                         if (destino) {
@@ -147,7 +148,7 @@ export function AvisosSino({ onAbrir }: { onAbrir: (destino: DestinoAviso) => vo
               })}
             </ul>
           ) : (
-            <p className="sino-vazio">Nada por aqui. Quando uma etapa atrasar, travar ou um cliente chegar de outra unidade, aparece aqui.</p>
+            <p className="sino-vazio">{tr('Nada por aqui. Quando uma etapa atrasar, travar ou um cliente chegar de outra unidade, aparece aqui.')}</p>
           )}
         </div>
       )}
@@ -173,7 +174,7 @@ function useSelo(naoLidos: number) {
 }
 
 type PrefWhats = { telefone: string; ativo: boolean; todos: boolean; podeTodos: boolean; ligadoNaEmpresa: boolean; envios: { status: string; motivo: string; em: string; titulo: string }[] };
-const STATUS_ENVIO: Record<string, string> = { enviado: 'enviado', falhou: 'não foi', silencio: 'fora do horário', limite: 'limite da hora' };
+const STATUS_ENVIO: Record<string, string> = { enviado: tr('enviado'), falhou: tr('não foi'), silencio: tr('fora do horário'), limite: tr('limite da hora') };
 
 /** Cada pessoa liga o aviso no próprio WhatsApp (sai pelo WhatsApp da unidade). */
 function AvisoNoWhats() {
@@ -189,18 +190,18 @@ function AvisoNoWhats() {
     try {
       const r = await chamar<PrefWhats>('/api/avisos/whatsapp', { method: 'PUT', body: { telefone: tel, ativo: p.ativo, todos: p.todos, ...mudar } });
       setP({ ...p, ...r });
-      setEstado('Salvo.');
+      setEstado(tr('Salvo.'));
     } catch (e) {
-      setEstado(e instanceof Error ? e.message : 'Não salvou.');
+      setEstado(e instanceof Error ? e.message : tr('Não salvou.'));
     }
   };
   return (
     <div className="sino-whats">
-      {!p.ligadoNaEmpresa && <small className="sino-whats-off">O aviso no WhatsApp está desligado nos ajustes da empresa.</small>}
-      <label className="pp-check"><input type="checkbox" checked={p.ativo} onChange={(e) => salvar({ ativo: e.target.checked })} /> Receber meus avisos no WhatsApp</label>
+      {!p.ligadoNaEmpresa && <small className="sino-whats-off">{tr('O aviso no WhatsApp está desligado nos ajustes da empresa.')}</small>}
+      <label className="pp-check"><input type="checkbox" checked={p.ativo} onChange={(e) => salvar({ ativo: e.target.checked })} /> {tr('Receber meus avisos no WhatsApp')}</label>
       <div className="sino-whats-linha">
-        <input className="input" inputMode="tel" value={tel} onChange={(e) => setTel(e.target.value)} placeholder="Seu WhatsApp com DDD" aria-label="Seu WhatsApp" />
-        <button type="button" className="btn btn-quieto" onClick={() => salvar({})}>Salvar</button>
+        <input className="input" inputMode="tel" value={tel} onChange={(e) => setTel(e.target.value)} placeholder={tr('Seu WhatsApp com DDD')} aria-label={tr('Seu WhatsApp')} />
+        <button type="button" className="btn btn-quieto" onClick={() => salvar({})}>{tr('Salvar')}</button>
         {p.telefone && (
           <button
             type="button"
@@ -208,21 +209,21 @@ function AvisoNoWhats() {
             onClick={async () => {
               try {
                 await chamar('/api/avisos/whatsapp/teste', { method: 'POST' });
-                setEstado('Mandei um teste.');
+                setEstado(tr('Mandei um teste.'));
               } catch (e) {
-                setEstado(e instanceof Error ? e.message : 'Não enviou.');
+                setEstado(e instanceof Error ? e.message : tr('Não enviou.'));
               }
             }}
           >
-            Testar
+            {tr('Testar')}
           </button>
         )}
       </div>
-      {p.podeTodos && <label className="pp-check"><input type="checkbox" checked={p.todos} onChange={(e) => salvar({ todos: e.target.checked })} /> Todos os avisos da unidade (não só os meus)</label>}
-      <small>Das 22h às 7h não mando: fica só aqui no sino.</small>
+      {p.podeTodos && <label className="pp-check"><input type="checkbox" checked={p.todos} onChange={(e) => salvar({ todos: e.target.checked })} /> {tr('Todos os avisos da unidade (não só os meus)')}</label>}
+      <small>{tr('Das 22h às 7h não mando: fica só aqui no sino.')}</small>
       {estado && <small role="status">{estado}</small>}
       {p.envios.length > 0 && (
-        <small className="sino-whats-envios">Últimos: {p.envios.slice(0, 3).map((e) => `${e.titulo} (${STATUS_ENVIO[e.status] || e.status})`).join(' · ')}</small>
+        <small className="sino-whats-envios">{tr('Últimos:')} {p.envios.slice(0, 3).map((e) => `${e.titulo} (${STATUS_ENVIO[e.status] || e.status})`).join(' · ')}</small>
       )}
     </div>
   );

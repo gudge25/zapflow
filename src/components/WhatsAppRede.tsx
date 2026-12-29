@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowUpRight, Shuffle, Smartphone } from 'lucide-react';
 import { abrirUnidade } from '../lib/rede';
+import { tr } from '../i18n';
+import { nomePadrao } from '../lib/nomes-padrao';
 import { minutosDesde, tempoDeEspera, type Pessoa } from './CentralAtendimento';
 
 // Central da rede → WhatsApp: os números de cada unidade (no ar ou caídos),
@@ -27,10 +29,10 @@ type Unidade = {
 };
 
 const STATUS: Record<string, [string, string]> = {
-  connected: ['No ar', 'is-ok'],
-  connecting: ['Conectando…', 'is-aviso'],
-  qr: ['Esperando o QR', 'is-aviso'],
-  disconnected: ['Fora do ar', 'is-off'],
+  connected: [tr('No ar'), 'is-ok'],
+  connecting: [tr('Conectando…'), 'is-aviso'],
+  qr: [tr('Esperando o QR'), 'is-aviso'],
+  disconnected: [tr('Fora do ar'), 'is-off'],
 };
 
 export function WhatsAppRede({ onToast }: { onToast: (m: string) => void }) {
@@ -63,8 +65,8 @@ export function WhatsAppRede({ onToast }: { onToast: (m: string) => void }) {
     .filter((u) => so === 'todas' || caida(u))
     .sort((a, b) => Number(caida(b)) - Number(caida(a)) || b.esperando - a.esperando);
 
-  if (!unidades) return <div className="pg-vazio">Carregando o WhatsApp das unidades…</div>;
-  if (!unidades.length) return <div className="pg-vazio">Seu cargo não vê as conversas de nenhuma unidade.</div>;
+  if (!unidades) return <div className="pg-vazio">{tr('Carregando o WhatsApp das unidades…')}</div>;
+  if (!unidades.length) return <div className="pg-vazio">{tr('Seu cargo não vê as conversas de nenhuma unidade.')}</div>;
 
   const todos = unidades.flatMap((u) => u.numeros);
   const noAr = todos.filter((n) => n.status === 'connected').length;
@@ -79,46 +81,46 @@ export function WhatsAppRede({ onToast }: { onToast: (m: string) => void }) {
           <dd className="num">
             {noAr}
             <small>/{todos.length}</small>
-            {semNumero > 0 && <em className="ct-tag is-grave">{semNumero} sem número</em>}
+            {semNumero > 0 && <em className="ct-tag is-grave">{tr('{{n}} sem número', { n: semNumero })}</em>}
           </dd>
-          <dt>números no ar</dt>
+          <dt>{tr('números no ar')}</dt>
         </div>
         <div>
           <dd className="num">{soma('esperando')}</dd>
-          <dt>clientes esperando</dt>
+          <dt>{tr('clientes esperando')}</dt>
         </div>
         <div>
           <dd className="num">{soma('emAtendimento')}</dd>
-          <dt>em atendimento</dt>
+          <dt>{tr('em atendimento')}</dt>
         </div>
         <div>
           <dd className="num">{online}</dd>
-          <dt>pessoas online</dt>
+          <dt>{tr('pessoas online')}</dt>
         </div>
       </dl>
 
       <div className="ct-barra">
-        <div className="ct-pilulas is-filtro" role="radiogroup" aria-label="Empresa">
+        <div className="ct-pilulas is-filtro" role="radiogroup" aria-label={tr('Empresa')}>
           <button type="button" role="radio" aria-checked={!empresa} className={!empresa ? 'is-on' : ''} onClick={() => setEmpresa('')}>
-            Todas
+            {tr('Todas')}
           </button>
           {empresas.map((e) => (
             <button key={e.id} type="button" role="radio" aria-checked={empresa === e.id} className={empresa === e.id ? 'is-on' : ''} onClick={() => setEmpresa(e.id)}>
-              <i style={{ background: e.cor }} aria-hidden /> {e.nome}
+              <i style={{ background: e.cor }} aria-hidden /> {nomePadrao(e.nome)}
             </button>
           ))}
         </div>
-        <div className="ct-pilulas is-filtro" role="radiogroup" aria-label="Mostrar">
+        <div className="ct-pilulas is-filtro" role="radiogroup" aria-label={tr('Mostrar')}>
           <button type="button" role="radio" aria-checked={so === 'todas'} className={so === 'todas' ? 'is-on' : ''} onClick={() => setSo('todas')}>
-            Todas as unidades
+            {tr('Todas as unidades')}
           </button>
           <button type="button" role="radio" aria-checked={so === 'problema'} className={so === 'problema' ? 'is-on' : ''} onClick={() => setSo('problema')}>
-            Só com número fora do ar
+            {tr('Só com número fora do ar')}
           </button>
         </div>
       </div>
 
-      {!lista.length && <div className="pg-vazio">Todos os números destas unidades estão no ar. 🎉</div>}
+      {!lista.length && <div className="pg-vazio">{tr('Todos os números destas unidades estão no ar. 🎉')}</div>}
       <div className="wr-grade">
         {lista.map((u) => {
           const maior = minutosDesde(u.maiorEspera);
@@ -128,12 +130,12 @@ export function WhatsAppRede({ onToast }: { onToast: (m: string) => void }) {
               <header>
                 <div>
                   <span className="wr-empresa">
-                    <i aria-hidden /> {u.empresa}
+                    <i aria-hidden /> {nomePadrao(u.empresa)}
                   </span>
-                  <strong>{u.nome}</strong>
+                  <strong>{nomePadrao(u.nome)}</strong>
                   {u.cidade && <small>{[u.cidade, u.uf].filter(Boolean).join(' · ')}</small>}
                 </div>
-                <button type="button" className="ct-redondo" title="Abrir as conversas desta unidade" aria-label={`Abrir as conversas de ${u.nome}`} onClick={() => abrirUnidade(u.id, 'inbox').catch((e) => onToast((e as Error).message))}>
+                <button type="button" className="ct-redondo" title={tr('Abrir as conversas desta unidade')} aria-label={tr('Abrir as conversas de {{unidade}}', { unidade: nomePadrao(u.nome) })} onClick={() => abrirUnidade(u.id, 'inbox').catch((e) => onToast((e as Error).message))}>
                   <ArrowUpRight size={16} />
                 </button>
               </header>
@@ -150,10 +152,10 @@ export function WhatsAppRede({ onToast }: { onToast: (m: string) => void }) {
                         <div>
                           <strong>
                             {n.nome}
-                            {n.padrao && <em>principal</em>}
+                            {n.padrao && <em>{tr('principal')}</em>}
                           </strong>
                           <small>
-                            {n.telefone || 'sem telefone'} · {n.provedor}
+                            {n.telefone || tr('sem telefone')} · {n.provedor}
                           </small>
                         </div>
                         <span className={`wr-status ${tom}`}>
@@ -164,9 +166,9 @@ export function WhatsAppRede({ onToast }: { onToast: (m: string) => void }) {
                   })
                 ) : (
                   <li className="wr-sem">
-                    Nenhum número nesta unidade.
+                    {tr('Nenhum número nesta unidade.')}
                     <button type="button" className="ct-tag" onClick={() => abrirUnidade(u.id, 'connections').catch((e) => onToast((e as Error).message))}>
-                      Conectar
+                      {tr('Conectar')}
                     </button>
                   </li>
                 )}
@@ -175,25 +177,25 @@ export function WhatsAppRede({ onToast }: { onToast: (m: string) => void }) {
               <div className="wr-fila">
                 <div className={u.esperando ? 'is-quente' : ''}>
                   <b>{u.esperando}</b>
-                  <small>esperando</small>
+                  <small>{tr('esperando')}</small>
                 </div>
                 <div>
                   <b>{u.emAtendimento}</b>
-                  <small>em atendimento</small>
+                  <small>{tr('em atendimento')}</small>
                 </div>
                 <div>
                   <b>{u.finalizadasHoje}</b>
-                  <small>finalizadas hoje</small>
+                  <small>{tr('finalizadas hoje')}</small>
                 </div>
               </div>
               <p className={`wr-dist ${u.distribuicao ? 'on' : ''}`}>
-                <Shuffle size={13} /> {u.distribuicao ? 'Distribuição automática ligada' : 'Fila manual (cada um assume)'}
+                <Shuffle size={13} /> {u.distribuicao ? tr('Distribuição automática ligada') : tr('Fila manual (cada um assume)')}
               </p>
               {u.setores.length > 1 && (
                 <div className="wr-setores">
                   {u.setores.map((s) => (
                     <span key={s.id ?? 'none'} style={{ '--cor': s.cor } as React.CSSProperties}>
-                      {s.nome}
+                      {nomePadrao(s.nome)}
                       {s.esperando > 0 && <b>{s.esperando}</b>}
                     </span>
                   ))}
@@ -201,10 +203,10 @@ export function WhatsAppRede({ onToast }: { onToast: (m: string) => void }) {
               )}
               <footer>
                 <span>
-                  <i className={`wr-ponto ${on.length ? 'is-on' : ''}`} aria-hidden /> {on.length} de {u.equipe.length} online
+                  <i className={`wr-ponto ${on.length ? 'is-on' : ''}`} aria-hidden /> {tr('{{on}} de {{total}} online', { on: on.length, total: u.equipe.length })}
                   {on.length > 0 && <small> · {on.slice(0, 3).map((p) => p.nome.split(' ')[0]).join(', ')}</small>}
                 </span>
-                {maior !== null && u.esperando > 0 && <span className={maior >= 30 ? 'is-atraso' : maior >= 10 ? 'is-aviso' : ''}>espera {tempoDeEspera(maior)}</span>}
+                {maior !== null && u.esperando > 0 && <span className={maior >= 30 ? 'is-atraso' : maior >= 10 ? 'is-aviso' : ''}>{tr('espera {{tempo}}', { tempo: tempoDeEspera(maior) })}</span>}
               </footer>
             </section>
           );

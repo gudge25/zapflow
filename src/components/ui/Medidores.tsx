@@ -1,5 +1,6 @@
 // Medidores do painel (Início da Central e Minha mesa): meio círculo, colunas, pílula e relógio.
 // O coral (--ci-acento) é o único acento e só marca progresso, o agora e o pico.
+import { tr } from '../../i18n';
 
 export function Semicirculo({ valor, rotulo, centro, sub }: { valor: number | null; rotulo: string; centro: string; sub?: string }) {
   const v = Math.max(0, Math.min(100, valor ?? 0));
@@ -108,7 +109,7 @@ export function Relogio({ minutos }: { minutos: number | null }) {
         })}
         {rotulos.map(({ m, p }) => (
           <text key={m} x={p[0]} y={p[1]} className="ci-rotulo-arco" textAnchor="middle">
-            {m} min
+            {tr('{{n}} min', { n: m })}
           </text>
         ))}
       </svg>

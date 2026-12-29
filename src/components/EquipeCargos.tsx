@@ -3,6 +3,9 @@ import { BriefcaseBusiness, Eye, KeyRound, Pencil, Plus, ShieldCheck, Trash2, Us
 import { Kpi, KpiGrade } from './ui/Kit';
 import { chamarRede, iniciarVerComo, useEu, useRede, type Acao, type Alcance, type Permissoes } from '../lib/rede';
 import { ICONES_DE_CARGO, IconeCargo } from './IconeCargo';
+import { Trans } from 'react-i18next';
+import { tr } from '../i18n';
+import { nomePadrao } from '../lib/nomes-padrao';
 
 export type Cargo = {
   id: string;
@@ -19,35 +22,51 @@ export type Cargo = {
 };
 
 const CORES = ['#16a34a', '#2563eb', '#9333ea', '#ea580c', '#db2777', '#0891b2', '#ca8a04', '#475569', '#dc2626', '#0f766e'];
-const NOME_ACAO: Record<Acao, string> = { ver: 'Ver', criar: 'Criar', editar: 'Editar', apagar: 'Apagar' };
+const NOME_ACAO: Record<Acao, string> = { ver: tr('Ver'), criar: tr('Criar'), editar: tr('Editar'), apagar: tr('Apagar') };
+
+// Cargos que o ZapFlow cria sozinho (server/permissoes.mjs): no banco ficam em português, na tela no idioma escolhido.
+// Nome que a pessoa digitou passa igual.
+const CARGOS_PADRAO = new Set([
+  'Gestor de unidade',
+  'Toca a unidade inteira e monta a equipe dela.',
+  'Atendente',
+  'Responde as conversas e cuida dos clientes.',
+  'Vendedor',
+  'Conversa, monta proposta e fecha pedido.',
+  'Recepcionista',
+  'Recebe quem chega, cuida da agenda e responde o primeiro contato.',
+  'Financeiro',
+  'Caixa, cobranças, despesas e relatórios.',
+]);
+export const textoDeCargo = (t: string) => (CARGOS_PADRAO.has(t) ? tr(t) : t);
 
 type Rascunho = Omit<Cargo, 'id' | 'criadoPor' | 'pessoas' | 'empresa'> & { id?: string };
 // Os blocos da Minha mesa (mesmos ids de server/mesa.mjs).
 const BLOCOS_MESA: { id: string; nome: string; exige?: string }[] = [
-  { id: 'recepcao', nome: 'Recepção: quem vem hoje', exige: 'agenda' },
-  { id: 'agenda', nome: 'Minha agenda de hoje' },
-  { id: 'conversas', nome: 'Conversas esperando', exige: 'conversas' },
-  { id: 'etapas', nome: 'Minhas etapas e prazos', exige: 'processos' },
-  { id: 'propostas', nome: 'Propostas esperando o cliente', exige: 'propostas' },
-  { id: 'comissoes', nome: 'Minhas comissões' },
-  { id: 'caixa', nome: 'Caixa do dia', exige: 'financeiro' },
-  { id: 'equipe', nome: 'Equipe hoje (precisa gerenciar equipe)' },
-  { id: 'gargalos', nome: 'O que está travando a unidade', exige: 'processos' },
-  { id: 'mural', nome: 'Mural de avisos' },
-  { id: 'horas', nome: 'Minhas horas', exige: 'processos' },
-  { id: 'vendas', nome: 'Vendas do mês e funil', exige: 'funil' },
-  { id: 'cobranca', nome: 'Cobrança: quem deve e o que entra', exige: 'financeiro' },
-  { id: 'atendimento', nome: 'Meu atendimento hoje', exige: 'conversas' },
+  { id: 'recepcao', nome: tr('Recepção: quem vem hoje'), exige: 'agenda' },
+  { id: 'agenda', nome: tr('Minha agenda de hoje') },
+  { id: 'conversas', nome: tr('Conversas esperando'), exige: 'conversas' },
+  { id: 'etapas', nome: tr('Minhas etapas e prazos'), exige: 'processos' },
+  { id: 'propostas', nome: tr('Propostas esperando o cliente'), exige: 'propostas' },
+  { id: 'comissoes', nome: tr('Minhas comissões') },
+  { id: 'caixa', nome: tr('Caixa do dia'), exige: 'financeiro' },
+  { id: 'equipe', nome: tr('Equipe hoje (precisa gerenciar equipe)') },
+  { id: 'gargalos', nome: tr('O que está travando a unidade'), exige: 'processos' },
+  { id: 'mural', nome: tr('Mural de avisos') },
+  { id: 'horas', nome: tr('Minhas horas'), exige: 'processos' },
+  { id: 'vendas', nome: tr('Vendas do mês e funil'), exige: 'funil' },
+  { id: 'cobranca', nome: tr('Cobrança: quem deve e o que entra'), exige: 'financeiro' },
+  { id: 'atendimento', nome: tr('Meu atendimento hoje'), exige: 'conversas' },
 ];
 
 const vazio = (empresaId: string | null, nivel = 5): Rascunho => ({ nome: '', icone: 'briefcase', cor: CORES[1], descricao: '', empresaId, permissoes: { modulos: { painel: ['ver'] }, especiais: [], cards: [], alcance: {}, nivel, verValores: true } });
 
 const ALCANCES: { id: Alcance; nome: string; ajuda: string }[] = [
-  { id: 'meus', nome: 'Só os meus', ajuda: 'Só o que é da pessoa: clientes da carteira dela, conversas que ela atende, processos que ela toca.' },
-  { id: 'equipe', nome: 'Minha equipe', ajuda: 'O dela e o de quem está abaixo dela na hierarquia, nesta unidade.' },
-  { id: 'unidade', nome: 'Unidade toda', ajuda: 'Tudo da unidade.' },
+  { id: 'meus', nome: tr('Só os meus'), ajuda: tr('Só o que é da pessoa: clientes da carteira dela, conversas que ela atende, processos que ela toca.') },
+  { id: 'equipe', nome: tr('Minha equipe'), ajuda: tr('O dela e o de quem está abaixo dela na hierarquia, nesta unidade.') },
+  { id: 'unidade', nome: tr('Unidade toda'), ajuda: tr('Tudo da unidade.') },
 ];
-const NOME_ALCANCE: Record<Alcance, string> = { meus: 'Só os meus', equipe: 'Equipe', unidade: 'Unidade' };
+const NOME_ALCANCE: Record<Alcance, string> = { meus: tr('Só os meus'), equipe: tr('Equipe'), unidade: tr('Unidade') };
 /** Alcance que vale de fato (as ações especiais antigas ainda abrem a unidade). */
 function alcanceEfetivo(p: Permissoes, mod: string): Alcance {
   if (mod === 'conversas') return p.especiais.includes('ver_todas_conversas') ? 'unidade' : p.alcance?.conversas === 'equipe' ? 'equipe' : 'meus';
@@ -78,9 +97,9 @@ export function EquipeCargos({ cargos, recarregar, onToast, soDaUnidade = false 
   const padraoEmpresa = soDaUnidade || !eu.dono ? empresasDoCargo[0]?.id || null : null;
   // Grupos: os da rede primeiro, depois cada empresa.
   const grupos = [
-    { id: '', titulo: 'Da rede', sub: 'Valem em todas as empresas. Só o dono cria e muda.', itens: cargos.filter((c) => !c.empresaId) },
+    { id: '', titulo: tr('Da rede'), sub: tr('Valem em todas as empresas. Só o dono cria e muda.'), itens: cargos.filter((c) => !c.empresaId) },
     ...rede.empresas
-      .map((e) => ({ id: e.id, titulo: e.nome, sub: 'Valem só nas unidades desta empresa.', itens: cargos.filter((c) => c.empresaId === e.id) }))
+      .map((e) => ({ id: e.id, titulo: nomePadrao(e.nome), sub: tr('Valem só nas unidades desta empresa.'), itens: cargos.filter((c) => c.empresaId === e.id) }))
       .filter((g) => g.itens.length),
   ];
   const cat = eu.catalogo;
@@ -147,7 +166,7 @@ export function EquipeCargos({ cargos, recarregar, onToast, soDaUnidade = false 
       if (editando.id) await chamarRede(`/api/rede/cargos/${editando.id}`, 'PATCH', corpo);
       else await chamarRede('/api/rede/cargos', 'POST', corpo);
       await recarregar();
-      onToast(editando.id ? 'Cargo atualizado.' : 'Cargo criado.');
+      onToast(editando.id ? tr('Cargo atualizado.') : tr('Cargo criado.'));
       setEditando(null);
     } catch (err) {
       setErro((err as Error).message);
@@ -163,7 +182,7 @@ export function EquipeCargos({ cargos, recarregar, onToast, soDaUnidade = false 
       const r = await fetch('/api/rede/pessoas');
       const pessoas: { id: string; ativo: boolean; dono: boolean; editavel: boolean; acessos: { cargoId: string }[] }[] = (await r.json()).pessoas || [];
       const p = pessoas.find((x) => x.ativo && !x.dono && x.editavel && x.acessos.some((a) => a.cargoId === c.id));
-      if (!p) throw new Error(`Ninguém com o cargo "${c.nome}" que você possa ver.`);
+      if (!p) throw new Error(tr('Ninguém com o cargo "{{cargo}}" que você possa ver.', { cargo: textoDeCargo(c.nome) }));
       await iniciarVerComo(p.id);
     } catch (err) {
       setErro((err as Error).message);
@@ -175,7 +194,7 @@ export function EquipeCargos({ cargos, recarregar, onToast, soDaUnidade = false 
     try {
       await chamarRede(`/api/rede/cargos/${c.id}`, 'DELETE');
       await recarregar();
-      onToast(`Cargo "${c.nome}" apagado.`);
+      onToast(tr('Cargo "{{cargo}}" apagado.', { cargo: textoDeCargo(c.nome) }));
     } catch (err) {
       setErro((err as Error).message);
     }
@@ -184,14 +203,14 @@ export function EquipeCargos({ cargos, recarregar, onToast, soDaUnidade = false 
   return (
     <div className="pg-corpo">
       <div className="pg-barra">
-        <span className="cg-legenda" aria-label="Legenda">
-          <span className="cg-perm n-1"><i aria-hidden><b /><b /><b /></i>só vê</span>
-          <span className="cg-perm n-2"><i aria-hidden><b /><b /><b /></i>cria e edita</span>
-          <span className="cg-perm n-3"><i aria-hidden><b /><b /><b /></i>também apaga</span>
+        <span className="cg-legenda" aria-label={tr('Legenda')}>
+          <span className="cg-perm n-1"><i aria-hidden><b /><b /><b /></i>{tr('só vê')}</span>
+          <span className="cg-perm n-2"><i aria-hidden><b /><b /><b /></i>{tr('cria e edita')}</span>
+          <span className="cg-perm n-3"><i aria-hidden><b /><b /><b /></i>{tr('também apaga')}</span>
         </span>
         {!editando && (
           <button className="pg-btn is-primario" type="button" onClick={() => setEditando(vazio(padraoEmpresa, Math.min(nivelMax, Math.max(5, meuNivel + 1))))}>
-            <Plus size={15} /> Novo cargo
+            <Plus size={15} /> {tr('Novo cargo')}
           </button>
         )}
       </div>
@@ -207,34 +226,34 @@ export function EquipeCargos({ cargos, recarregar, onToast, soDaUnidade = false 
             <IconeCargo icone={editando.icone} cor={editando.cor} tamanho={48} />
             <div className="rede-form-grade" style={{ flex: 1 }}>
               <label className="rede-campo rede-campo-2">
-                <span>Nome do cargo</span>
-                <input className="input" autoFocus value={editando.nome} placeholder="Ex.: Recepção" onChange={(e) => setEditando({ ...editando, nome: e.target.value })} />
+                <span>{tr('Nome do cargo')}</span>
+                <input className="input" autoFocus value={editando.nome} placeholder={tr('Ex.: Recepção')} onChange={(e) => setEditando({ ...editando, nome: e.target.value })} />
               </label>
               <label className="rede-campo rede-campo-2">
-                <span>Vale para</span>
+                <span>{tr('Vale para')}</span>
                 {editando.id ? (
-                  <input className="input" disabled value={editando.empresaId ? rede.empresas.find((e) => e.id === editando.empresaId)?.nome || 'Empresa' : 'Toda a rede'} />
+                  <input className="input" disabled value={editando.empresaId ? nomePadrao(rede.empresas.find((e) => e.id === editando.empresaId)?.nome) || tr('Empresa') : tr('Toda a rede')} />
                 ) : (
                   <select className="input" value={editando.empresaId || ''} onChange={(e) => setEditando({ ...editando, empresaId: e.target.value || null })}>
-                    {eu.dono && <option value="">Toda a rede (todas as empresas)</option>}
+                    {eu.dono && <option value="">{tr('Toda a rede (todas as empresas)')}</option>}
                     {empresasDoCargo.map((e) => (
                       <option key={e.id} value={e.id}>
-                        Só {e.nome}
+                        {tr('Só {{empresa}}', { empresa: nomePadrao(e.nome) })}
                       </option>
                     ))}
                   </select>
                 )}
               </label>
               <label className="rede-campo rede-campo-2">
-                <span>Descrição</span>
-                <input className="input" value={editando.descricao} placeholder="O que essa pessoa faz" onChange={(e) => setEditando({ ...editando, descricao: e.target.value })} />
+                <span>{tr('Descrição')}</span>
+                <input className="input" value={editando.descricao} placeholder={tr('O que essa pessoa faz')} onChange={(e) => setEditando({ ...editando, descricao: e.target.value })} />
               </label>
             </div>
           </div>
 
           <div className="rede-campo rede-campo-largo">
-            <span>Ícone</span>
-            <div className="cargo-icones" role="radiogroup" aria-label="Ícone do cargo">
+            <span>{tr('Ícone')}</span>
+            <div className="cargo-icones" role="radiogroup" aria-label={tr('Ícone do cargo')}>
               {cat.icones.map((nome) => {
                 const Icone = ICONES_DE_CARGO[nome];
                 if (!Icone) return null;
@@ -255,63 +274,63 @@ export function EquipeCargos({ cargos, recarregar, onToast, soDaUnidade = false 
             </div>
           </div>
           <div className="rede-campo rede-campo-largo">
-            <span>Cor</span>
-            <div className="rede-cores" role="radiogroup" aria-label="Cor do cargo">
+            <span>{tr('Cor')}</span>
+            <div className="rede-cores" role="radiogroup" aria-label={tr('Cor do cargo')}>
               {CORES.map((c) => (
                 <button key={c} type="button" role="radio" aria-checked={editando.cor === c} aria-label={c} className={`rede-cor ${editando.cor === c ? 'on' : ''}`} style={{ background: c }} onClick={() => setEditando({ ...editando, cor: c })} />
               ))}
             </div>
           </div>
 
-          <h4>Hierarquia e valores</h4>
+          <h4>{tr('Hierarquia e valores')}</h4>
           <div className="cg-hier">
             <label className="cg-hier-nivel">
-              <span>Nível</span>
+              <span>{tr('Nível')}</span>
               <select className="input" value={editando.permissoes.nivel ?? 5} onChange={(e) => setEditando({ ...editando, permissoes: { ...editando.permissoes, nivel: Number(e.target.value) } })}>
                 {Array.from({ length: nivelMax }, (_, i) => i + 1).map((n) => (
                   <option key={n} value={n} disabled={n <= meuNivel}>
                     {n}
-                    {n === 1 ? ' · topo' : n === nivelMax ? ' · base' : ''}
-                    {n <= meuNivel ? ' (acima de você)' : ''}
+                    {n === 1 ? ` · ${tr('topo')}` : n === nivelMax ? ` · ${tr('base')}` : ''}
+                    {n <= meuNivel ? ` (${tr('acima de você')})` : ''}
                   </option>
                 ))}
               </select>
-              <small>1 é o topo. Quem tem este cargo só gerencia pessoas e cargos de nível abaixo, e "Minha equipe" é quem está abaixo dele.</small>
+              <small>{tr('1 é o topo. Quem tem este cargo só gerencia pessoas e cargos de nível abaixo, e "Minha equipe" é quem está abaixo dele.')}</small>
             </label>
             <label className="cg-hier-valor">
               <input type="checkbox" checked={editando.permissoes.verValores !== false} onChange={(e) => setEditando({ ...editando, permissoes: { ...editando.permissoes, verValores: e.target.checked } })} />
               <span>
-                <b>Vê valores em R$</b>
-                <small>Desligado: vê pedidos, propostas e contratos, mas os valores saem em branco (também na API).</small>
+                <b>{tr('Vê valores em R$')}</b>
+                <small>{tr('Desligado: vê pedidos, propostas e contratos, mas os valores saem em branco (também na API).')}</small>
               </span>
             </label>
           </div>
 
-          <h4>O que este cargo pode fazer, e de quem</h4>
+          <h4>{tr('O que este cargo pode fazer, e de quem')}</h4>
           <div className="cargo-matriz-rolagem">
             <table className="cargo-matriz">
               <thead>
                 <tr>
-                  <th scope="col">Módulo</th>
+                  <th scope="col">{tr('Módulo')}</th>
                   {cat.acoes.map((a) => (
                     <th key={a} scope="col">
                       {NOME_ACAO[a]}
                     </th>
                   ))}
                   <th scope="col" className="cg-th-alc" title={ALCANCES.map((a) => `${a.nome}: ${a.ajuda}`).join('\n')}>
-                    Vê de quem
+                    {tr('Vê de quem')}
                   </th>
                 </tr>
               </thead>
               <tbody>
                 {cat.modulos.map((m) => (
                   <tr key={m.id}>
-                    <th scope="row">{m.nome}</th>
+                    <th scope="row">{tr(m.nome)}</th>
                     {cat.acoes.map((a) => (
                       <td key={a}>
                         <input
                           type="checkbox"
-                          aria-label={`${NOME_ACAO[a]} em ${m.nome}`}
+                          aria-label={tr('{{acao}} em {{modulo}}', { acao: NOME_ACAO[a], modulo: tr(m.nome) })}
                           checked={Boolean(editando.permissoes.modulos[m.id]?.includes(a))}
                           onChange={() => alternarAcao(m.id, a)}
                         />
@@ -319,7 +338,7 @@ export function EquipeCargos({ cargos, recarregar, onToast, soDaUnidade = false 
                     ))}
                     <td className="cg-td-alc">
                       {comAlcance.has(m.id) && editando.permissoes.modulos[m.id]?.includes('ver') ? (
-                        <span className="cg-seg" role="radiogroup" aria-label={`De quem vê em ${m.nome}`}>
+                        <span className="cg-seg" role="radiogroup" aria-label={tr('De quem vê em {{modulo}}', { modulo: tr(m.nome) })}>
                           {ALCANCES.map((a) => (
                             <button
                               key={a.id}
@@ -335,7 +354,7 @@ export function EquipeCargos({ cargos, recarregar, onToast, soDaUnidade = false 
                           ))}
                         </span>
                       ) : (
-                        <span className="cg-alc-fixo">{editando.permissoes.modulos[m.id]?.includes('ver') ? 'Unidade' : ''}</span>
+                        <span className="cg-alc-fixo">{editando.permissoes.modulos[m.id]?.includes('ver') ? tr('Unidade') : ''}</span>
                       )}
                     </td>
                   </tr>
@@ -344,46 +363,46 @@ export function EquipeCargos({ cargos, recarregar, onToast, soDaUnidade = false 
             </table>
           </div>
 
-          <h4>Ações sensíveis</h4>
+          <h4>{tr('Ações sensíveis')}</h4>
           <div className="cargo-checks">
             {cat.especiais.map((e) => (
               <label key={e.id} className="rede-check">
                 <input type="checkbox" checked={editando.permissoes.especiais.includes(e.id)} onChange={() => alternarLista('especiais', e.id)} />
-                <span>{e.nome}</span>
+                <span>{tr(e.nome)}</span>
               </label>
             ))}
           </div>
 
-          <h4>Cards do painel</h4>
+          <h4>{tr('Cards do painel')}</h4>
           <div className="cargo-checks">
             {cat.cards.map((c) => {
               const semModulo = c.exige && !editando.permissoes.modulos[c.exige]?.includes('ver');
               return (
-                <label key={c.id} className="rede-check" title={semModulo ? 'Este card só aparece se o cargo também puder ver o módulo dele.' : undefined}>
+                <label key={c.id} className="rede-check" title={semModulo ? tr('Este card só aparece se o cargo também puder ver o módulo dele.') : undefined}>
                   <input type="checkbox" checked={editando.permissoes.cards.includes(c.id)} onChange={() => alternarLista('cards', c.id)} />
                   <span>
-                    {c.nome}
-                    {semModulo && <small className="cargo-aviso"> (precisa ver {cat.modulos.find((m) => m.id === c.exige)?.nome})</small>}
+                    {tr(c.nome)}
+                    {semModulo && <small className="cargo-aviso"> ({tr('precisa ver {{modulo}}', { modulo: tr(cat.modulos.find((m) => m.id === c.exige)?.nome || '') })})</small>}
                   </span>
                 </label>
               );
             })}
           </div>
 
-          <h4>Minha mesa (tela inicial)</h4>
-          <p className="cargo-ajuda">O que aparece primeiro para quem tem este cargo, nesta ordem. Nada marcado: o ZapFlow escolhe pelo que o cargo faz (recepção, vendas, financeiro, gestão…).</p>
+          <h4>{tr('Minha mesa (tela inicial)')}</h4>
+          <p className="cargo-ajuda">{tr('O que aparece primeiro para quem tem este cargo, nesta ordem. Nada marcado: o ZapFlow escolhe pelo que o cargo faz (recepção, vendas, financeiro, gestão…).')}</p>
           <div className="cargo-checks cargo-mesa">
             {BLOCOS_MESA.map((b) => {
               const lista = editando.permissoes.mesa || [];
               const pos = lista.indexOf(b.id);
               const semModulo = b.exige && !editando.permissoes.modulos[b.exige]?.includes('ver');
               return (
-                <label key={b.id} className="rede-check" title={semModulo ? 'Só aparece se o cargo também puder ver o módulo.' : undefined}>
+                <label key={b.id} className="rede-check" title={semModulo ? tr('Só aparece se o cargo também puder ver o módulo.') : undefined}>
                   <input type="checkbox" checked={pos >= 0} onChange={() => alternarMesa(b.id)} />
                   <span>
                     {pos >= 0 && <b className="cargo-ordem">{pos + 1}</b>}
                     {b.nome}
-                    {semModulo && <small className="cargo-aviso"> (precisa ver {cat.modulos.find((m) => m.id === b.exige)?.nome})</small>}
+                    {semModulo && <small className="cargo-aviso"> ({tr('precisa ver {{modulo}}', { modulo: tr(cat.modulos.find((m) => m.id === b.exige)?.nome || '') })})</small>}
                   </span>
                 </label>
               );
@@ -392,10 +411,10 @@ export function EquipeCargos({ cargos, recarregar, onToast, soDaUnidade = false 
 
           <div className="pg-form-acoes">
             <button className="pg-btn" type="button" onClick={() => setEditando(null)}>
-              Cancelar
+              {tr('Cancelar')}
             </button>
             <button className="pg-btn is-primario" type="submit" disabled={ocupado}>
-              {editando.id ? 'Salvar cargo' : 'Criar cargo'}
+              {editando.id ? tr('Salvar cargo') : tr('Criar cargo')}
             </button>
           </div>
         </form>
@@ -403,10 +422,10 @@ export function EquipeCargos({ cargos, recarregar, onToast, soDaUnidade = false 
 
       {!editando && (
         <KpiGrade>
-          <Kpi destaque icon={BriefcaseBusiness} rotulo="Cargos" valor={cargos.length} sub={`${cargos.filter((c) => !c.empresaId).length} da rede · ${cargos.filter((c) => c.empresaId).length} de empresa`} />
-          <Kpi icon={Users} rotulo="Pessoas com cargo" valor={cargos.reduce((t, c) => t + c.pessoas, 0)} />
-          <Kpi icon={ShieldCheck} rotulo="Podem apagar algo" valor={cargos.filter((c) => Object.values(c.permissoes.modulos).some((a) => a.includes('apagar'))).length} sub="cargo(s) com permissão de apagar" />
-          <Kpi icon={UserX} rotulo="Sem ninguém" valor={cargos.filter((c) => !c.pessoas).length} sub="cargo(s) sem pessoa" />
+          <Kpi destaque icon={BriefcaseBusiness} rotulo={tr('Cargos')} valor={cargos.length} sub={tr('{{rede}} da rede · {{empresa}} de empresa', { rede: cargos.filter((c) => !c.empresaId).length, empresa: cargos.filter((c) => c.empresaId).length })} />
+          <Kpi icon={Users} rotulo={tr('Pessoas com cargo')} valor={cargos.reduce((t, c) => t + c.pessoas, 0)} />
+          <Kpi icon={ShieldCheck} rotulo={tr('Podem apagar algo')} valor={cargos.filter((c) => Object.values(c.permissoes.modulos).some((a) => a.includes('apagar'))).length} sub={tr('cargo(s) com permissão de apagar')} />
+          <Kpi icon={UserX} rotulo={tr('Sem ninguém')} valor={cargos.filter((c) => !c.pessoas).length} sub={tr('cargo(s) sem pessoa')} />
         </KpiGrade>
       )}
 
@@ -425,57 +444,61 @@ export function EquipeCargos({ cargos, recarregar, onToast, soDaUnidade = false 
                   <header className="cg-card-cab">
                     <IconeCargo icone={c.icone} cor={c.cor} tamanho={40} />
                     <span className="cg-card-tit">
-                      <strong>{c.nome}</strong>
-                      <small>{c.descricao || 'Sem descrição'}</small>
+                      <strong>{textoDeCargo(c.nome)}</strong>
+                      <small>{textoDeCargo(c.descricao) || tr('Sem descrição')}</small>
                     </span>
-                    <span className="cg-nivel" title="Nível na hierarquia (1 é o topo)">N{c.permissoes.nivel ?? 5}</span>
+                    <span className="cg-nivel" title={tr('Nível na hierarquia (1 é o topo)')}>N{c.permissoes.nivel ?? 5}</span>
                   </header>
                   <div className="cg-como">
                     {(() => {
                       const restritos = mods.filter(([m]) => comAlcance.has(m) && alcanceEfetivo(c.permissoes, m) !== 'unidade');
                       return restritos.length ? (
                         <span>
-                          Vê só {restritos.every(([m]) => alcanceEfetivo(c.permissoes, m) === 'meus') ? 'o seu' : 'o seu e da equipe'} em{' '}
-                          {restritos.map(([m]) => cat.modulos.find((x) => x.id === m)?.nome || m).join(', ')}
+                          {(() => {
+                            const modulos = restritos.map(([m]) => tr(cat.modulos.find((x) => x.id === m)?.nome || m)).join(', ');
+                            return restritos.every(([m]) => alcanceEfetivo(c.permissoes, m) === 'meus')
+                              ? tr('Vê só o seu em {{modulos}}', { modulos })
+                              : tr('Vê só o seu e da equipe em {{modulos}}', { modulos });
+                          })()}
                         </span>
                       ) : (
-                        <span>Vê a unidade toda</span>
+                        <span>{tr('Vê a unidade toda')}</span>
                       );
                     })()}
-                    {c.permissoes.verValores === false && <span className="cg-sem-rs">sem R$</span>}
+                    {c.permissoes.verValores === false && <span className="cg-sem-rs">{tr('sem R$')}</span>}
                   </div>
-                  <div className="cg-perms" title={mods.map(([m, a]) => `${cat.modulos.find((x) => x.id === m)?.nome || m}: ${a.map((x) => NOME_ACAO[x]).join(', ')}`).join('\n')}>
+                  <div className="cg-perms" title={mods.map(([m, a]) => `${tr(cat.modulos.find((x) => x.id === m)?.nome || m)}: ${a.map((x) => NOME_ACAO[x]).join(', ')}`).join('\n')}>
                     {mods.slice(0, 8).map(([m, a]) => (
                       <span key={m} className={`cg-perm n-${nivel(a)}`}>
                         <i aria-hidden><b /><b /><b /></i>
-                        {cat.modulos.find((x) => x.id === m)?.nome || m}
+                        {tr(cat.modulos.find((x) => x.id === m)?.nome || m)}
                       </span>
                     ))}
                     {mods.length > 8 && <span className="cg-perm is-mais">+{mods.length - 8}</span>}
-                    {!mods.length && <span className="cg-vazio">Nenhum módulo liberado</span>}
+                    {!mods.length && <span className="cg-vazio">{tr('Nenhum módulo liberado')}</span>}
                   </div>
                   <footer className="cg-card-pe">
                     <span className="cg-meta">
-                      <Users size={13} aria-hidden /> <b className="num">{c.pessoas}</b> {c.pessoas === 1 ? 'pessoa' : 'pessoas'}
+                      <Users size={13} aria-hidden /> <Trans i18nKey="<b>{{count}}</b> pessoas" count={c.pessoas} components={{ b: <b className="num" /> }} />
                       {c.permissoes.especiais.length > 0 && (
                         <>
-                          <KeyRound size={13} aria-hidden /> <b className="num">{c.permissoes.especiais.length}</b> especiais
+                          <KeyRound size={13} aria-hidden /> <Trans i18nKey="<b>{{count}}</b> especiais" count={c.permissoes.especiais.length} components={{ b: <b className="num" /> }} />
                         </>
                       )}
                     </span>
                     {(podeMexer(c) || c.pessoas > 0) && (
                       <span className="cg-acoes">
                         {c.pessoas > 0 && (eu.dono || eu.gerenciaEquipe) && (
-                          <button className="pg-icone" type="button" aria-label={`Ver como ${c.nome}`} title="Ver como alguém deste cargo (só leitura)" onClick={() => verComoCargo(c)}>
+                          <button className="pg-icone" type="button" aria-label={tr('Ver como {{nome}}', { nome: textoDeCargo(c.nome) })} title={tr('Ver como alguém deste cargo (só leitura)')} onClick={() => verComoCargo(c)}>
                             <Eye size={15} />
                           </button>
                         )}
                         {podeMexer(c) && (
                           <>
-                        <button className="pg-icone" type="button" aria-label={`Editar ${c.nome}`} title="Editar cargo" onClick={() => setEditando({ id: c.id, nome: c.nome, icone: c.icone, cor: c.cor, descricao: c.descricao, empresaId: c.empresaId, permissoes: { alcance: {}, nivel: 5, verValores: true, ...c.permissoes } })}>
+                        <button className="pg-icone" type="button" aria-label={tr('Editar {{nome}}', { nome: textoDeCargo(c.nome) })} title={tr('Editar cargo')} onClick={() => setEditando({ id: c.id, nome: c.nome, icone: c.icone, cor: c.cor, descricao: c.descricao, empresaId: c.empresaId, permissoes: { alcance: {}, nivel: 5, verValores: true, ...c.permissoes } })}>
                           <Pencil size={15} />
                         </button>
-                        <button className="pg-icone" type="button" aria-label={`Apagar ${c.nome}`} disabled={c.pessoas > 0} title={c.pessoas > 0 ? 'Em uso: troque o cargo dessas pessoas antes.' : 'Apagar cargo'} onClick={() => apagar(c)}>
+                        <button className="pg-icone" type="button" aria-label={tr('Apagar {{nome}}', { nome: textoDeCargo(c.nome) })} disabled={c.pessoas > 0} title={c.pessoas > 0 ? tr('Em uso: troque o cargo dessas pessoas antes.') : tr('Apagar cargo')} onClick={() => apagar(c)}>
                           <Trash2 size={15} />
                         </button>
                           </>

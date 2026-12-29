@@ -1532,7 +1532,7 @@ export function ConnectionsHub({
                 <form onSubmit={saveConfig} className="sys-form">
                   <div className="sys-form-grid">
                     <label className="sys-field">
-                      <span>{tr('Nome')}</span>
+                      <span>{tr('Nome', { context: 'pessoa' })}</span>
                       <input value={cfgDraft.operatorName || ''} onChange={(e) => setCfgDraft((p) => ({ ...p, operatorName: e.target.value }))} />
                     </label>
                     <label className="sys-field">
@@ -1932,7 +1932,7 @@ export function ConnectionsHub({
               <button type="button" aria-label={tr('Fechar')} onClick={() => setNewOpDrawer(false)}><X size={20} /></button>
             </div>
             <div className="proposal-fields">
-              <label>{tr('Nome')}<input required value={newOp.name} onChange={(e) => setNewOp((p) => ({ ...p, name: e.target.value }))} placeholder={tr('Ex.: Ana Paula')} /></label>
+              <label>{tr('Nome', { context: 'pessoa' })}<input required value={newOp.name} onChange={(e) => setNewOp((p) => ({ ...p, name: e.target.value }))} placeholder={tr('Ex.: Ana Paula')} /></label>
               <label>{tr('E-mail')}<input required type="email" value={newOp.email} onChange={(e) => setNewOp((p) => ({ ...p, email: e.target.value }))} placeholder={tr('ana@empresa.com')} /></label>
               <label>{tr('Papel')}
                 <select value={newOp.role} onChange={(e) => setNewOp((p) => ({ ...p, role: e.target.value }))}>

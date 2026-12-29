@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowUpRight, Layers, Radar, Sparkles } from 'lucide-react';
 import type { ApiCatalogItem, NichePlaybook } from '../types';
+import { tr } from '../i18n';
 
 type Props = {
   playbooks: NichePlaybook[];
@@ -37,7 +38,7 @@ export function NicheCrmHub({ playbooks, catalog, onOpenModule, onFocusNicheApis
   if (!active) {
     return (
       <section className="folha">
-        <p style={{ color: 'var(--tinta-2)' }}>Nenhum playbook de nicho carregado.</p>
+        <p style={{ color: 'var(--tinta-2)' }}>{tr('Nenhum playbook de nicho carregado.')}</p>
       </section>
     );
   }
@@ -47,15 +48,14 @@ export function NicheCrmHub({ playbooks, catalog, onOpenModule, onFocusNicheApis
       <section className="folha" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         <div className="folha-titulo">
           <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Sparkles size={16} /> Mapa CRM por nicho
+            <Sparkles size={16} /> {tr('Mapa CRM por nicho')}
           </span>
-          <span className="selo selo-ok">{playbooks.length} nichos</span>
+          <span className="selo selo-ok">{tr('{{count}} nichos', { count: playbooks.length })}</span>
         </div>
         <p style={{ margin: 0, fontSize: 13.5, color: 'var(--tinta-2)', maxWidth: 720 }}>
-          Aqui cada nicho mostra o encaixe completo: de onde o lead vem, quais módulos do CRM entram,
-          quais APIs enriquecem a ficha e quais KPIs importam. WhatsApp é um canal — o CRM é o sistema.
+          {tr('Aqui cada nicho mostra o encaixe completo: de onde o lead vem, quais módulos do CRM entram, quais APIs enriquecem a ficha e quais KPIs importam. WhatsApp é um canal — o CRM é o sistema.')}
         </p>
-        <div className="chip-bar" role="tablist" aria-label="Escolher nicho">
+        <div className="chip-bar" role="tablist" aria-label={tr('Escolher nicho')}>
           {playbooks.map((p) => (
             <button
               key={p.id}
@@ -79,12 +79,12 @@ export function NicheCrmHub({ playbooks, catalog, onOpenModule, onFocusNicheApis
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
           <div>
-            <div className="bento-sub">Playbook</div>
+            <div className="bento-sub">{tr('Playbook')}</div>
             <h2 style={{ margin: '4px 0 6px', fontSize: 22, letterSpacing: '-0.03em' }}>{active.name}</h2>
             <p style={{ margin: 0, color: 'var(--tinta-2)', fontSize: 14, maxWidth: 640 }}>{active.promise}</p>
           </div>
           <button className="btn btn-acao" type="button" onClick={() => onFocusNicheApis(active.id)}>
-            <Layers size={15} /> Ver APIs deste nicho
+            <Layers size={15} /> {tr('Ver APIs deste nicho')}
           </button>
         </div>
 
@@ -92,7 +92,7 @@ export function NicheCrmHub({ playbooks, catalog, onOpenModule, onFocusNicheApis
           <div className="folha" style={{ margin: 0, background: 'var(--superficie-2, transparent)' }}>
             <div className="folha-titulo">
               <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <Radar size={15} /> Rastreamento (aquisição)
+                <Radar size={15} /> {tr('Rastreamento (aquisição)')}
               </span>
             </div>
             <ul style={{ margin: 0, paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -108,12 +108,12 @@ export function NicheCrmHub({ playbooks, catalog, onOpenModule, onFocusNicheApis
               style={{ marginTop: 12 }}
               onClick={() => onOpenModule('tracking')}
             >
-              Abrir Rastreamento <ArrowUpRight size={14} />
+              {tr('Abrir Rastreamento')} <ArrowUpRight size={14} />
             </button>
           </div>
 
           <div className="folha" style={{ margin: 0, background: 'var(--superficie-2, transparent)' }}>
-            <div className="folha-titulo">Funil deste nicho</div>
+            <div className="folha-titulo">{tr('Funil deste nicho')}</div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
               {active.stages.map((s, i) => (
                 <span key={s} className="selo" style={{ fontSize: 12 }}>
@@ -122,14 +122,14 @@ export function NicheCrmHub({ playbooks, catalog, onOpenModule, onFocusNicheApis
               ))}
             </div>
             <button className="btn" type="button" style={{ marginTop: 12 }} onClick={() => onOpenModule('kanban')}>
-              Abrir Funil <ArrowUpRight size={14} />
+              {tr('Abrir Funil')} <ArrowUpRight size={14} />
             </button>
           </div>
         </div>
 
         <div>
           <div className="folha-titulo" style={{ marginBottom: 8 }}>
-            Módulos que entram neste nicho
+            {tr('Módulos que entram neste nicho')}
           </div>
           <div className="chip-bar">
             {(active.moduleDetails || []).map((m) => (
@@ -148,7 +148,7 @@ export function NicheCrmHub({ playbooks, catalog, onOpenModule, onFocusNicheApis
 
         <div>
           <div className="folha-titulo" style={{ marginBottom: 8 }}>
-            KPIs que importam
+            {tr('KPIs que importam')}
           </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
             {active.kpis.map((k) => (
@@ -161,7 +161,7 @@ export function NicheCrmHub({ playbooks, catalog, onOpenModule, onFocusNicheApis
 
         <div>
           <div className="folha-titulo" style={{ marginBottom: 8 }}>
-            O que a ficha do cliente ganha (enriquecimento)
+            {tr('O que a ficha do cliente ganha (enriquecimento)')}
           </div>
           <ul style={{ margin: 0, paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 6 }}>
             {active.enrichment.map((e) => (
@@ -174,7 +174,7 @@ export function NicheCrmHub({ playbooks, catalog, onOpenModule, onFocusNicheApis
 
         <div>
           <div className="folha-titulo" style={{ marginBottom: 10 }}>
-            APIs deste nicho ({nicheApis.length})
+            {tr('APIs deste nicho ({{n}})', { n: nicheApis.length })}
           </div>
           <div className="api-grade">
             {nicheApis.map((api) => (
@@ -189,7 +189,7 @@ export function NicheCrmHub({ playbooks, catalog, onOpenModule, onFocusNicheApis
                       {m}
                     </span>
                   ))}
-                  {api.stable === false && <span className="selo selo-alerta">instável</span>}
+                  {api.stable === false && <span className="selo selo-alerta">{tr('instável')}</span>}
                 </div>
               </article>
             ))}

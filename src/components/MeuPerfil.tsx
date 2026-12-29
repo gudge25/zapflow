@@ -251,7 +251,7 @@ export function MeuPerfil({
             <form className="mp-bloco" onSubmit={salvarDados}>
               <h3>{tr('Seus dados')}</h3>
               <label className="mp-campo">
-                <span>{tr('Nome')}</span>
+                <span>{tr('Nome', { context: 'pessoa' })}</span>
                 <input className="input" value={rascunho.nome} onChange={(e) => setRascunho({ ...rascunho, nome: e.target.value })} />
               </label>
               <label className="mp-campo">

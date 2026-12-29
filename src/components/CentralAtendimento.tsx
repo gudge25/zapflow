@@ -198,7 +198,7 @@ export function PainelCentral({
       <header className="ca-topo">
         <div>
           <span className="ca-olho">{tr('Central de atendimento')}</span>
-          <h2>{central.esperando ? tr('{{v0}} {{v1}} resposta', { v0: central.esperando, v1: central.esperando === 1 ? tr('cliente esperando') : tr('clientes esperando') }) : tr('Ninguém esperando resposta 👌')}</h2>
+          <h2>{central.esperando ? tr('{{count}} clientes esperando resposta', { count: central.esperando }) : tr('Ninguém esperando resposta 👌')}</h2>
           <p>
             {central.emAtendimento} {' '}{tr('em atendimento ·')}{' '} {central.naFila} {' '}{tr('na fila ·')}{' '} {central.finalizadasHoje} {' '}{tr('finalizadas hoje')}
             {maior !== null && central.esperando > 0 && <span className={tomDaEspera(maior)}> {' '}{tr('· maior espera')}{' '} {tempoDeEspera(maior)}</span>}

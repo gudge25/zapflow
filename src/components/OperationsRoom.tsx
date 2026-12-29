@@ -17,6 +17,8 @@ import {
 import type { AgentItem, AgentSkillItem, BootstrapData, CompanyProfile } from '../types';
 import { OperacaoFachada } from './OperacaoFachada';
 import { FichaEmpresa } from './FichaEmpresa';
+import { tr } from '../i18n';
+import { nomePadrao } from '../lib/nomes-padrao';
 
 type RoomId = 'inbox' | 'kanban' | 'finance' | 'catalog' | 'skills' | 'gate';
 
@@ -42,11 +44,11 @@ interface OperationsRoomProps {
 
 export type OpsSubTab = 'planta' | 'ficha' | 'mapa' | 'empresas' | 'pessoas' | 'cargos' | 'auditoria';
 const TITULO_SECAO: Partial<Record<OpsSubTab, [string, string]>> = {
-  ficha: ['Ficha da empresa', 'O que seus agentes sabem sobre a empresa antes de falar com qualquer cliente.'],
-  empresas: ['Empresas e unidades', 'Cada unidade tem o próprio banco: clientes, conversas e financeiro de uma nunca aparecem na outra.'],
-  pessoas: ['Pessoas', 'Quem entra no sistema, em quais unidades e com qual cargo.'],
-  cargos: ['Cargos', 'O que cada cargo pode ver e fazer. Toda pessoa da equipe tem um.'],
-  auditoria: ['Auditoria', 'Tudo que a equipe fez, em ordem. Nada aqui pode ser alterado nem apagado.'],
+  ficha: [tr('Ficha da empresa'), tr('O que seus agentes sabem sobre a empresa antes de falar com qualquer cliente.')],
+  empresas: [tr('Empresas e unidades'), tr('Cada unidade tem o próprio banco: clientes, conversas e financeiro de uma nunca aparecem na outra.')],
+  pessoas: [tr('Pessoas'), tr('Quem entra no sistema, em quais unidades e com qual cargo.')],
+  cargos: [tr('Cargos'), tr('O que cada cargo pode ver e fazer. Toda pessoa da equipe tem um.')],
+  auditoria: [tr('Auditoria'), tr('Tudo que a equipe fez, em ordem. Nada aqui pode ser alterado nem apagado.')],
 };
 
 interface RoomDef {
@@ -73,8 +75,8 @@ const ROOMS: RoomDef[] = [
   {
     id: 'inbox',
     code: 'S01',
-    title: 'Atendimento',
-    subtitle: 'Conversas WhatsApp',
+    title: tr('Atendimento'),
+    subtitle: tr('Conversas WhatsApp'),
     dotColor: '#3b82f6',
     targetTab: 'inbox',
     bounds: { u1: 0, u2: 4.5, v1: 0, v2: 4.1 },
@@ -86,8 +88,8 @@ const ROOMS: RoomDef[] = [
   {
     id: 'kanban',
     code: 'S02',
-    title: 'Comercial & Funil',
-    subtitle: 'Kanban, Leads & Pedidos',
+    title: tr('Comercial & Funil'),
+    subtitle: tr('Kanban, Leads & Pedidos'),
     dotColor: '#f59e0b',
     targetTab: 'kanban',
     bounds: { u1: 4.5, u2: 9.5, v1: 0, v2: 4.1 },
@@ -99,8 +101,8 @@ const ROOMS: RoomDef[] = [
   {
     id: 'finance',
     code: 'S03',
-    title: 'Cofre Financeiro',
-    subtitle: 'Caixa, Receita & Títulos',
+    title: tr('Cofre Financeiro'),
+    subtitle: tr('Caixa, Receita & Títulos'),
     dotColor: '#22c55e',
     targetTab: 'cash',
     bounds: { u1: 9.5, u2: 14, v1: 0, v2: 4.1 },
@@ -112,8 +114,8 @@ const ROOMS: RoomDef[] = [
   {
     id: 'catalog',
     code: 'S04',
-    title: 'Catálogo & Estoque',
-    subtitle: 'Produtos, Insumos & Propostas',
+    title: tr('Catálogo & Estoque'),
+    subtitle: tr('Produtos, Insumos & Propostas'),
     dotColor: '#8b5cf6',
     targetTab: 'catalog',
     bounds: { u1: 0, u2: 4.5, v1: 5.9, v2: 10 },
@@ -125,8 +127,8 @@ const ROOMS: RoomDef[] = [
   {
     id: 'skills',
     code: 'S05',
-    title: 'Lab de IA & Skills',
-    subtitle: 'Fluxos, Skills & 116 APIs',
+    title: tr('Lab de IA & Skills'),
+    subtitle: tr('Fluxos, Skills & 116 APIs'),
     dotColor: '#06b6d4',
     targetTab: 'agents',
     targetSubTab: 'skills',
@@ -139,8 +141,8 @@ const ROOMS: RoomDef[] = [
   {
     id: 'gate',
     code: 'S06',
-    title: 'Conexões & Rastreio',
-    subtitle: 'Integrações & Entregas',
+    title: tr('Conexões & Rastreio'),
+    subtitle: tr('Integrações & Entregas'),
     dotColor: '#ef4444',
     targetTab: 'tracking',
     bounds: { u1: 9.5, u2: 14, v1: 5.9, v2: 10 },
@@ -336,11 +338,11 @@ export const OperationsRoom: React.FC<OperationsRoomProps> = ({
         body: JSON.stringify(profile),
       });
       const json = await res.json();
-      if (!res.ok) throw new Error(json.error || 'Falha ao salvar ficha da empresa.');
+      if (!res.ok) throw new Error(json.error || tr('Falha ao salvar ficha da empresa.'));
       await onRefreshBootstrap();
-      showToast('Ficha da empresa salva e aplicada aos agentes');
+      showToast(tr('Ficha da empresa salva e aplicada aos agentes'));
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Erro ao salvar ficha da empresa');
+      showToast(err instanceof Error ? err.message : tr('Erro ao salvar ficha da empresa'));
     } finally {
       setSavingProfile(false);
     }
@@ -385,34 +387,34 @@ export const OperationsRoom: React.FC<OperationsRoomProps> = ({
 
   const roomMetrics = useMemo<Record<RoomId, { metric: string; detail: string; alert?: boolean; alertText?: string }>>(() => ({
     inbox: {
-      metric: metrics.awaitingReply > 0 ? `${metrics.awaitingReply} aguardando` : 'Inbox em dia',
-      detail: metrics.waConnected ? 'WhatsApp conectado' : 'WhatsApp em modo local',
+      metric: metrics.awaitingReply > 0 ? tr('{{n}} aguardando', { n: metrics.awaitingReply }) : tr('Inbox em dia'),
+      detail: metrics.waConnected ? tr('WhatsApp conectado') : tr('WhatsApp em modo local'),
       alert: metrics.awaitingReply > 0,
-      alertText: `${metrics.awaitingReply} conversa(s) aguardando resposta`,
+      alertText: tr('{{count}} conversas aguardando resposta', { count: metrics.awaitingReply }),
     },
     kanban: {
-      metric: `${metrics.openDeals + metrics.activeOrders} em andamento`,
-      detail: `${metrics.openDeals} leads · ${metrics.activeOrders} pedidos`,
+      metric: tr('{{n}} em andamento', { n: metrics.openDeals + metrics.activeOrders }),
+      detail: tr('{{leads}} leads · {{pedidos}} pedidos', { leads: metrics.openDeals, pedidos: metrics.activeOrders }),
     },
     finance: {
       metric: formatBRL(metrics.balance),
-      detail: metrics.financeAlerts > 0 ? `${metrics.financeAlerts} alertas financeiros` : 'Saldo disponível',
+      detail: metrics.financeAlerts > 0 ? tr('{{count}} alertas financeiros', { count: metrics.financeAlerts }) : tr('Saldo disponível'),
       alert: metrics.financeAlerts > 0,
-      alertText: `${metrics.financeAlerts} pendência(s) no financeiro`,
+      alertText: tr('{{count}} pendências no financeiro', { count: metrics.financeAlerts }),
     },
     catalog: {
-      metric: `${metrics.productsCount} itens · ${metrics.proposalsCount} prop.`,
-      detail: metrics.lowStock > 0 ? `${metrics.lowStock} com estoque baixo` : 'Estoque monitorado',
+      metric: tr('{{itens}} itens · {{propostas}} prop.', { itens: metrics.productsCount, propostas: metrics.proposalsCount }),
+      detail: metrics.lowStock > 0 ? tr('{{n}} com estoque baixo', { n: metrics.lowStock }) : tr('Estoque monitorado'),
       alert: metrics.lowStock > 0,
-      alertText: `${metrics.lowStock} item(ns) com estoque baixo`,
+      alertText: tr('{{count}} itens com estoque baixo', { count: metrics.lowStock }),
     },
     skills: {
-      metric: `${metrics.skillsCount} skills · ${metrics.apisCount} APIs`,
-      detail: `${metrics.workflowsCount} fluxo(s) ativo(s)`,
+      metric: tr('{{skills}} skills · {{apis}} APIs', { skills: metrics.skillsCount, apis: metrics.apisCount }),
+      detail: tr('{{count}} fluxos ativos', { count: metrics.workflowsCount }),
     },
     gate: {
-      metric: metrics.waConnected ? 'Operação online' : 'Modo local',
-      detail: `${metrics.trackingCount} origens rastreadas`,
+      metric: metrics.waConnected ? tr('Operação online') : tr('Modo local'),
+      detail: tr('{{count}} origens rastreadas', { count: metrics.trackingCount }),
     },
   }), [metrics]);
 
@@ -616,23 +618,23 @@ export const OperationsRoom: React.FC<OperationsRoomProps> = ({
   };
 
   const activityTextFor = (agent: AgentItem, roomId: RoomId): string => {
-    if (!agent.active) return 'Pausado';
+    if (!agent.active) return tr('Pausado');
     const skillsCount = (agent.skills || []).length;
     switch (roomId) {
       case 'inbox':
-        return metrics.awaitingReply > 0 ? `Triando ${metrics.awaitingReply} conversa(s)` : 'Inbox monitorado';
+        return metrics.awaitingReply > 0 ? tr('Triando {{count}} conversas', { count: metrics.awaitingReply }) : tr('Inbox monitorado');
       case 'kanban':
-        return `Movendo ${metrics.openDeals + metrics.activeOrders} cards`;
+        return tr('Movendo {{n}} cards', { n: metrics.openDeals + metrics.activeOrders });
       case 'finance':
-        return `Caixa ${formatBRL(metrics.balance)}`;
+        return tr('Caixa {{valor}}', { valor: formatBRL(metrics.balance) });
       case 'catalog':
-        return `${metrics.productsCount} itens no catálogo`;
+        return tr('{{n}} itens no catálogo', { n: metrics.productsCount });
       case 'skills':
-        return skillsCount > 0 ? `${skillsCount} skill(s) ativas` : `${metrics.apisCount} APIs conectadas`;
+        return skillsCount > 0 ? tr('{{count}} skills ativas', { count: skillsCount }) : tr('{{n}} APIs conectadas', { n: metrics.apisCount });
       case 'gate':
-        return metrics.waConnected ? 'Conexões online' : 'Checando integrações';
+        return metrics.waConnected ? tr('Conexões online') : tr('Checando integrações');
       default:
-        return 'Em operação';
+        return tr('Em operação');
     }
   };
 
@@ -653,7 +655,7 @@ export const OperationsRoom: React.FC<OperationsRoomProps> = ({
     const pos = iso(sim.u, sim.v, 0);
     const pal = AGENT_CLAY_PALETTE[idx % AGENT_CLAY_PALETTE.length];
     const isSelected = selectedAgentId === agent.id;
-    const shortName = agent.name.split(' · ')[0];
+    const shortName = String(nomePadrao(agent.name)).split(' · ')[0];
     const activity = activityTextFor(agent, sim.room);
     const walking = sim.waypoints.length > 0;
 
@@ -750,7 +752,7 @@ export const OperationsRoom: React.FC<OperationsRoomProps> = ({
   }, [data.contacts]);
 
   if (!naSala) {
-    const [titulo, sobre] = TITULO_SECAO[subTab] || ['Sua Operação', ''];
+    const [titulo, sobre] = TITULO_SECAO[subTab] || [tr('Sua Operação'), ''];
     return (
       <div className="pg" key={subTab}>
         <header className="pg-topo">
@@ -826,7 +828,7 @@ export const OperationsRoom: React.FC<OperationsRoomProps> = ({
             className="ops-iso-svg"
             viewBox="0 0 1240 690"
             role="img"
-            aria-label="Planta baixa isométrica de 6 salas da operação ZapFlow"
+            aria-label={tr('Planta baixa isométrica de 6 salas da operação ZapFlow')}
           >
             <defs>
               <linearGradient id="opsFloorTop" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -940,9 +942,9 @@ export const OperationsRoom: React.FC<OperationsRoomProps> = ({
             {showLabels && (
               <g className="ops-wall-signs">
                 {[
-                  { u: 0.7, text: 'S01 · ATENDIMENTO', color: '#3b82f6' },
-                  { u: 5.1, text: 'S02 · COMERCIAL & FUNIL', color: '#f59e0b' },
-                  { u: 10.1, text: 'S03 · COFRE FINANCEIRO', color: '#22c55e' },
+                  { u: 0.7, text: `S01 · ${tr('Atendimento').toUpperCase()}`, color: '#3b82f6' },
+                  { u: 5.1, text: `S02 · ${tr('Comercial & Funil').toUpperCase()}`, color: '#f59e0b' },
+                  { u: 10.1, text: `S03 · ${tr('Cofre Financeiro').toUpperCase()}`, color: '#22c55e' },
                 ].map((s, si) => {
                   const p = iso(s.u, 0.14, 58);
                   return (
@@ -1190,9 +1192,9 @@ export const OperationsRoom: React.FC<OperationsRoomProps> = ({
             {showLabels && (
               <g className="ops-wall-signs">
                 {[
-                  { u: 0.55, text: 'S04 · CATÁLOGO', color: '#8b5cf6' },
-                  { u: 5.05, text: 'S05 · LAB IA & SKILLS', color: '#06b6d4' },
-                  { u: 10.05, text: 'S06 · CONEXÕES', color: '#ef4444' },
+                  { u: 0.55, text: `S04 · ${tr('Catálogo').toUpperCase()}`, color: '#8b5cf6' },
+                  { u: 5.05, text: `S05 · ${tr('Lab IA & Skills').toUpperCase()}`, color: '#06b6d4' },
+                  { u: 10.05, text: `S06 · ${tr('Conexões').toUpperCase()}`, color: '#ef4444' },
                 ].map((s, si) => {
                   const p = iso(s.u, 10.14, 5);
                   return (
@@ -1259,10 +1261,10 @@ export const OperationsRoom: React.FC<OperationsRoomProps> = ({
                       <rect x="-112" y="-24" width="224" height="42" rx="12" className="ops-builder-bubble" />
                       <polygon points="-22,18 -12,18 -17,26" className="ops-builder-bubble-tail" />
                       <text x="0" y="-7" textAnchor="middle" className="ops-builder-text">
-                        Estamos construindo para você!
+                        {tr('Estamos construindo para você!')}
                       </text>
                       <text x="0" y="9" textAnchor="middle" className="ops-builder-sub">
-                        Fique de olho no X do Matheus...
+                        {tr('Fique de olho no X do Matheus...')}
                       </text>
                     </g>
                   </g>
@@ -1290,10 +1292,10 @@ export const OperationsRoom: React.FC<OperationsRoomProps> = ({
                       <rect x="-118" y="-20" width="236" height="42" rx="12" className="ops-builder-bubble is-highlight" />
                       <polygon points="8,-20 18,-20 13,-28" className="ops-builder-bubble-tail" />
                       <text x="0" y="-3" textAnchor="middle" className="ops-builder-handle">
-                        É @mongarde
+                        {tr('É @mongarde')}
                       </text>
                       <text x="0" y="13" textAnchor="middle" className="ops-builder-sub">
-                        as novas atualizações prometem!
+                        {tr('as novas atualizações prometem!')}
                       </text>
                     </g>
                   </g>
@@ -1305,18 +1307,18 @@ export const OperationsRoom: React.FC<OperationsRoomProps> = ({
 
         {/* Floating Contextual Inspector */}
         {(selectedAgent || selectedRoom) && (
-          <aside className="ops-inspector" role="complementary" aria-label="Inspetor da operação">
+          <aside className="ops-inspector" role="complementary" aria-label={tr('Inspetor da operação')}>
             <div className="ops-inspector-head">
               <div>
                 <span className="ops-inspector-kicker">
-                  {selectedAgent ? 'AGENTE EM OPERAÇÃO' : `${selectedRoom?.code} · SALA DO SISTEMA`}
+                  {selectedAgent ? tr('AGENTE EM OPERAÇÃO') : tr('{{codigo}} · SALA DO SISTEMA', { codigo: selectedRoom?.code })}
                 </span>
-                <h3>{selectedAgent ? selectedAgent.name : selectedRoom?.title}</h3>
+                <h3>{selectedAgent ? nomePadrao(selectedAgent.name) : selectedRoom?.title}</h3>
               </div>
               <button
                 type="button"
                 className="ops-inspector-close"
-                aria-label="Fechar inspetor"
+                aria-label={tr('Fechar inspetor')}
                 onClick={() => { setSelectedAgentId(null); setSelectedRoomId(null); }}
               >
                 <X size={16} />
@@ -1331,20 +1333,20 @@ export const OperationsRoom: React.FC<OperationsRoomProps> = ({
                 <div className="ops-inspector-body">
                   <div className="ops-inspector-tags">
                     <span className={`ops-badge ${selectedAgent.active ? 'ok' : ''}`}>
-                      {selectedAgent.active ? 'Ativo' : 'Pausado'}
+                      {selectedAgent.active ? tr('Ativo') : tr('Pausado')}
                     </span>
                     <span className="ops-badge">{selectedAgent.role}</span>
-                    <span className="ops-badge">{selectedAgent.niche || 'geral'}</span>
+                    <span className="ops-badge">{selectedAgent.niche || tr('geral')}</span>
                   </div>
 
                   <div className="ops-inspector-box">
-                    <span>Sala atual</span>
-                    <strong>{currentRm ? `${currentRm.code} · ${currentRm.title}` : 'S01 · Atendimento'}</strong>
-                    <small>{sim ? activityTextFor(selectedAgent, sim.room) : 'Em operação'}</small>
+                    <span>{tr('Sala atual')}</span>
+                    <strong>{currentRm ? `${currentRm.code} · ${currentRm.title}` : `S01 · ${tr('Atendimento')}`}</strong>
+                    <small>{sim ? activityTextFor(selectedAgent, sim.room) : tr('Em operação')}</small>
                   </div>
 
                   <div className="ops-inspector-section">
-                    <span className="ops-inspector-label">Mandar agente para sala</span>
+                    <span className="ops-inspector-label">{tr('Mandar agente para sala')}</span>
                     <div className="ops-dispatch-grid">
                       {ROOMS.map((rm) => (
                         <button
@@ -1361,7 +1363,7 @@ export const OperationsRoom: React.FC<OperationsRoomProps> = ({
                   </div>
 
                   <div className="ops-inspector-section">
-                    <span className="ops-inspector-label">Skills vinculadas ({linkedSkills.length})</span>
+                    <span className="ops-inspector-label">{tr('Skills vinculadas ({{n}})', { n: linkedSkills.length })}</span>
                     {linkedSkills.length ? (
                       <div className="ops-skill-chips">
                         {linkedSkills.map((sk) => (
@@ -1371,7 +1373,7 @@ export const OperationsRoom: React.FC<OperationsRoomProps> = ({
                         ))}
                       </div>
                     ) : (
-                      <p className="ops-inspector-muted">Nenhuma skill vinculada ainda.</p>
+                      <p className="ops-inspector-muted">{tr('Nenhuma skill vinculada ainda.')}</p>
                     )}
                   </div>
 
@@ -1380,7 +1382,7 @@ export const OperationsRoom: React.FC<OperationsRoomProps> = ({
                     className="btn btn-acao ops-inspector-cta"
                     onClick={() => onOpenAgent(selectedAgent.id)}
                   >
-                    Abrir ficha em Agentes <ArrowUpRight size={15} />
+                    {tr('Abrir ficha em Agentes')} <ArrowUpRight size={15} />
                   </button>
                 </div>
               );
@@ -1393,13 +1395,13 @@ export const OperationsRoom: React.FC<OperationsRoomProps> = ({
                 <div className="ops-inspector-body">
                   <p className="ops-inspector-muted">{selectedRoom.subtitle}</p>
                   <div className={`ops-inspector-box ${info.alert ? 'is-alert' : ''}`}>
-                    <span>Indicador em tempo real</span>
+                    <span>{tr('Indicador em tempo real')}</span>
                     <strong>{info.metric}</strong>
                     <small>{info.alertText || info.detail}</small>
                   </div>
 
                   <div className="ops-inspector-section">
-                    <span className="ops-inspector-label">Agentes nesta sala ({agentsHere.length})</span>
+                    <span className="ops-inspector-label">{tr('Agentes nesta sala ({{n}})', { n: agentsHere.length })}</span>
                     {agentsHere.length ? (
                       <div className="ops-here-list">
                         {agentsHere.map((a) => (
@@ -1410,13 +1412,13 @@ export const OperationsRoom: React.FC<OperationsRoomProps> = ({
                             onClick={() => { setSelectedAgentId(a.id); setSelectedRoomId(null); }}
                           >
                             <Bot size={14} />
-                            <span>{a.name.split(' · ')[0]}</span>
+                            <span>{String(nomePadrao(a.name)).split(' · ')[0]}</span>
                             <small>{a.role}</small>
                           </button>
                         ))}
                       </div>
                     ) : (
-                      <p className="ops-inspector-muted">Sala vazia no momento. Clique em um agente para enviá-lo aqui.</p>
+                      <p className="ops-inspector-muted">{tr('Sala vazia no momento. Clique em um agente para enviá-lo aqui.')}</p>
                     )}
                   </div>
 
@@ -1425,7 +1427,7 @@ export const OperationsRoom: React.FC<OperationsRoomProps> = ({
                     className="btn btn-acao ops-inspector-cta"
                     onClick={() => onNavigateTab(selectedRoom.targetTab, selectedRoom.targetSubTab)}
                   >
-                    Abrir {selectedRoom.title} <ArrowUpRight size={15} />
+                    {tr('Abrir {{titulo}}', { titulo: selectedRoom.title })} <ArrowUpRight size={15} />
                   </button>
                 </div>
               );
@@ -1441,10 +1443,10 @@ export const OperationsRoom: React.FC<OperationsRoomProps> = ({
             type="button"
             className={`ops-hud-btn ${liveMotion ? 'active' : ''}`}
             onClick={() => setLiveMotion((v) => !v)}
-            title={liveMotion ? 'Pausar circulação dos agentes' : 'Retomar circulação dos agentes'}
+            title={liveMotion ? tr('Pausar circulação dos agentes') : tr('Retomar circulação dos agentes')}
           >
             {liveMotion ? <Pause size={14} /> : <Play size={14} />}
-            <span>{liveMotion ? 'Ao vivo' : 'Pausado'}</span>
+            <span>{liveMotion ? tr('Ao vivo') : tr('Pausado')}</span>
           </button>
           <button
             type="button"
@@ -1452,7 +1454,7 @@ export const OperationsRoom: React.FC<OperationsRoomProps> = ({
             onClick={() => setShowLabels((v) => !v)}
           >
             {showLabels ? <Eye size={14} /> : <EyeOff size={14} />}
-            <span>Salas</span>
+            <span>{tr('Salas')}</span>
           </button>
           <button
             type="button"
@@ -1460,7 +1462,7 @@ export const OperationsRoom: React.FC<OperationsRoomProps> = ({
             onClick={() => setShowBubbles((v) => !v)}
           >
             <Activity size={14} />
-            <span>Atividade</span>
+            <span>{tr('Atividade')}</span>
           </button>
         </div>
 
@@ -1479,24 +1481,24 @@ export const OperationsRoom: React.FC<OperationsRoomProps> = ({
                 }}
               >
                 <i style={{ background: pal.main }} />
-                <span>{agent.name.split(' · ')[0]}</span>
+                <span>{String(nomePadrao(agent.name)).split(' · ')[0]}</span>
               </button>
             );
           })}
         </div>
 
         <div className="ops-hud-group">
-          <button type="button" className="ops-hud-icon" aria-label="Diminuir zoom" onClick={() => setZoom((z) => Math.max(0.75, +(z - 0.1).toFixed(2)))}>
+          <button type="button" className="ops-hud-icon" aria-label={tr('Diminuir zoom')} onClick={() => setZoom((z) => Math.max(0.75, +(z - 0.1).toFixed(2)))}>
             <ZoomOut size={14} />
           </button>
           <span className="ops-hud-zoom">{Math.round(zoom * 100)}%</span>
-          <button type="button" className="ops-hud-icon" aria-label="Aumentar zoom" onClick={() => setZoom((z) => Math.min(1.4, +(z + 0.1).toFixed(2)))}>
+          <button type="button" className="ops-hud-icon" aria-label={tr('Aumentar zoom')} onClick={() => setZoom((z) => Math.min(1.4, +(z + 0.1).toFixed(2)))}>
             <ZoomIn size={14} />
           </button>
-          <button type="button" className="ops-hud-icon" aria-label="Resetar visão" title="Resetar posições e câmera" onClick={resetPositions}>
+          <button type="button" className="ops-hud-icon" aria-label={tr('Resetar visão')} title={tr('Resetar posições e câmera')} onClick={resetPositions}>
             <RotateCcw size={14} />
           </button>
-          <button type="button" className="ops-hud-icon" aria-label="Centralizar câmera" title="Centralizar" onClick={() => { setZoom(1); setPan({ x: 0, y: 0 }); }}>
+          <button type="button" className="ops-hud-icon" aria-label={tr('Centralizar câmera')} title={tr('Centralizar')} onClick={() => { setZoom(1); setPan({ x: 0, y: 0 }); }}>
             <Maximize2 size={14} />
           </button>
         </div>

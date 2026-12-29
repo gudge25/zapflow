@@ -927,7 +927,7 @@ export default function App() {
       alvo: 'central',
       titulo: tr('Pronto, a Central ligou'),
       texto: tr('Ela junta as unidades num lugar só: placar, fila, mapa e equipe.'),
-      acao: { rotulo: 'Abrir a Central', fazer: () => irPara('central') },
+      acao: { rotulo: tr('Abrir a Central'), fazer: () => irPara('central') },
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [multiDono]);
@@ -1353,7 +1353,7 @@ export default function App() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         amount: Number(pixAmount || selectedContact.deal_value || 0),
-        description: pixDesc || `Cobrança ${selectedContact.name}`,
+        description: pixDesc || `Cobrança ${selectedContact.name}`, // i18n-ignore: vai para o cliente
       }),
     });
     const out = await res.json();
@@ -1693,7 +1693,7 @@ export default function App() {
           {multiDono && (
             <button type="button" className="sb-central" data-guia="central" onClick={() => irPara('central')} title={tr('Voltar para a Central multiempresa')}>
               <LayoutGrid size={15} aria-hidden />
-              {!sidebarMini && <span>Central</span>}
+              {!sidebarMini && <span>{tr('Central')}</span>}
               {!sidebarMini && <small>{totalUnidades} {' '}{tr('unidades')}</small>}
             </button>
           )}
@@ -2580,7 +2580,7 @@ export default function App() {
                               title={paused ? tr('Atendente na conversa: a IA não responde até esse horário.') : tr('Parar a IA e as respostas automáticas nesta conversa.')}
                             >
                               {paused
-                                ? tr('IA pausada até {{v0}} · Devolver para IA', { v0: new Date(until!).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) })
+                                ? tr('IA pausada até {{v0}} · Devolver para IA', { v0: new Date(until!).toLocaleString(dateLocale(), { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) })
                                 : tr('Pausar IA')}
                             </button>
                           );
@@ -3270,7 +3270,7 @@ export default function App() {
                             const result = await response.json();
                             if (!response.ok) throw new Error(result.error || tr('Não foi possível ler o arquivo.'));
                             setGithubSkillPreview(result);
-                          } catch (error) { setGithubSkillError(error instanceof Error ? error.message : 'Falha ao consultar GitHub.'); }
+                          } catch (error) { setGithubSkillError(error instanceof Error ? error.message : tr('Falha ao consultar GitHub.')); }
                           finally { setGithubSkillBusy(false); }
                         }}>{githubSkillBusy ? tr('Lendo…') : tr('Pré-visualizar')}</button>
                       </div>

@@ -594,7 +594,7 @@ function CustomerDrawer({
               </ul>
             ) : (
               <div className="trk-form-grid">
-                <label className="trk-field trk-field-wide"><span>{tr('Nome')}</span><input className="input" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></label>
+                <label className="trk-field trk-field-wide"><span>{tr('Nome', { context: 'pessoa' })}</span><input className="input" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></label>
                 <label className="trk-field"><span>{tr('Telefone')}</span><input className="input mono" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} /></label>
                 <label className="trk-field"><span>E-mail</span><input className="input" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></label>
                 <label className="trk-field"><span>CPF / CNPJ</span><input className="input mono" value={f.doc} onChange={(e) => setF({ ...f, doc: e.target.value })} /></label>
@@ -690,7 +690,7 @@ function NewCustomerDrawer({
         </header>
         <div className="zf-drawer-body">
           <div className="trk-form-grid">
-            <label className="trk-field trk-field-wide"><span>{tr('Nome')}</span><input className="input" autoFocus value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></label>
+            <label className="trk-field trk-field-wide"><span>{tr('Nome', { context: 'pessoa' })}</span><input className="input" autoFocus value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></label>
             <label className="trk-field"><span>WhatsApp</span><input className="input mono" placeholder="11 99999-9999" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} /></label>
             <label className="trk-field"><span>E-mail</span><input className="input" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></label>
             <label className="trk-field"><span>CPF / CNPJ</span><input className="input mono" value={f.doc} onChange={(e) => setF({ ...f, doc: e.target.value })} /></label>

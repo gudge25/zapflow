@@ -5,6 +5,8 @@ import { BarChart3, CalendarCheck, Crown, Download, Gauge, History } from 'lucid
 import { Barras, Kpi, KpiGrade, Painel, Ranking } from './ui/Kit';
 import { useRede } from '../lib/rede';
 import { reais } from './FinanceiroRede';
+import { tr, dateLocale } from '../i18n';
+import { nomePadrao } from '../lib/nomes-padrao';
 
 type Mes = { mes: string; receita: number | null; despesa: number | null; resultado: number | null; vendas: number | null; vendasValor: number | null; novos: number | null; conversas: number | null };
 // Tons de tinta para séries: do preto ao cinza claro (a cor da empresa vira só a bolinha).
@@ -15,14 +17,15 @@ type Linha = { id: string; nome: string; empresaId: string; empresa: string; cor
 type Metrica = 'receita' | 'resultado' | 'vendasValor' | 'vendas' | 'novos' | 'conversas';
 
 const METRICAS: { id: Metrica; rotulo: string; dinheiro: boolean }[] = [
-  { id: 'receita', rotulo: 'Receita', dinheiro: true },
-  { id: 'resultado', rotulo: 'Resultado', dinheiro: true },
-  { id: 'vendasValor', rotulo: 'Vendas (R$)', dinheiro: true },
-  { id: 'vendas', rotulo: 'Vendas', dinheiro: false },
-  { id: 'novos', rotulo: 'Clientes novos', dinheiro: false },
-  { id: 'conversas', rotulo: 'Conversas', dinheiro: false },
+  { id: 'receita', rotulo: tr('Receita'), dinheiro: true },
+  { id: 'resultado', rotulo: tr('Resultado'), dinheiro: true },
+  { id: 'vendasValor', rotulo: tr('Vendas (R$)'), dinheiro: true },
+  { id: 'vendas', rotulo: tr('Vendas'), dinheiro: false },
+  { id: 'novos', rotulo: tr('Clientes novos'), dinheiro: false },
+  { id: 'conversas', rotulo: tr('Conversas'), dinheiro: false },
 ];
-const NOME_MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+// Mês curto no idioma da tela, sem o ponto da abreviação ("jan", "fev"…).
+const NOME_MES = Array.from({ length: 12 }, (_, i) => new Date(Date.UTC(2024, i, 15)).toLocaleDateString(dateLocale(), { month: 'short', timeZone: 'UTC' }).replace('.', ''));
 const rotuloMes = (m: string) => `${NOME_MES[Number(m.slice(5, 7)) - 1]}${m.slice(5, 7) === '01' ? `/${m.slice(2, 4)}` : ''}`;
 const CAMPOS: (keyof Mes)[] = ['receita', 'despesa', 'resultado', 'vendas', 'vendasValor', 'novos', 'conversas'];
 
@@ -46,7 +49,7 @@ function noRitmo(v: number) {
 }
 
 function baixarCsv(linhas: Linha[], meses: string[]) {
-  const cab = ['Empresa', 'Unidade', 'Cidade', 'Mês', 'Receita', 'Despesa', 'Resultado', 'Vendas', 'Valor das vendas', 'Clientes novos', 'Conversas'];
+  const cab = [tr('Empresa'), tr('Unidade'), tr('Cidade'), tr('Mês'), tr('Receita'), tr('Despesa'), tr('Resultado'), tr('Vendas'), tr('Valor das vendas'), tr('Clientes novos'), tr('Conversas')];
   const num = (v: number | null) => (v === null ? '' : String(Math.round(v * 100) / 100).replace('.', ','));
   // Nome que começa com = + - @ vira fórmula na planilha: ganha um apóstrofo (número puro fica).
   const esc = (t: string) => {
@@ -57,7 +60,7 @@ function baixarCsv(linhas: Linha[], meses: string[]) {
   for (const l of linhas)
     meses.forEach((m, i) => {
       const s = l.serie[i];
-      rows.push([l.empresa, l.unidades ? `Todas (${l.unidades})` : l.nome, l.cidade, m, num(s.receita), num(s.despesa), num(s.resultado), num(s.vendas), num(s.vendasValor), num(s.novos), num(s.conversas)].map((x) => esc(String(x))).join(';'));
+      rows.push([l.empresa, l.unidades ? tr('Todas ({{n}})', { n: l.unidades }) : l.nome, l.cidade, m, num(s.receita), num(s.despesa), num(s.resultado), num(s.vendas), num(s.vendasValor), num(s.novos), num(s.conversas)].map((x) => esc(String(x))).join(';'));
     });
   // BOM para o Excel abrir acentos certinho.
   const blob = new Blob(['﻿' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8' });
@@ -88,7 +91,7 @@ export function RelatoriosRede() {
     fetch(`/api/rede/relatorios?meses=${n}`)
       .then(async (r) => {
         const j = await r.json();
-        if (!r.ok) throw new Error(j.error || 'Não deu para carregar os relatórios.');
+        if (!r.ok) throw new Error(j.error || tr('Não deu para carregar os relatórios.'));
         if (vivo) setDados(j);
       })
       .catch((e) => vivo && setErro((e as Error).message));
@@ -98,7 +101,10 @@ export function RelatoriosRede() {
   }, [n]);
 
   const meses = dados?.meses || [];
-  const doFiltro = useMemo(() => (dados?.unidades || []).filter((l) => !empresa || l.empresaId === empresa), [dados, empresa]);
+  const doFiltro = useMemo(
+    () => (dados?.unidades || []).filter((l) => !empresa || l.empresaId === empresa).map((l) => ({ ...l, nome: nomePadrao(l.nome), empresa: nomePadrao(l.empresa) })),
+    [dados, empresa]
+  );
   const linhas: Linha[] = useMemo(
     () =>
       por === 'empresa'
@@ -138,14 +144,14 @@ export function RelatoriosRede() {
   const semDado = linhas.length > 0 && total.every((s) => valor(s) === null);
 
   if (erro) return <div className="pg-vazio">{erro}</div>;
-  if (!dados) return <div className="pg-vazio">Montando os relatórios das unidades…</div>;
-  if (!dados.unidades.length) return <div className="pg-vazio">Seu cargo não vê relatório de nenhuma unidade.</div>;
+  if (!dados) return <div className="pg-vazio">{tr('Montando os relatórios das unidades…')}</div>;
+  if (!dados.unidades.length) return <div className="pg-vazio">{tr('Seu cargo não vê relatório de nenhuma unidade.')}</div>;
 
   const pf = foco ?? ult;
   return (
     <div className="rl">
       <div className="ct-barra">
-        <div className="ct-pilulas is-filtro" role="radiogroup" aria-label="O que comparar">
+        <div className="ct-pilulas is-filtro" role="radiogroup" aria-label={tr('O que comparar')}>
           {METRICAS.map((m) => (
             <button key={m.id} type="button" role="radio" aria-checked={metrica === m.id} className={metrica === m.id ? 'is-on' : ''} onClick={() => setMetrica(m.id)}>
               {m.rotulo}
@@ -153,92 +159,92 @@ export function RelatoriosRede() {
           ))}
         </div>
         <span className="fr-controles">
-          <div className="ct-pilulas is-filtro" role="radiogroup" aria-label="Período">
+          <div className="ct-pilulas is-filtro" role="radiogroup" aria-label={tr('Período')}>
             {[3, 6, 12].map((v) => (
               <button key={v} type="button" role="radio" aria-checked={n === v} className={n === v ? 'is-on' : ''} onClick={() => setN(v)}>
-                {v} meses
+                {tr('{{count}} meses', { count: v })}
               </button>
             ))}
           </div>
           <button type="button" className="ct-btn is-escuro" onClick={() => baixarCsv(por === 'empresa' ? linhas : doFiltro, meses)}>
-            <Download size={15} aria-hidden /> Planilha
+            <Download size={15} aria-hidden /> {tr('Planilha')}
           </button>
         </span>
       </div>
 
       <div className="ct-barra">
-        <div className="ct-pilulas is-filtro" role="radiogroup" aria-label="Empresa">
+        <div className="ct-pilulas is-filtro" role="radiogroup" aria-label={tr('Empresa')}>
           <button type="button" role="radio" aria-checked={!empresa} className={!empresa ? 'is-on' : ''} onClick={() => setEmpresa('')}>
-            Todas
+            {tr('Todas')}
           </button>
           {empresasCom.map((e) => (
             <button key={e.id} type="button" role="radio" aria-checked={empresa === e.id} className={empresa === e.id ? 'is-on' : ''} onClick={() => setEmpresa(e.id)}>
-              <i style={{ background: e.cor }} aria-hidden /> {e.nome}
+              <i style={{ background: e.cor }} aria-hidden /> {nomePadrao(e.nome)}
             </button>
           ))}
         </div>
-        <div className="ct-pilulas is-filtro" role="radiogroup" aria-label="Agrupar">
+        <div className="ct-pilulas is-filtro" role="radiogroup" aria-label={tr('Agrupar')}>
           <button type="button" role="radio" aria-checked={por === 'unidade'} className={por === 'unidade' ? 'is-on' : ''} onClick={() => setPor('unidade')}>
-            Por unidade
+            {tr('Por unidade')}
           </button>
           <button type="button" role="radio" aria-checked={por === 'empresa'} className={por === 'empresa' ? 'is-on' : ''} onClick={() => setPor('empresa')}>
-            Por empresa
+            {tr('Por empresa')}
           </button>
         </div>
       </div>
 
       {semDado ? (
-        <div className="pg-vazio">Seu cargo não vê “{def.rotulo}” nessas unidades.</div>
+        <div className="pg-vazio">{tr('Seu cargo não vê “{{metrica}}” nessas unidades.', { metrica: def.rotulo })}</div>
       ) : (
         <>
           <KpiGrade min={210}>
-            <Kpi icon={CalendarCheck} rotulo={`${rotuloMes(meses[ult])} até hoje`} valor={fmt(atual)} sub={`dia ${new Date().getDate()} do mês`} />
-            <Kpi icon={Gauge} destaque rotulo="No ritmo, fecha o mês em" valor={fmt(ritmo)} delta={variacao} sub={`contra ${fmt(passado)} em ${rotuloMes(meses[ult - 1] || meses[0])}`} />
-            <Kpi icon={History} rotulo={`${rotuloMes(meses[ult - 1] || meses[0])} inteiro`} valor={fmt(passado)} serie={total.map((s) => valor(s) || 0)} />
-            <Kpi icon={Crown} rotulo={`Na frente em ${rotuloMes(meses[ult])}`} valor={melhor ? melhor.nome : '—'} sub={melhor ? fmt(valor(melhor.serie[ult])) : 'sem dado ainda'} />
+            <Kpi icon={CalendarCheck} rotulo={tr('{{mes}} até hoje', { mes: rotuloMes(meses[ult]) })} valor={fmt(atual)} sub={tr('dia {{dia}} do mês', { dia: new Date().getDate() })} />
+            <Kpi icon={Gauge} destaque rotulo={tr('No ritmo, fecha o mês em')} valor={fmt(ritmo)} delta={variacao} sub={tr('contra {{valor}} em {{mes}}', { valor: fmt(passado), mes: rotuloMes(meses[ult - 1] || meses[0]) })} />
+            <Kpi icon={History} rotulo={tr('{{mes}} inteiro', { mes: rotuloMes(meses[ult - 1] || meses[0]) })} valor={fmt(passado)} serie={total.map((s) => valor(s) || 0)} />
+            <Kpi icon={Crown} rotulo={tr('Na frente em {{mes}}', { mes: rotuloMes(meses[ult]) })} valor={melhor ? melhor.nome : '—'} sub={melhor ? fmt(valor(melhor.serie[ult])) : tr('sem dado ainda')} />
           </KpiGrade>
 
           <div className="k-grade-paineis">
-            <Painel icon={BarChart3} tom="escuro" titulo={`${def.rotulo} por mês`} sub={`${por === 'empresa' ? 'Cada empresa' : 'Cada unidade'} empilhada · a listrada é o ritmo do mês atual`} span={2}>
+            <Painel icon={BarChart3} tom="escuro" titulo={tr('{{metrica}} por mês', { metrica: def.rotulo })} sub={por === 'empresa' ? tr('Cada empresa empilhada · a listrada é o ritmo do mês atual') : tr('Cada unidade empilhada · a listrada é o ritmo do mês atual')} span={2}>
               <Barras
                 empilhar
                 series={linhas.map((l, i) => ({ nome: l.nome, tom: 'escuro' as const, cor: tinta(i) }))}
                 pontos={[
                   ...meses.map((m, i) => ({ rotulo: rotuloMes(m), valores: linhas.map((l) => Math.max(0, valor(l.serie[i]) || 0)) })),
-                  ...(ritmo !== null && atual !== null && ritmo > atual ? [{ rotulo: 'ritmo', valores: [ritmo], tracejado: true }] : []),
+                  ...(ritmo !== null && atual !== null && ritmo > atual ? [{ rotulo: tr('ritmo'), valores: [ritmo], tracejado: true }] : []),
                 ]}
                 fmt={(v) => fmt(v)}
                 altura={240}
               />
             </Painel>
-            <Painel icon={Crown} titulo={`Ranking em ${rotuloMes(meses[ult])}`} sub="No ritmo do mês">
+            <Painel icon={Crown} titulo={tr('Ranking em {{mes}}', { mes: rotuloMes(meses[ult]) })} sub={tr('No ritmo do mês')}>
               <Ranking
                 fmt={(v) => fmt(v)}
                 itens={ranking.ordem.map((l) => {
                   const a = valor(l.serie[ult]);
-                  return { rotulo: l.nome, sub: por === 'empresa' ? `${l.unidades} unidade(s)` : l.empresa, valor: a === null ? 0 : noRitmo(a), cor: 'var(--tinta-1)' };
+                  return { rotulo: l.nome, sub: por === 'empresa' ? tr('{{count}} unidades', { count: l.unidades }) : l.empresa, valor: a === null ? 0 : noRitmo(a), cor: 'var(--tinta-1)' };
                 })}
               />
             </Painel>
           </div>
 
-          <section className="ct-painel rl-tabela" aria-label="Ranking mês a mês">
+          <section className="ct-painel rl-tabela" aria-label={tr('Ranking mês a mês')}>
             <header className="fr-painel-cab">
-              <h2>Ranking mês a mês</h2>
-              <small>Ordenado por {rotuloMes(meses[ult])}. A cor mais forte é o maior valor da tabela.</small>
+              <h2>{tr('Ranking mês a mês')}</h2>
+              <small>{tr('Ordenado por {{mes}}. A cor mais forte é o maior valor da tabela.', { mes: rotuloMes(meses[ult]) })}</small>
             </header>
             <div className="rl-rolagem">
               <table>
                 <thead>
                   <tr>
                     <th scope="col">#</th>
-                    <th scope="col">{por === 'empresa' ? 'Empresa' : 'Unidade'}</th>
+                    <th scope="col">{por === 'empresa' ? tr('Empresa') : tr('Unidade')}</th>
                     {meses.map((m, i) => (
                       <th key={m} scope="col" className={i === ult ? 'is-atual' : ''}>
                         {rotuloMes(m)}
                       </th>
                     ))}
-                    <th scope="col">vs mês passado</th>
+                    <th scope="col">{tr('vs mês passado')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -260,7 +266,7 @@ export function RelatoriosRede() {
                             <i style={{ background: l.cor }} aria-hidden />
                             <span>
                               <strong>{l.nome}</strong>
-                              <small>{por === 'empresa' ? `${l.unidades} ${l.unidades === 1 ? 'unidade' : 'unidades'}` : l.empresa}</small>
+                              <small>{por === 'empresa' ? tr('{{count}} unidades', { count: l.unidades }) : l.empresa}</small>
                             </span>
                           </span>
                         </th>
@@ -281,7 +287,7 @@ export function RelatoriosRede() {
               </table>
             </div>
             <p className="ct-vazio fr-nota">
-              O mês atual ainda está rolando: a comparação com o mês passado usa o ritmo (quanto ele fecha se continuar assim). Receita e despesa contam pelo dia em que foram pagas; vendas, pelo dia em que fecharam.
+              {tr('O mês atual ainda está rolando: a comparação com o mês passado usa o ritmo (quanto ele fecha se continuar assim). Receita e despesa contam pelo dia em que foram pagas; vendas, pelo dia em que fecharam.')}
             </p>
           </section>
         </>

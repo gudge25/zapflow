@@ -26,6 +26,8 @@ import { LeadOpsMap, type OpsAction, type OpsEntities, type OpsMatch } from './L
 import { ZapFlowLogo } from './ZapFlowLogo';
 import { ConsultMindMap } from './ConsultMindMap';
 import { copyToClipboard } from '../lib/clipboard';
+import { tr, dateLocale } from '../i18n';
+import { nomePadrao } from '../lib/nomes-padrao';
 
 type Source = { name?: string; toolId?: string; ms?: number; note?: string };
 
@@ -296,9 +298,9 @@ function renderAnswer(text: string) {
 
 function greetingLine() {
   const h = new Date().getHours();
-  if (h < 12) return 'Bom dia';
-  if (h < 18) return 'Boa tarde';
-  return 'Boa noite';
+  if (h < 12) return tr('Bom dia');
+  if (h < 18) return tr('Boa tarde');
+  return tr('Boa noite');
 }
 
 function cleanTitle(s: string) {
@@ -318,7 +320,7 @@ function userInitials(name?: string) {
 function formatDatePt(iso?: string | null) {
   if (!iso) return '—';
   try {
-    return new Date(iso).toLocaleDateString('pt-BR', {
+    return new Date(iso).toLocaleDateString(dateLocale(), {
       day: '2-digit',
       month: 'short',
       hour: '2-digit',
@@ -585,10 +587,10 @@ export function ConsultChat({
           startNew();
         }
         await refreshHistory(historyView);
-        showNotice(archive ? 'Conversa arquivada' : 'Conversa restaurada');
+        showNotice(archive ? tr('Conversa arquivada') : tr('Conversa restaurada'));
       }
     } catch {
-      showNotice('Falha ao atualizar conversa');
+      showNotice(tr('Falha ao atualizar conversa'));
     }
   };
 
@@ -602,17 +604,17 @@ export function ConsultChat({
       if (out.ok) {
         if (chatIdRef.current === target.id) startNew();
         await refreshHistory(historyView);
-        showNotice('Conversa apagada');
+        showNotice(tr('Conversa apagada'));
       }
     } catch {
-      showNotice('Falha ao apagar conversa');
+      showNotice(tr('Falha ao apagar conversa'));
     }
   };
 
   const pinHistory = async () => {
     if (!chatIdRef.current) {
       await persistChat(turns, focus, { saved: true });
-      showNotice('Histórico salvo');
+      showNotice(tr('Histórico salvo'));
       return;
     }
     try {
@@ -620,7 +622,7 @@ export function ConsultChat({
       const out = await r.json();
       if (out.ok) {
         setChatSaved(true);
-        showNotice('Histórico salvo');
+        showNotice(tr('Histórico salvo'));
         refreshHistory(historyView);
       }
     } catch {
@@ -638,17 +640,23 @@ export function ConsultChat({
       });
       const out = await r.json();
       if (!out.ok) {
-        setAiFeedback({ ok: false, text: out.error || 'Não foi possível selecionar o provedor.' });
+        setAiFeedback({ ok: false, text: out.error || tr('Não foi possível selecionar o provedor.') });
         return;
       }
       if (out.status) setAiStatus(out.status);
       else await refreshAiStatus();
       setAiFeedback({
         ok: true,
-        text: mode === 'local' ? 'Modo local ativado.' : `Conectado: ${out.status?.providerName || provider} (${out.status?.model || model}).`,
+        text:
+          mode === 'local'
+            ? tr('Modo local ativado.')
+            : tr('Conectado: {{provedor}} ({{modelo}}).', {
+                provedor: out.status?.providerName || provider,
+                modelo: out.status?.model || model,
+              }),
       });
     } catch {
-      setAiFeedback({ ok: false, text: 'Falha ao salvar seleção de IA.' });
+      setAiFeedback({ ok: false, text: tr('Falha ao salvar seleção de IA.') });
     }
   };
 
@@ -664,11 +672,11 @@ export function ConsultChat({
       const out = await r.json();
       setAiFeedback({
         ok: Boolean(out.ok),
-        text: out.ok ? out.message || 'Conexão validada.' : out.error || 'Falha no teste de conexão.',
+        text: out.ok ? out.message || tr('Conexão validada.') : out.error || tr('Falha no teste de conexão.'),
       });
       await refreshAiStatus();
     } catch {
-      setAiFeedback({ ok: false, text: 'Erro de rede ao testar a conexão de IA.' });
+      setAiFeedback({ ok: false, text: tr('Erro de rede ao testar a conexão de IA.') });
     } finally {
       setAiTesting(false);
     }
@@ -687,7 +695,7 @@ export function ConsultChat({
       const out = await r.json();
       if (out.ok) {
         setAutoLearnStatus(out);
-        showNotice(nextEnabled ? 'Autoaprender ativado' : 'Autoaprender pausado');
+        showNotice(nextEnabled ? tr('Autoaprender ativado') : tr('Autoaprender pausado'));
       }
     } finally {
       setLearnBusy(false);
@@ -704,7 +712,7 @@ export function ConsultChat({
       });
       const out = await r.json();
       await refreshAutoLearn();
-      showNotice(out.ok ? out.summary?.note || 'Análise de padrões concluída' : out.error || 'Autoaprender desativado');
+      showNotice(out.ok ? out.summary?.note || tr('Análise de padrões concluída') : out.error || tr('Autoaprender desativado'));
     } finally {
       setLearnBusy(false);
     }
@@ -730,7 +738,7 @@ export function ConsultChat({
     try {
       await fetch(`/api/consult/learnings/${id}`, { method: 'DELETE' });
       await refreshAutoLearn();
-      showNotice('Aprendizado removido');
+      showNotice(tr('Aprendizado removido'));
     } finally {
       setLearnBusy(false);
     }
@@ -738,7 +746,7 @@ export function ConsultChat({
 
   const runAction = async (action: OpsAction) => {
     if (action.kind === 'copy' && action.value) {
-      showNotice((await copyToClipboard(action.value)) ? 'Copiado' : 'Falha ao copiar');
+      showNotice((await copyToClipboard(action.value)) ? tr('Copiado') : tr('Falha ao copiar'));
       if (action.wa) window.open(action.wa, '_blank', 'noopener');
       return;
     }
@@ -764,8 +772,8 @@ export function ConsultChat({
         {
           id: `a_${Date.now()}`,
           role: 'assistant',
-          text: [out.message || out.error || 'Ação concluída.', out.draft || out.note].filter(Boolean).join('\n\n'),
-          title: out.ok ? 'CRM' : 'Falha',
+          text: [out.message || out.error || tr('Ação concluída.'), out.draft || out.note].filter(Boolean).join('\n\n'),
+          title: out.ok ? 'CRM' : tr('Falha'),
           ok: Boolean(out.ok),
         },
       ];
@@ -792,7 +800,7 @@ export function ConsultChat({
         {
           id: `a_${Date.now()}`,
           role: 'assistant',
-          text: err?.message || 'Falha ao aplicar no CRM.',
+          text: err?.message || tr('Falha ao aplicar no CRM.'),
           ok: false,
         },
       ]);
@@ -871,7 +879,7 @@ export function ConsultChat({
           /dossier_|cnpj|dominio|datajud|process/.test(String(out.intent || '')));
 
       if (out.copyValue) {
-        if (await copyToClipboard(String(out.copyValue))) showNotice('Copiado');
+        if (await copyToClipboard(String(out.copyValue))) showNotice(tr('Copiado'));
         if (out.wa) window.open(out.wa, '_blank', 'noopener');
       }
 
@@ -954,9 +962,9 @@ export function ConsultChat({
         assistantTurn = {
           id: `a_${Date.now()}`,
           role: 'assistant',
-          text: out.answer || 'Sem detalhes extras.',
+          text: out.answer || tr('Sem detalhes extras.'),
           ok: Boolean(out.ok),
-          title: out.title || 'Sobre a operação',
+          title: out.title || tr('Sobre a operação'),
           sources: out.sources || [],
           intent: out.intent,
           confidence: typeof out.confidence === 'number' ? out.confidence : undefined,
@@ -1026,7 +1034,7 @@ export function ConsultChat({
         assistantTurn = {
           id: `a_${Date.now()}`,
           role: 'assistant',
-          text: out.answer || out.error || 'Sem resposta.',
+          text: out.answer || out.error || tr('Sem resposta.'),
           title: out.title,
           ok: Boolean(out.ok),
           sources: out.sources || [],
@@ -1066,7 +1074,7 @@ export function ConsultChat({
         {
           id: `a_${Date.now()}`,
           role: 'assistant' as const,
-          text: err?.message || 'Falha de rede na consulta.',
+          text: err?.message || tr('Falha de rede na consulta.'),
           ok: false,
         },
       ];
@@ -1111,9 +1119,9 @@ export function ConsultChat({
       if (!res.ok) throw new Error();
       await refreshAutoLearn();
       setLearningDraft(null);
-      showNotice('Aprendizado salvo');
+      showNotice(tr('Aprendizado salvo'));
     } catch {
-      showNotice('Falha ao salvar a observação');
+      showNotice(tr('Falha ao salvar a observação'));
     } finally {
       setBusy(false);
     }
@@ -1131,8 +1139,8 @@ export function ConsultChat({
   const currentProviderObj = configuredProviders.find((p) => p.id === aiStatus?.provider) || null;
   const aiButtonLabel =
     aiStatus?.mode === 'llm' && aiStatus.providerName
-      ? `${aiStatus.providerName.split(' ')[0]} · ${aiStatus.model || 'padrão'}`
-      : 'Modo local';
+      ? `${aiStatus.providerName.split(' ')[0]} · ${aiStatus.model || tr('padrão')}`
+      : tr('Modo local');
 
   const autoLearnItems = (autoLearnStatus?.items || []).filter((item) => {
     if (learnFilter === 'active') return item.active !== false;
@@ -1150,7 +1158,7 @@ export function ConsultChat({
     >
       <div className="zf-input-wrap">
         {mentionQuery !== null && (
-          <div className="zf-mention-list" role="listbox" aria-label="Clientes do CRM">
+          <div className="zf-mention-list" role="listbox" aria-label={tr('Clientes do CRM')}>
             {mentionResults.length ? (
               mentionResults.map((contact, index) => (
                 <button
@@ -1164,12 +1172,12 @@ export function ConsultChat({
                 >
                   <span>{contact.name}</span>
                   <small>
-                    {contact.stage || 'Cliente'} · {contact.phone || 'sem telefone'}
+                    {nomePadrao(contact.stage) || tr('Cliente')} · {contact.phone || tr('sem telefone')}
                   </small>
                 </button>
               ))
             ) : (
-              <div className="zf-mention-empty">Nenhum cliente encontrado</div>
+              <div className="zf-mention-empty">{tr('Nenhum cliente encontrado')}</div>
             )}
           </div>
         )}
@@ -1179,10 +1187,10 @@ export function ConsultChat({
           rows={1}
           placeholder={
             focus?.data?.investigationFocus?.agentIds?.length
-              ? 'Pergunte sobre os atendimentos desse período…'
+              ? tr('Pergunte sobre os atendimentos desse período…')
               : focus
-                ? `Sobre ${focus.entities.fantasy || focus.entities.name} — sócios, lead, esteira…`
-                : 'Pergunte sobre o CRM, CNPJ, domínio, processo, CEP ou finanças…'
+                ? tr('Sobre {{nome}} — sócios, lead, esteira…', { nome: focus.entities.fantasy || focus.entities.name })
+                : tr('Pergunte sobre o CRM, CNPJ, domínio, processo, CEP ou finanças…')
           }
           value={input}
           disabled={busy}
@@ -1228,18 +1236,18 @@ export function ConsultChat({
       <div className="zf-composer-bar">
         <div className="zf-composer-pills">
           <button type="button" className="zf-pill" disabled={busy} onClick={() => ask('ajuda')}>
-            Método
+            {tr('Método')}
           </button>
           <button type="button" className="zf-pill" disabled={busy || !turns.length} onClick={pinHistory}>
-            <Bookmark size={13} /> {chatSaved ? 'Salvo' : 'Salvar histórico'}
+            <Bookmark size={13} /> {chatSaved ? tr('Salvo') : tr('Salvar histórico')}
           </button>
           {focus?.canSaveKnowledge && (
             <button type="button" className="zf-pill" disabled={busy} onClick={() => ask('Salvar conhecimento')}>
-              Salvar ficha
+              {tr('Salvar ficha')}
             </button>
           )}
         </div>
-        <button className="zf-send" type="submit" disabled={busy || !input.trim()} aria-label="Enviar">
+        <button className="zf-send" type="submit" disabled={busy || !input.trim()} aria-label={tr('Enviar')}>
           {busy ? <Loader2 size={18} className="spin" /> : <ArrowUp size={18} />}
         </button>
       </div>
@@ -1249,15 +1257,15 @@ export function ConsultChat({
   return (
     <div className={`zf-consult ${historyCollapsed ? 'history-collapsed' : ''}`}>
       {!historyCollapsed && (
-        <aside className="zf-history" aria-label="Conversas da Consulta">
+        <aside className="zf-history" aria-label={tr('Conversas da Consulta')}>
           <div className="zf-history-top">
             <button type="button" className="zf-history-new" onClick={startNew} disabled={busy}>
-              <Plus size={14} /> Nova consulta
+              <Plus size={14} /> {tr('Nova consulta')}
             </button>
           </div>
 
           <div className="zf-history-head-row">
-            <div className="zf-history-tabs" role="tablist" aria-label="Filtrar conversas">
+            <div className="zf-history-tabs" role="tablist" aria-label={tr('Filtrar conversas')}>
               <button
                 type="button"
                 role="tab"
@@ -1265,7 +1273,7 @@ export function ConsultChat({
                 className={`zf-history-tab ${historyView === 'active' ? 'active' : ''}`}
                 onClick={() => setHistoryView('active')}
               >
-                Recentes
+                {tr('Recentes')}
               </button>
               <button
                 type="button"
@@ -1274,7 +1282,7 @@ export function ConsultChat({
                 className={`zf-history-tab ${historyView === 'archived' ? 'active' : ''}`}
                 onClick={() => setHistoryView('archived')}
               >
-                Arquivadas{chatCounts.archived > 0 ? ` (${chatCounts.archived})` : ''}
+                {tr('Arquivadas')}{chatCounts.archived > 0 ? ` (${chatCounts.archived})` : ''}
               </button>
             </div>
           </div>
@@ -1282,7 +1290,7 @@ export function ConsultChat({
           <div className="zf-history-list">
             {history.length === 0 && (
               <p className="zf-history-empty">
-                {historyView === 'archived' ? 'Nenhuma conversa arquivada.' : 'Nenhuma conversa recente.'}
+                {historyView === 'archived' ? tr('Nenhuma conversa arquivada.') : tr('Nenhuma conversa recente.')}
               </p>
             )}
             {history.map((h) => (
@@ -1304,7 +1312,7 @@ export function ConsultChat({
                   <button
                     type="button"
                     className="zf-chat-more"
-                    aria-label={`Ações para ${cleanTitle(h.title)}`}
+                    aria-label={tr('Ações para {{titulo}}', { titulo: cleanTitle(h.title) })}
                     aria-expanded={openMenuChatId === h.id}
                     onClick={(e) => {
                       e.stopPropagation();
@@ -1321,7 +1329,7 @@ export function ConsultChat({
                           role="menuitem"
                           onClick={() => archiveOrRestoreChat(h, false)}
                         >
-                          <ArchiveRestore size={13} /> Desarquivar
+                          <ArchiveRestore size={13} /> {tr('Desarquivar')}
                         </button>
                       ) : (
                         <button
@@ -1329,7 +1337,7 @@ export function ConsultChat({
                           role="menuitem"
                           onClick={() => archiveOrRestoreChat(h, true)}
                         >
-                          <Archive size={13} /> Arquivar
+                          <Archive size={13} /> {tr('Arquivar')}
                         </button>
                       )}
                       <button
@@ -1341,7 +1349,7 @@ export function ConsultChat({
                           setConfirmDeleteChat(h);
                         }}
                       >
-                        <Trash2 size={13} /> Apagar
+                        <Trash2 size={13} /> {tr('Apagar')}
                       </button>
                     </div>
                   )}
@@ -1364,8 +1372,8 @@ export function ConsultChat({
             <button
               type="button"
               className="zf-pill zf-pill-icon"
-              title={historyCollapsed ? 'Mostrar conversas recentes' : 'Recolher barra de recentes'}
-              aria-label={historyCollapsed ? 'Mostrar conversas recentes' : 'Recolher barra de recentes'}
+              title={historyCollapsed ? tr('Mostrar conversas recentes') : tr('Recolher barra de recentes')}
+              aria-label={historyCollapsed ? tr('Mostrar conversas recentes') : tr('Recolher barra de recentes')}
               onClick={() => setHistoryCollapsed((v) => !v)}
             >
               {historyCollapsed ? <PanelLeftOpen size={14} /> : <PanelLeftClose size={14} />}
@@ -1389,20 +1397,20 @@ export function ConsultChat({
               </button>
 
               {showAiMenu && (
-                <section className="zf-ai-popover" role="dialog" aria-label="Motor de inteligência da Consulta">
+                <section className="zf-ai-popover" role="dialog" aria-label={tr('Motor de inteligência da Consulta')}>
                   <div className="zf-ai-pop-head">
                     <div>
-                      <strong>Motor da Consulta</strong>
+                      <strong>{tr('Motor da Consulta')}</strong>
                       <small>
                         {aiStatus?.mode === 'llm'
-                          ? 'LLM conectado ao Reasoning Engine com ferramentas do CRM e telemetria.'
-                          : 'Reasoning Engine operando localmente sobre CRM e APIs públicas.'}
+                          ? tr('LLM conectado ao Reasoning Engine com ferramentas do CRM e telemetria.')
+                          : tr('Reasoning Engine operando localmente sobre CRM e APIs públicas.')}
                       </small>
                     </div>
                     <button
                       type="button"
                       className="zf-mm-icon-btn"
-                      aria-label="Fechar seletor de IA"
+                      aria-label={tr('Fechar seletor de IA')}
                       onClick={() => setShowAiMenu(false)}
                     >
                       <X size={14} />
@@ -1416,15 +1424,15 @@ export function ConsultChat({
                       onClick={() => selectAiMode('local')}
                     >
                       <div>
-                        <strong>Modo local (sem custo de API)</strong>
-                        <small>Investiga CRM, Financeiro, Rastreamento, Catálogo e APIs públicas.</small>
+                        <strong>{tr('Modo local (sem custo de API)')}</strong>
+                        <small>{tr('Investiga CRM, Financeiro, Rastreamento, Catálogo e APIs públicas.')}</small>
                       </div>
                       {aiStatus?.mode === 'local' && <Check size={15} />}
                     </button>
 
                     {configuredProviders.length > 0 ? (
                       <>
-                        <div className="zf-ai-pop-sep">Provedores configurados em Conexões</div>
+                        <div className="zf-ai-pop-sep">{tr('Provedores configurados em Conexões')}</div>
                         {configuredProviders.map((prov) => {
                           const selected = aiStatus?.mode === 'llm' && aiStatus.provider === prov.id;
                           return (
@@ -1437,8 +1445,8 @@ export function ConsultChat({
                               <div>
                                 <strong>{prov.name}</strong>
                                 <small>
-                                  Modelo: <span className="mono">{prov.savedModel}</span>
-                                  {prov.keyHint ? ` · chave ${prov.keyHint}` : ''}
+                                  {tr('Modelo:')} <span className="mono">{prov.savedModel}</span>
+                                  {prov.keyHint ? ` · ${tr('chave {{dica}}', { dica: prov.keyHint })}` : ''}
                                 </small>
                               </div>
                               {selected && <Check size={15} />}
@@ -1448,7 +1456,7 @@ export function ConsultChat({
                       </>
                     ) : (
                       <div className="zf-ai-empty-box">
-                        Nenhum provedor de IA configurado ainda. Cadastre sua chave BYOK em Conexões para combinar LLM com as ferramentas do CRM.
+                        {tr('Nenhum provedor de IA configurado ainda. Cadastre sua chave BYOK em Conexões para combinar LLM com as ferramentas do CRM.')}
                       </div>
                     )}
                   </div>
@@ -1456,7 +1464,7 @@ export function ConsultChat({
                   {aiStatus?.mode === 'llm' && currentProviderObj && (
                     <div className="zf-ai-model-box">
                       <label className="zf-ai-model-label">
-                        <span>Modelo em uso</span>
+                        <span>{tr('Modelo em uso')}</span>
                         <select
                           value={aiStatus.model || currentProviderObj.savedModel}
                           onChange={(e) => selectAiMode('llm', currentProviderObj.id, e.target.value)}
@@ -1478,8 +1486,8 @@ export function ConsultChat({
                   {aiStatus?.lastTest && !aiFeedback && (
                     <div className={`zf-ai-feedback ${aiStatus.lastTest.ok ? 'ok' : 'bad'}`}>
                       {aiStatus.lastTest.ok
-                        ? `Último teste OK (${aiStatus.lastTest.model} · ${aiStatus.lastTest.latencyMs}ms)`
-                        : aiStatus.lastTest.error || 'Último teste apresentou erro.'}
+                        ? tr('Último teste OK ({{modelo}} · {{ms}}ms)', { modelo: aiStatus.lastTest.model, ms: aiStatus.lastTest.latencyMs })
+                        : aiStatus.lastTest.error || tr('Último teste apresentou erro.')}
                     </div>
                   )}
 
@@ -1492,7 +1500,7 @@ export function ConsultChat({
                         onClick={() => testAiNow(aiStatus.provider, aiStatus.model)}
                       >
                         {aiTesting ? <Loader2 size={13} className="spin" /> : <RefreshCw size={13} />}
-                        {aiTesting ? 'Testando…' : 'Testar conexão'}
+                        {aiTesting ? tr('Testando…') : tr('Testar conexão')}
                       </button>
                     )}
                     <button
@@ -1503,7 +1511,7 @@ export function ConsultChat({
                         onOpenConnections?.('ia');
                       }}
                     >
-                      Configurar em Conexões <ExternalLink size={12} />
+                      {tr('Configurar em Conexões')} <ExternalLink size={12} />
                     </button>
                   </div>
                 </section>
@@ -1518,7 +1526,7 @@ export function ConsultChat({
               disabled={busy}
               onClick={() => setShowMindMap((v) => !v)}
             >
-              <Compass size={13} /> {showMindMap ? 'Ocultar mapa' : 'Mapa vivo'}
+              <Compass size={13} /> {showMindMap ? tr('Ocultar mapa') : tr('Mapa vivo')}
             </button>
             <button
               type="button"
@@ -1531,7 +1539,7 @@ export function ConsultChat({
             >
               <span className={`zf-status-dot ${autoLearnStatus?.config.enabled ? 'on' : ''}`} />
               <Brain size={13} />
-              Autoaprender · {autoLearnStatus?.config.enabled ? 'Ativo' : 'Pausado'}
+              {tr('Autoaprender')} · {autoLearnStatus?.config.enabled ? tr('Ativo') : tr('Pausado')}
               {(autoLearnStatus?.stats.active || 0) > 0 ? ` (${autoLearnStatus?.stats.active})` : ''}
             </button>
           </div>
@@ -1547,7 +1555,7 @@ export function ConsultChat({
         {pendingAction && (
           <div className="zf-pending-action">
             <div>
-              Ação sensível pendente: <strong>{pendingAction.action}</strong>
+              {tr('Ação sensível pendente:')} <strong>{pendingAction.action}</strong>
               {pendingAction.message ? ` — ${pendingAction.message}` : ''}
             </div>
             <div className="zf-pending-action-actions">
@@ -1565,10 +1573,10 @@ export function ConsultChat({
                   setPendingAction(null);
                 }}
               >
-                Confirmar
+                {tr('Confirmar')}
               </button>
               <button type="button" className="ops3-ghost" onClick={() => setPendingAction(null)}>
-                Cancelar
+                {tr('Cancelar')}
               </button>
             </div>
           </div>
@@ -1577,13 +1585,13 @@ export function ConsultChat({
         <div className="zf-scroll" ref={scrollerRef}>
           {empty ? (
             <div className="zf-hero">
-              <ZapFlowLogo size={88} hero title="ZapFlow Consulta" />
+              <ZapFlowLogo size={88} hero title={tr('ZapFlow Consulta')} />
               <p className="zf-hello">{greetingLine()}</p>
               <h2>
-                Como o ZapFlow pode <em>consultar</em> agora?
+                {tr('Como o ZapFlow pode')} <em>{tr('consultar')}</em> {tr('agora?')}
               </h2>
               <p className="zf-hero-sub">
-                Pergunta aberta — a Consulta interpreta, cruza CRM, financeiro, catálogo e APIs públicas e responde com evidência.
+                {tr('Pergunta aberta — a Consulta interpreta, cruza CRM, financeiro, catálogo e APIs públicas e responde com evidência.')}
               </p>
               <div className="zf-hero-composer">{composer}</div>
             </div>
@@ -1596,7 +1604,7 @@ export function ConsultChat({
                       userProfile?.avatar ? (
                         <img
                           src={userProfile.avatar}
-                          alt={userProfile.name || 'Você'}
+                          alt={userProfile.name || tr('Você')}
                           width={30}
                           height={30}
                           className="gpt-avatar-img"
@@ -1644,10 +1652,10 @@ export function ConsultChat({
                               </span>
                             )}
                             {t.aiEngine?.fallbackReason && (
-                              <span title={t.aiEngine.fallbackReason}>Fallback local</span>
+                              <span title={t.aiEngine.fallbackReason}>{tr('Fallback local')}</span>
                             )}
-                            {t.confidence != null && <span>confiança {Math.round(t.confidence * 100)}%</span>}
-                            {t.investigation?.rounds != null && <span>{t.investigation.rounds} rodada(s)</span>}
+                            {t.confidence != null && <span>{tr('confiança {{pct}}%', { pct: Math.round(t.confidence * 100) })}</span>}
+                            {t.investigation?.rounds != null && <span>{tr('{{count}} rodada(s)', { count: t.investigation.rounds })}</span>}
                             {t.agents?.map((a) => (
                               <span key={a.id}>{a.label}</span>
                             ))}
@@ -1656,7 +1664,9 @@ export function ConsultChat({
                         {t.investigation?.steps && t.investigation.steps.length > 0 && (
                           <details className="zf-invest-trace">
                             <summary>
-                              Investigação · {(t.toolsUsed || t.investigation.toolsUsed || []).length || t.investigation.steps.length} passos
+                              {tr('Investigação · {{count}} passos', {
+                                count: (t.toolsUsed || t.investigation.toolsUsed || []).length || t.investigation.steps.length,
+                              })}
                             </summary>
                             <ol>
                               {t.investigation.steps.slice(0, 24).map((s, i) => (
@@ -1681,7 +1691,7 @@ export function ConsultChat({
                             t.evidenceLayers.missing?.length ||
                             t.evidenceLayers.calculated?.length) && (
                             <details className="zf-invest-trace">
-                              <summary>Evidências e limites</summary>
+                              <summary>{tr('Evidências e limites')}</summary>
                               <div className="zf-evidence-layers">
                                 {t.evidenceLayers.found?.slice(0, 4).map((x, i) => (
                                   <span key={`f${i}`} className="found">
@@ -1704,19 +1714,19 @@ export function ConsultChat({
                         {renderAnswer(
                           t.intent === 'reasoner' && t.evidenceLayers
                             ? t.text.split('— Evidência —')[0].split('Recomendações (copiloto')[0].trim() ||
-                                'Veja as evidências da consulta.'
+                                tr('Veja as evidências da consulta.')
                             : t.text
                         )}
                         {Array.isArray(t.recommendations) && t.recommendations.length > 0 && (
                           <div className="zf-recs">
-                            <div className="zf-recs-title">Recomendações · confirmação humana</div>
+                            <div className="zf-recs-title">{tr('Recomendações · confirmação humana')}</div>
                             {t.recommendations.slice(0, 6).map((rec, i) => (
                               <details key={i} className="zf-rec">
                                 <summary>
                                   <span className={`zf-rec-pri ${rec.priority || 'media'}`}>
                                     {(rec.priority || 'media').toUpperCase()}
                                   </span>
-                                  {rec.problem || 'Recomendação'}
+                                  {rec.problem || tr('Recomendação')}
                                 </summary>
                                 <p className="zf-rec-action">{rec.action}</p>
                                 {rec.evidence?.length ? (
@@ -1741,7 +1751,7 @@ export function ConsultChat({
                                       } as OpsAction)
                                     }
                                   >
-                                    Aprovar ação
+                                    {tr('Aprovar ação')}
                                   </button>
                                 ) : null}
                               </details>
@@ -1781,7 +1791,7 @@ export function ConsultChat({
                             disabled={busy}
                             onClick={() => ask('Salvar conhecimento')}
                           >
-                            Salvar ficha
+                            {tr('Salvar ficha')}
                           </button>
                         )}
                         {(t.intent === 'crm_intel' ||
@@ -1794,7 +1804,7 @@ export function ConsultChat({
                             disabled={busy}
                             onClick={() => setLearningDraft({ turn: t, text: '' })}
                           >
-                            Salvar aprendizado
+                            {tr('Salvar aprendizado')}
                           </button>
                         )}
                       </>
@@ -1806,7 +1816,7 @@ export function ConsultChat({
                 <div className="gpt-row assistant">
                   <div className="gpt-avatar">ZF</div>
                   <div className="gpt-bubble gpt-thinking">
-                    <Loader2 size={16} className="spin" /> Consultando…
+                    <Loader2 size={16} className="spin" /> {tr('Consultando…')}
                   </div>
                 </div>
               )}
@@ -1836,16 +1846,17 @@ export function ConsultChat({
             }}
           >
             <section className="zf-learning-dialog" role="dialog" aria-modal="true" aria-labelledby="zf-del-chat-title">
-              <h3 id="zf-del-chat-title">Apagar conversa?</h3>
+              <h3 id="zf-del-chat-title">{tr('Apagar conversa?')}</h3>
               <p>
-                A conversa <strong>“{cleanTitle(confirmDeleteChat.title)}”</strong> será removida permanentemente do histórico. Se quiser apenas tirá-la dos recentes, use Arquivar.
+                {tr('A conversa')} <strong>“{cleanTitle(confirmDeleteChat.title)}”</strong>{' '}
+                {tr('será removida permanentemente do histórico. Se quiser apenas tirá-la dos recentes, use Arquivar.')}
               </p>
               <div className="zf-learning-actions">
                 <button type="button" className="ops3-ghost" onClick={() => setConfirmDeleteChat(null)}>
-                  Cancelar
+                  {tr('Cancelar')}
                 </button>
                 <button type="button" className="btn btn-perigo" onClick={confirmDeleteChatAction}>
-                  Apagar conversa
+                  {tr('Apagar conversa')}
                 </button>
               </div>
             </section>
@@ -1871,8 +1882,8 @@ export function ConsultChat({
                 saveObservation(learningDraft.turn, learningDraft.text);
               }}
             >
-              <h3 id="zf-learning-title">O que a Consulta deve lembrar?</h3>
-              <p>Escreva o aprendizado em suas palavras. A conversa inteira não será transformada em memória.</p>
+              <h3 id="zf-learning-title">{tr('O que a Consulta deve lembrar?')}</h3>
+              <p>{tr('Escreva o aprendizado em suas palavras. A conversa inteira não será transformada em memória.')}</p>
               <textarea
                 autoFocus
                 value={learningDraft.text}
@@ -1880,16 +1891,16 @@ export function ConsultChat({
                 onKeyDown={(e) => {
                   if (e.key === 'Escape') setLearningDraft(null);
                 }}
-                placeholder="Ex.: Este cliente prefere retorno por mensagem após a proposta."
+                placeholder={tr('Ex.: Este cliente prefere retorno por mensagem após a proposta.')}
                 rows={4}
                 maxLength={1200}
               />
               <div className="zf-learning-actions">
                 <button type="button" className="ops3-ghost" onClick={() => setLearningDraft(null)}>
-                  Cancelar
+                  {tr('Cancelar')}
                 </button>
                 <button type="submit" className="btn btn-acao" disabled={busy || !learningDraft.text.trim()}>
-                  Salvar aprendizado
+                  {tr('Salvar aprendizado')}
                 </button>
               </div>
             </form>
@@ -1905,20 +1916,20 @@ export function ConsultChat({
               if (e.target === e.currentTarget) setShowLearnDrawer(false);
             }}
           >
-            <aside className="proposal-drawer zf-learn-drawer" role="dialog" aria-modal="true" aria-label="Autoaprender e memória">
+            <aside className="proposal-drawer zf-learn-drawer" role="dialog" aria-modal="true" aria-label={tr('Autoaprender e memória')}>
               <div className="proposal-drawer-head">
                 <div>
-                  <h3>Autoaprender e memória</h3>
+                  <h3>{tr('Autoaprender e memória')}</h3>
                   <p>
                     {autoLearnStatus?.config.enabled
-                      ? 'Ativo · registra apenas padrões recorrentes com evidência.'
-                      : 'Pausado · novos padrões automáticos não serão gravados.'}
+                      ? tr('Ativo · registra apenas padrões recorrentes com evidência.')
+                      : tr('Pausado · novos padrões automáticos não serão gravados.')}
                   </p>
                 </div>
                 <button
                   type="button"
                   className="btn btn-quieto"
-                  aria-label="Fechar painel de Autoaprender"
+                  aria-label={tr('Fechar painel de Autoaprender')}
                   onClick={() => setShowLearnDrawer(false)}
                 >
                   <X size={16} />
@@ -1929,11 +1940,11 @@ export function ConsultChat({
                 <section className="zf-learn-status-card">
                   <div className="zf-learn-status-row">
                     <div>
-                      <strong>Status do Autoaprender</strong>
+                      <strong>{tr('Status do Autoaprender')}</strong>
                       <small>
                         {autoLearnStatus?.config.lastRunAt
-                          ? `Última análise: ${formatDatePt(autoLearnStatus.config.lastRunAt)}`
-                          : 'Nenhuma varredura automática executada ainda.'}
+                          ? tr('Última análise: {{data}}', { data: formatDatePt(autoLearnStatus.config.lastRunAt) })
+                          : tr('Nenhuma varredura automática executada ainda.')}
                       </small>
                     </div>
                     <button
@@ -1944,11 +1955,11 @@ export function ConsultChat({
                     >
                       {autoLearnStatus?.config.enabled ? (
                         <>
-                          <Pause size={13} /> Ativado (pausar)
+                          <Pause size={13} /> {tr('Ativado (pausar)')}
                         </>
                       ) : (
                         <>
-                          <Play size={13} /> Ativar
+                          <Play size={13} /> {tr('Ativar')}
                         </>
                       )}
                     </button>
@@ -1972,38 +1983,38 @@ export function ConsultChat({
                       onClick={runAutoLearnNow}
                     >
                       {learnBusy ? <Loader2 size={13} className="spin" /> : <RefreshCw size={13} />}
-                      Analisar evidências agora
+                      {tr('Analisar evidências agora')}
                     </button>
                   </div>
                 </section>
 
-                <div className="zf-learn-filter-bar" role="tablist" aria-label="Filtrar aprendizados">
+                <div className="zf-learn-filter-bar" role="tablist" aria-label={tr('Filtrar aprendizados')}>
                   <button
                     type="button"
                     className={`zf-mm-chip ${learnFilter === 'active' ? 'active' : ''}`}
                     onClick={() => setLearnFilter('active')}
                   >
-                    Ativos ({autoLearnStatus?.stats.active || 0})
+                    {tr('Ativos ({{n}})', { n: autoLearnStatus?.stats.active || 0 })}
                   </button>
                   <button
                     type="button"
                     className={`zf-mm-chip ${learnFilter === 'paused' ? 'active' : ''}`}
                     onClick={() => setLearnFilter('paused')}
                   >
-                    Pausados ({autoLearnStatus?.stats.paused || 0})
+                    {tr('Pausados ({{n}})', { n: autoLearnStatus?.stats.paused || 0 })}
                   </button>
                   <button
                     type="button"
                     className={`zf-mm-chip ${learnFilter === 'all' ? 'active' : ''}`}
                     onClick={() => setLearnFilter('all')}
                   >
-                    Todos ({autoLearnStatus?.stats.total || 0})
+                    {tr('Todos ({{n}})', { n: autoLearnStatus?.stats.total || 0 })}
                   </button>
                 </div>
 
                 {autoLearnItems.length === 0 ? (
                   <div className="zf-learn-empty">
-                    Nenhum aprendizado neste filtro. Padrões só são salvos quando há recorrência comprovada no CRM ou quando você registra uma observação manualmente.
+                    {tr('Nenhum aprendizado neste filtro. Padrões só são salvos quando há recorrência comprovada no CRM ou quando você registra uma observação manualmente.')}
                   </div>
                 ) : (
                   <ul className="zf-learn-list">
@@ -2014,7 +2025,7 @@ export function ConsultChat({
                           <span className="selo">{Math.round((item.confidence || 0) * 100)}%</span>
                         </div>
                         <div className="zf-learn-item-meta">
-                          <span>{item.originLabel || item.origin || 'Consulta'}</span>
+                          <span>{item.originLabel || item.origin || tr('Consulta')}</span>
                           <span>·</span>
                           <span>{formatDatePt(item.updatedAt || item.createdAt)}</span>
                         </div>
@@ -2022,12 +2033,12 @@ export function ConsultChat({
 
                         {item.evidences && item.evidences.length > 0 && (
                           <details className="zf-learn-ev-box">
-                            <summary>Evidências ({item.evidences.length})</summary>
+                            <summary>{tr('Evidências ({{n}})', { n: item.evidences.length })}</summary>
                             <ul>
                               {item.evidences.map((ev, idx) => (
                                 <li key={`${ev.id || idx}`}>
-                                  <strong>{ev.contactName || ev.type || 'Registro'}</strong>
-                                  {ev.contactStage ? ` (${ev.contactStage})` : ''}
+                                  <strong>{ev.contactName || ev.type || tr('Registro')}</strong>
+                                  {ev.contactStage ? ` (${nomePadrao(ev.contactStage)})` : ''}
                                   {ev.excerpt ? `: “${ev.excerpt}”` : ev.id ? ` · ${ev.id}` : ''}
                                 </li>
                               ))}
@@ -2045,7 +2056,7 @@ export function ConsultChat({
                               ask(cleanTitle(item.title));
                             }}
                           >
-                            Consultar
+                            {tr('Consultar')}
                           </button>
                           <button
                             type="button"
@@ -2053,7 +2064,7 @@ export function ConsultChat({
                             disabled={learnBusy}
                             onClick={() => toggleLearningItemActive(item)}
                           >
-                            {item.active === false ? 'Reativar' : 'Pausar'}
+                            {item.active === false ? tr('Reativar') : tr('Pausar')}
                           </button>
                           {confirmDeleteLearnId === item.id ? (
                             <button
@@ -2062,7 +2073,7 @@ export function ConsultChat({
                               disabled={learnBusy}
                               onClick={() => deleteLearningItem(item.id)}
                             >
-                              Confirmar exclusão
+                              {tr('Confirmar exclusão')}
                             </button>
                           ) : (
                             <button
@@ -2071,7 +2082,7 @@ export function ConsultChat({
                               disabled={learnBusy}
                               onClick={() => setConfirmDeleteLearnId(item.id)}
                             >
-                              Apagar
+                              {tr('Apagar')}
                             </button>
                           )}
                         </div>

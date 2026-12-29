@@ -11,6 +11,8 @@ import {
   UserPlus,
   Workflow,
 } from 'lucide-react';
+import { tr } from '../i18n';
+import { nomePadrao } from '../lib/nomes-padrao';
 
 export type OpsMatch = {
   id: string;
@@ -103,13 +105,14 @@ export function LeadOpsMap({
   const [tab, setTab] = useState<Tab>('resumo');
   const [copied, setCopied] = useState('');
   const x = useMemo(() => extras(data), [data]);
-  const title = entities.fantasy || entities.name || 'Operação';
+  const title = entities.fantasy || entities.name || tr('Operação');
   const legal = entities.name && entities.fantasy && entities.name !== entities.fantasy ? entities.name : '';
 
   const lead = actions.find((a) => a.id === 'create_lead');
   const pipe = actions.find((a) => a.id === 'pipeline');
   const link = actions.find((a) => a.id === 'link_customer');
 
+  // As perguntas vão em português para a Consulta (o servidor entende os comandos assim); o botão mostra traduzido.
   const asks =
     followUps && followUps.length
       ? followUps
@@ -124,7 +127,7 @@ export function LeadOpsMap({
               : [];
 
   const copy = async (value: string) => {
-    onAction({ id: 'copy', label: 'Copiar', kind: 'copy', value });
+    onAction({ id: 'copy', label: tr('Copiar'), kind: 'copy', value });
     setCopied(value);
     window.setTimeout(() => setCopied(''), 1000);
   };
@@ -145,7 +148,7 @@ export function LeadOpsMap({
     const isCopied = copied === value;
     return (
       <div className="ops3-fact">
-        <button type="button" className="ops3-fact-btn" onClick={() => copy(value)} title="Copiar">
+        <button type="button" className="ops3-fact-btn" onClick={() => copy(value)} title={tr('Copiar')}>
           <span>{label}</span>
           <strong>{value}</strong>
           {isCopied ? <Check size={12} /> : <Copy size={12} />}
@@ -185,10 +188,10 @@ export function LeadOpsMap({
       <div className="ops3-tabs" role="tablist">
         {(
           [
-            ['resumo', 'Resumo'],
-            ['contato', 'Contato'],
-            ['local', 'Local'],
-            ['pessoas', 'Pessoas'],
+            ['resumo', tr('Resumo')],
+            ['contato', tr('Contato')],
+            ['local', tr('Local')],
+            ['pessoas', tr('Pessoas')],
           ] as [Tab, string][]
         ).map(([id, label]) => (
           <button
@@ -208,14 +211,14 @@ export function LeadOpsMap({
         {tab === 'resumo' && (
           <>
             <Fact label="CNAE" value={entities.cnae} />
-            <Fact label="Natureza" value={x.natureza} />
-            <Fact label="Porte" value={x.porte} />
-            <Fact label="Abertura" value={x.abertura} />
+            <Fact label={tr('Natureza')} value={x.natureza} />
+            <Fact label={tr('Porte')} value={x.porte} />
+            <Fact label={tr('Abertura')} value={x.abertura} />
             <Fact
-              label="Cidade"
+              label={tr('Cidade')}
               value={[entities.city, entities.uf].filter(Boolean).join(' / ') || undefined}
             />
-            {(entities.phones || [])[0] && <Fact label="Tel" value={fmtPhone(entities.phones![0])} />}
+            {(entities.phones || [])[0] && <Fact label={tr('Tel')} value={fmtPhone(entities.phones![0])} />}
           </>
         )}
 
@@ -224,7 +227,7 @@ export function LeadOpsMap({
             {(entities.phones || []).map((p) => (
               <Fact
                 key={p}
-                label="Telefone"
+                label={tr('Telefone')}
                 value={fmtPhone(p)}
                 action={{
                   label: 'WhatsApp',
@@ -244,52 +247,52 @@ export function LeadOpsMap({
                 key={e}
                 label="E-mail"
                 value={e}
-                action={{ label: 'Abrir', run: () => window.open(`mailto:${e}`) }}
+                action={{ label: tr('Abrir'), run: () => window.open(`mailto:${e}`) }}
               />
             ))}
             {(entities.sites || []).map((s) => (
               <Fact
                 key={s}
-                label="Site"
+                label={tr('Site')}
                 value={s}
                 action={{
-                  label: 'Abrir',
+                  label: tr('Abrir'),
                   run: () => window.open(s.startsWith('http') ? s : `https://${s}`, '_blank', 'noopener'),
                 }}
               />
             ))}
             {!entities.phones?.length && !entities.emails?.length && !entities.sites?.length && (
-              <p className="ops3-empty">Sem contato público.</p>
+              <p className="ops3-empty">{tr('Sem contato público.')}</p>
             )}
           </>
         )}
 
         {tab === 'local' && (
           <>
-            <Fact label="Endereço" value={entities.address} />
-            <Fact label="Cidade" value={[entities.city, entities.uf].filter(Boolean).join(' / ')} />
+            <Fact label={tr('Endereço')} value={entities.address} />
+            <Fact label={tr('Cidade')} value={[entities.city, entities.uf].filter(Boolean).join(' / ')} />
             <Fact label="CEP" value={entities.cep} />
             {!entities.address && !entities.city && !entities.cep && (
-              <p className="ops3-empty">Sem endereço público.</p>
+              <p className="ops3-empty">{tr('Sem endereço público.')}</p>
             )}
           </>
         )}
 
         {tab === 'pessoas' && (
           <>
-            {x.socios.length === 0 && <p className="ops3-empty">Sem quadro societário.</p>}
+            {x.socios.length === 0 && <p className="ops3-empty">{tr('Sem quadro societário.')}</p>}
             {x.socios.map((s: any) => (
-              <Fact key={s.nome} label={s.qual || 'Sócio'} value={s.nome} />
+              <Fact key={s.nome} label={s.qual || tr('Sócio')} value={s.nome} />
             ))}
             {matches.map((m) => (
               <Fact
                 key={m.id}
-                label={`Na base · ${m.stage || 'cliente'}`}
+                label={tr('Na base · {{etapa}}', { etapa: nomePadrao(m.stage) || tr('cliente') })}
                 value={m.name}
                 action={
                   link
                     ? {
-                        label: 'Vincular',
+                        label: tr('Vincular'),
                         run: () =>
                           onAction({
                             ...link,
@@ -308,17 +311,17 @@ export function LeadOpsMap({
         <div className="ops3-actions">
           {lead && (
             <button type="button" className="ops3-primary" disabled={busy} onClick={() => onAction(lead)}>
-              <UserPlus size={14} /> Criar lead
+              <UserPlus size={14} /> {tr('Criar lead')}
             </button>
           )}
           {pipe && (
             <button type="button" className="ops3-secondary" disabled={busy} onClick={() => onAction(pipe)}>
-              <Workflow size={14} /> Colocar na esteira
+              <Workflow size={14} /> {tr('Colocar na esteira')}
             </button>
           )}
           {link && matches.length > 0 && (
             <button type="button" className="ops3-secondary" disabled={busy} onClick={() => onAction(link)}>
-              <Link2 size={14} /> Vincular cliente
+              <Link2 size={14} /> {tr('Vincular cliente')}
             </button>
           )}
           {(entities.phones || [])[0] && (
@@ -340,7 +343,7 @@ export function LeadOpsMap({
           )}
           {entities.address && (
             <button type="button" className="ops3-ghost" onClick={() => copy(entities.address!)}>
-              <MapPin size={14} /> Copiar endereço
+              <MapPin size={14} /> {tr('Copiar endereço')}
             </button>
           )}
         </div>
@@ -348,7 +351,7 @@ export function LeadOpsMap({
           <div className="ops3-asks">
             {asks.map((q) => (
               <button key={q} type="button" disabled={busy} onClick={() => onAsk(q)}>
-                {q}
+                {tr(q)}
               </button>
             ))}
           </div>

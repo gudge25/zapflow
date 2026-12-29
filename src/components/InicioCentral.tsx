@@ -27,6 +27,8 @@ import {
 import type { ItemFila, LinhaPlacar } from './OperacaoRede';
 import { espera } from './OperacaoRede';
 import { useSegurarBoasVindas } from '../lib/animacoes';
+import { tr, dateLocale } from '../i18n';
+import { nomePadrao } from '../lib/nomes-padrao';
 
 type Ponto = { lat: number; lng: number } | null;
 type Linha = LinhaPlacar & { ponto?: Ponto };
@@ -44,11 +46,11 @@ const brl = (v: number | null | undefined) => {
   return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
 };
 const pct = (a: number, b: number) => (b > 0 ? Math.round((a / b) * 100) : null);
-const hora = (s: string) => new Date(s).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+const hora = (s: string) => new Date(s).toLocaleTimeString(dateLocale(), { hour: '2-digit', minute: '2-digit' });
 const iniciais = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase()).join('') || '?';
 const saudacao = () => {
   const h = new Date().getHours();
-  return h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
+  return h < 12 ? tr('Bom dia') : h < 18 ? tr('Boa tarde') : tr('Boa noite');
 };
 function mediana(v: number[]) {
   if (!v.length) return null;
@@ -60,7 +62,10 @@ function saude(l: Linha): 'ok' | 'atencao' | 'critica' {
   if (l.alertas.length >= 2 || l.alertas.some((a) => a.tipo === 'whatsapp')) return 'critica';
   return l.alertas.length ? 'atencao' : 'ok';
 }
-const NOME_SAUDE = { ok: 'em dia', atencao: 'pede atenção', critica: 'precisa de você' };
+const NOME_SAUDE = { ok: tr('em dia'), atencao: tr('pede atenção'), critica: tr('precisa de você') };
+// Nomes que o servidor manda prontos (tipo de evento e lugar): traduz só os fixos.
+const FIXOS = new Set(['Reunião', 'Treinamento', 'Plantão', 'Folga', 'Outro', 'Toda a rede', 'Rede', 'Empresa', 'Unidade']);
+const nomeFixo = (n: string) => (FIXOS.has(n) ? tr(n) : nomePadrao(n));
 
 // ─── Mapa ────────────────────────────────────────────────────────────────────
 // Projeção simples (equirretangular com correção na latitude média do Brasil), em coordenadas de tela.
@@ -109,7 +114,7 @@ function Mapa({ linhas, foco, setFoco }: { linhas: Linha[]; foco: number; setFoc
 
   return (
     <div className="ci-mapa">
-      <svg viewBox={`0 0 ${LARG.toFixed(0)} ${ALT.toFixed(0)}`} role="img" aria-label="Mapa das unidades" preserveAspectRatio="xMidYMid meet">
+      <svg viewBox={`0 0 ${LARG.toFixed(0)} ${ALT.toFixed(0)}`} role="img" aria-label={tr('Mapa das unidades')} preserveAspectRatio="xMidYMid meet">
         <defs>
           <radialGradient id="ci-brilho" cx="50%" cy="50%" r="50%">
             <stop offset="0%" stopColor="var(--ci-acento)" stopOpacity=".35" />
@@ -126,7 +131,7 @@ function Mapa({ linhas, foco, setFoco }: { linhas: Linha[]; foco: number; setFoc
             const r = (5 + 7 * Math.sqrt((l.fechadoMes || 0) / maxMes)) / escala;
             const s = saude(l);
             return (
-              <g key={l.id} className={`ci-pino is-${s} ${i === foco ? 'is-foco' : ''}`} onClick={() => setFoco(i)} role="button" aria-label={`${l.nome}: ${NOME_SAUDE[s]}`}>
+              <g key={l.id} className={`ci-pino is-${s} ${i === foco ? 'is-foco' : ''}`} onClick={() => setFoco(i)} role="button" aria-label={`${nomePadrao(l.nome)}: ${NOME_SAUDE[s]}`}>
                 {i === foco && <circle cx={p.x} cy={p.y} r={r * 4} fill="url(#ci-brilho)" />}
                 <circle cx={p.x} cy={p.y} r={r * 1.9} className="ci-pino-halo" />
                 <circle cx={p.x} cy={p.y} r={r} className="ci-pino-dot" style={{ strokeWidth: 2.4 / escala }} />
@@ -136,10 +141,10 @@ function Mapa({ linhas, foco, setFoco }: { linhas: Linha[]; foco: number; setFoc
         </g>
       </svg>
       <div className="ci-zoom">
-        <button type="button" className="ci-redondo" aria-label="Aproximar" onClick={() => setZoom((z) => Math.min(4, z + 1))}>
+        <button type="button" className="ci-redondo" aria-label={tr('Aproximar')} onClick={() => setZoom((z) => Math.min(4, z + 1))}>
           <Plus size={16} />
         </button>
-        <button type="button" className="ci-redondo" aria-label="Afastar" onClick={() => setZoom((z) => Math.max(0, z - 1))}>
+        <button type="button" className="ci-redondo" aria-label={tr('Afastar')} onClick={() => setZoom((z) => Math.max(0, z - 1))}>
           <Minus size={16} />
         </button>
       </div>
@@ -160,7 +165,7 @@ function Barras({ porHora, agoraH }: { porHora: number[]; agoraH: number }) {
       valores={horas.map((h) => porHora[h] || 0)}
       eixo={['6h', '10h', '14h', '18h', '22h']}
       agora={agoraH - 6}
-      titulo={(i, n) => `${horas[i]}h: ${n} ${n === 1 ? 'mensagem' : 'mensagens'}`}
+      titulo={(i, n) => `${horas[i]}h: ${tr('{{count}} mensagens', { count: n })}`}
     />
   );
 }
@@ -238,37 +243,37 @@ export function InicioCentral({
   const hojeIso = new Date().toDateString();
   const eventosHoje = eventos.filter((e) => new Date(e.inicio).toDateString() === hojeIso);
   const proximos = (eventosHoje.length ? eventosHoje : eventos).slice(0, 4);
-  const dataLonga = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+  const dataLonga = new Date().toLocaleDateString(dateLocale(), { weekday: 'long', day: 'numeric', month: 'long' });
   const nUnidades = todas.length;
 
-  if (!placar) return <p className="cab-vazio">Carregando a rede…</p>;
+  if (!placar) return <p className="cab-vazio">{tr('Carregando a rede…')}</p>;
 
   return (
     <div className="ci">
       <section className="ci-palco">
         <div className="ci-esq">
-          <div className="ci-kicker" aria-label="Saúde das unidades">
+          <div className="ci-kicker" aria-label={tr('Saúde das unidades')}>
             {linhas.slice(0, 8).map((l) => (
-              <i key={l.id} className={`ci-estrela is-${saude(l)}`} title={`${l.nome}: ${NOME_SAUDE[saude(l)]}`} />
+              <i key={l.id} className={`ci-estrela is-${saude(l)}`} title={`${nomePadrao(l.nome)}: ${NOME_SAUDE[saude(l)]}`} />
             ))}
             <span>
-              {empresasDaRede.length} {empresasDaRede.length === 1 ? 'empresa' : 'empresas'} · {nUnidades} {nUnidades === 1 ? 'unidade' : 'unidades'}
+              {tr('{{count}} empresas', { count: empresasDaRede.length })} · {tr('{{count}} unidades', { count: nUnidades })}
             </span>
           </div>
           <h1 className="ci-titulo">
-            {saudacao()}, {nome.split(' ')[0]}
+            {tr('{{saudacao}}, {{nome}}', { saudacao: saudacao(), nome: nome.split(' ')[0] })}
           </h1>
           <p className="ci-sub">
             {dataLonga.charAt(0).toUpperCase() + dataLonga.slice(1)}.
             <br />
-            {esperandoTotal ? `${esperandoTotal} ${esperandoTotal === 1 ? 'cliente esperando' : 'clientes esperando'} resposta agora.` : 'Ninguém esperando resposta agora.'}
+            {esperandoTotal ? tr('{{count}} clientes esperando resposta agora.', { count: esperandoTotal }) : tr('Ninguém esperando resposta agora.')}
           </p>
 
           <button type="button" className="ci-vidro ci-espera" onClick={() => ir('filas')}>
-            <span className="ci-espera-titulo">Esperando resposta</span>
+            <span className="ci-espera-titulo">{tr('Esperando resposta')}</span>
             <span className="ci-espera-linha">
               <span className="ci-espera-mapa">
-                <em className={esperando[0] && Date.now() - Date.parse(esperando[0].desde) > 10 * 60000 ? 'is-quente' : ''}>{esperando[0] ? espera(esperando[0].desde, agora) : 'zerado'}</em>
+                <em className={esperando[0] && Date.now() - Date.parse(esperando[0].desde) > 10 * 60000 ? 'is-quente' : ''}>{esperando[0] ? espera(esperando[0].desde, agora) : tr('zerado')}</em>
               </span>
               <span className="ci-redondo ci-redondo-claro" aria-hidden>
                 <MessageCircle size={15} />
@@ -276,13 +281,13 @@ export function InicioCentral({
               {esperando.slice(0, 3).map((f) => (
                 <span key={`${f.unidadeId}-${f.contatoId}`} className="ci-espera-pessoa">
                   <strong>{f.nome}</strong>
-                  <small>{f.unidade}</small>
+                  <small>{nomePadrao(f.unidade)}</small>
                 </span>
               ))}
               {!esperando.length && (
                 <span className="ci-espera-pessoa">
-                  <strong>Fila em dia</strong>
-                  <small>todas as unidades</small>
+                  <strong>{tr('Fila em dia')}</strong>
+                  <small>{tr('todas as unidades')}</small>
                 </span>
               )}
             </span>
@@ -295,28 +300,28 @@ export function InicioCentral({
             <div className="ci-vidro ci-foco">
               <div className="ci-foco-cab">
                 <span className="ci-foco-av" style={{ background: emFoco.cor }}>
-                  {iniciais(emFoco.nome.replace(/^unidade\s+/i, ''))}
+                  {iniciais(String(nomePadrao(emFoco.nome)).replace(/^unidade\s+/i, ''))}
                   <i className={`is-${saude(emFoco)}`} />
                 </span>
                 <span>
-                  <strong>{emFoco.nome}</strong>
+                  <strong>{nomePadrao(emFoco.nome)}</strong>
                   <small>
-                    {emFoco.empresa}
+                    {nomePadrao(emFoco.empresa)}
                     {emFoco.cidade ? ` · ${emFoco.cidade}${emFoco.uf ? `/${emFoco.uf}` : ''}` : ''}
                   </small>
                 </span>
               </div>
               <ul>
                 <li className={emFoco.esperando ? 'is-quente' : ''}>
-                  {emFoco.esperando} {emFoco.esperando === 1 ? 'cliente esperando' : 'clientes esperando'}
+                  {tr('{{count}} clientes esperando', { count: emFoco.esperando })}
                 </li>
-                <li>{brl(emFoco.fechadoMes)} no mês</li>
-                <li>resposta em {emFoco.respostaMin != null ? `${emFoco.respostaMin.toLocaleString('pt-BR')} min` : '—'}</li>
+                <li>{tr('{{valor}} no mês', { valor: brl(emFoco.fechadoMes) })}</li>
+                <li>{tr('resposta em {{tempo}}', { tempo: emFoco.respostaMin != null ? `${emFoco.respostaMin.toLocaleString('pt-BR')} min` : '—' })}</li>
               </ul>
               <div className="ci-foco-pe">
                 <strong className="num">{emFoco.meta && emFoco.fechadoMes != null ? `${pct(emFoco.fechadoMes, emFoco.meta)}%` : '—'}</strong>
-                <span>da meta</span>
-                <button type="button" className="ci-redondo" aria-label={`Entrar em ${emFoco.nome}`} onClick={() => onEntrar(emFoco.id)}>
+                <span>{tr('da meta')}</span>
+                <button type="button" className="ci-redondo" aria-label={tr('Entrar em {{nome}}', { nome: nomePadrao(emFoco.nome) })} onClick={() => onEntrar(emFoco.id)}>
                   <ArrowUpRight size={15} />
                 </button>
               </div>
@@ -335,28 +340,28 @@ export function InicioCentral({
             return (
               <button key={e.id} type="button" className={`ci-chip ${on ? 'is-on' : ''}`} aria-pressed={on} onClick={() => setFiltro((f) => (on ? f.filter((x) => x !== e.id) : [...f, e.id]))}>
                 <i style={{ background: e.cor }} />
-                {e.nome}
+                {nomePadrao(e.nome)}
                 {on && <X size={12} />}
               </button>
             );
           })}
-        {empresasDaRede.length <= 1 && <span className="ci-chip is-fixo">{empresasDaRede[0]?.nome || 'Sua rede'}</span>}
+        {empresasDaRede.length <= 1 && <span className="ci-chip is-fixo">{nomePadrao(empresasDaRede[0]?.nome) || tr('Sua rede')}</span>}
         <span className="ci-filtros-fim">
           {linhas.length > 1 && (
             <span className="ci-chip ci-pagina">
-              <button type="button" aria-label="Unidade anterior" onClick={() => setFoco((f) => (f - 1 + linhas.length) % linhas.length)}>
+              <button type="button" aria-label={tr('Unidade anterior')} onClick={() => setFoco((f) => (f - 1 + linhas.length) % linhas.length)}>
                 <ChevronLeft size={14} />
               </button>
               <span className="num">
                 {String(foco + 1).padStart(2, '0')}/{String(linhas.length).padStart(2, '0')}
               </span>
-              <button type="button" aria-label="Próxima unidade" onClick={() => setFoco((f) => (f + 1) % linhas.length)}>
+              <button type="button" aria-label={tr('Próxima unidade')} onClick={() => setFoco((f) => (f + 1) % linhas.length)}>
                 <ChevronRight size={14} />
               </button>
             </span>
           )}
           <span className="ci-chip is-fixo">
-            <CalendarDays size={13} /> {new Date().toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '')} · 1–{hojeD.getDate()}
+            <CalendarDays size={13} /> {new Date().toLocaleDateString(dateLocale(), { month: 'short' }).replace('.', '')} · 1–{hojeD.getDate()}
           </span>
         </span>
       </div>
@@ -365,22 +370,22 @@ export function InicioCentral({
         <article className="ci-cartao">
           <header>
             <span className="ci-redondo ci-redondo-claro"><TrendingUp size={15} /></span>
-            <h3>Fechado no mês</h3>
-            <button type="button" className="ci-seta" aria-label="Ver placar" onClick={() => ir('placar')}><ArrowUpRight size={15} /></button>
+            <h3>{tr('Fechado no mês')}</h3>
+            <button type="button" className="ci-seta" aria-label={tr('Ver placar')} onClick={() => ir('placar')}><ArrowUpRight size={15} /></button>
           </header>
           <p className="ci-numero">
-            <strong className="num">{veValores ? brl(fechadoMes) : `${(inicio?.unidades || []).filter((u) => ids.has(u.id)).reduce((s, u) => s + u.vendasMes, 0)} vendas`}</strong>
+            <strong className="num">{veValores ? brl(fechadoMes) : tr('{{count}} vendas', { count: (inicio?.unidades || []).filter((u) => ids.has(u.id)).reduce((s, u) => s + u.vendasMes, 0) })}</strong>
             {variacao != null && veValores && (
               <span>
-                <b className={variacao >= 0 ? 'is-sobe' : 'is-desce'}>{variacao >= 0 ? '+' : ''}{variacao}%</b> / que o mês passado até hoje
+                <b className={variacao >= 0 ? 'is-sobe' : 'is-desce'}>{variacao >= 0 ? '+' : ''}{variacao}%</b> / {tr('que o mês passado até hoje')}
               </span>
             )}
           </p>
-          <Semicirculo valor={meta > 0 ? pct(fechadoMes, meta) : null} rotulo={meta > 0 ? 'Meta do mês' : 'Sem meta'} centro={meta > 0 ? `${pct(fechadoMes, meta)}%` : '—'} sub={meta > 0 ? `ritmo: ${brl(ritmo)} de ${brl(meta)}` : 'defina no Placar'} />
+          <Semicirculo valor={meta > 0 ? pct(fechadoMes, meta) : null} rotulo={meta > 0 ? tr('Meta do mês') : tr('Sem meta')} centro={meta > 0 ? `${pct(fechadoMes, meta)}%` : '—'} sub={meta > 0 ? tr('ritmo: {{ritmo}} de {{meta}}', { ritmo: brl(ritmo), meta: brl(meta) }) : tr('defina no Placar')} />
           <footer className="ci-legenda">
             {empresasDaRede.slice(0, 3).map((e) => (
-              <span key={e.id} title={`Fechado no mês por ${e.nome}`}>
-                <i style={{ background: e.cor }} /> {e.nome} {veValores ? brl(linhas.filter((l) => l.empresaId === e.id).reduce((s, l) => s + (l.fechadoMes || 0), 0)) : ''}
+              <span key={e.id} title={tr('Fechado no mês por {{empresa}}', { empresa: nomePadrao(e.nome) })}>
+                <i style={{ background: e.cor }} /> {nomePadrao(e.nome)} {veValores ? brl(linhas.filter((l) => l.empresaId === e.id).reduce((s, l) => s + (l.fechadoMes || 0), 0)) : ''}
               </span>
             ))}
           </footer>
@@ -389,13 +394,13 @@ export function InicioCentral({
         <article className="ci-cartao">
           <header>
             <span className="ci-redondo ci-redondo-claro"><MessageCircle size={15} /></span>
-            <h3>Clientes por hora</h3>
-            <button type="button" className="ci-seta" aria-label="Ver filas" onClick={() => ir('filas')}><ArrowUpRight size={15} /></button>
+            <h3>{tr('Clientes por hora')}</h3>
+            <button type="button" className="ci-seta" aria-label={tr('Ver filas')} onClick={() => ir('filas')}><ArrowUpRight size={15} /></button>
           </header>
           <p className="ci-numero">
             <strong className="num">{hojeTotal}</strong>
             <span>
-              <b className="is-neutro">+{ultimaHora}</b> / nesta hora
+              <b className="is-neutro">+{ultimaHora}</b> / {tr('nesta hora')}
             </span>
           </p>
           <Barras porHora={porHora} agoraH={agoraH} />
@@ -404,45 +409,45 @@ export function InicioCentral({
         <article className="ci-cartao">
           <header>
             <span className="ci-redondo ci-redondo-claro"><ListChecks size={15} /></span>
-            <h3>Processos no prazo</h3>
-            <button type="button" className="ci-seta" aria-label="Ver gestão" onClick={() => ir('gestao')}><ArrowUpRight size={15} /></button>
+            <h3>{tr('Processos no prazo')}</h3>
+            <button type="button" className="ci-seta" aria-label={tr('Ver gestão')} onClick={() => ir('gestao')}><ArrowUpRight size={15} /></button>
           </header>
           <p className="ci-numero">
             <strong className="num">{noPrazo != null ? `${noPrazo}%` : '—'}</strong>
             <span>
               {op ? (
                 <>
-                  <b className={op.atrasados ? 'is-desce' : 'is-sobe'}>{op.atrasados || 0}</b> atrasados de {op.ativos || 0}
+                  <b className={op.atrasados ? 'is-desce' : 'is-sobe'}>{op.atrasados || 0}</b> {tr('atrasados de {{total}}', { total: op.ativos || 0 })}
                 </>
               ) : (
-                'sem processos'
+                tr('sem processos')
               )}
             </span>
           </p>
-          <Pilula valor={noPrazo} rotulo={fin ? 'Recebido no mês' : 'Em andamento'} centro={fin ? brl((fin.recebidoMesCents || 0) / 100) : String(op?.ativos ?? 0)} />
+          <Pilula valor={noPrazo} rotulo={fin ? tr('Recebido no mês') : tr('Em andamento')} centro={fin ? brl((fin.recebidoMesCents || 0) / 100) : String(op?.ativos ?? 0)} />
           <footer className="ci-legenda">
-            <span><i className="is-ok" /> {op?.emDia ?? 0} em dia</span>
-            <span><i className="is-atencao" /> {op?.emRisco ?? 0} em risco</span>
-            <span><i className="is-critica" /> {op?.atrasados ?? 0} atrasados</span>
+            <span><i className="is-ok" /> {tr('{{n}} em dia', { n: op?.emDia ?? 0 })}</span>
+            <span><i className="is-atencao" /> {tr('{{n}} em risco', { n: op?.emRisco ?? 0 })}</span>
+            <span><i className="is-critica" /> {tr('{{n}} atrasados', { n: op?.atrasados ?? 0 })}</span>
           </footer>
         </article>
 
         <article className="ci-cartao">
           <header>
             <span className="ci-redondo ci-redondo-claro"><Timer size={15} /></span>
-            <h3>Tempo de resposta</h3>
-            <button type="button" className="ci-seta" aria-label="Ver placar" onClick={() => ir('placar')}><ArrowUpRight size={15} /></button>
+            <h3>{tr('Tempo de resposta')}</h3>
+            <button type="button" className="ci-seta" aria-label={tr('Ver placar')} onClick={() => ir('placar')}><ArrowUpRight size={15} /></button>
           </header>
           <p className="ci-numero">
             <strong className="num">{resp != null ? `${resp.toLocaleString('pt-BR')} min` : '—'}</strong>
             <span>
-              <b className={resp != null && resp <= 5 ? 'is-sobe' : 'is-desce'}>mediana</b> / 7 dias
+              <b className={resp != null && resp <= 5 ? 'is-sobe' : 'is-desce'}>{tr('mediana')}</b> / {tr('7 dias')}
             </span>
           </p>
           <div className="ci-relogio-caixa">
             <Relogio minutos={resp} />
             <div className="ci-relogio-centro">
-              <small>Esperando agora</small>
+              <small>{tr('Esperando agora')}</small>
               <strong className="num">{esperandoTotal}</strong>
             </div>
           </div>
@@ -452,8 +457,8 @@ export function InicioCentral({
       <section className="ci-baixo">
         <article className="ci-bloco">
           <header>
-            <h3>Unidades</h3>
-            <button type="button" className="ci-link" onClick={() => ir('placar')}>Ver todas <ArrowRight size={13} /></button>
+            <h3>{tr('Unidades')}</h3>
+            <button type="button" className="ci-link" onClick={() => ir('placar')}>{tr('Ver todas')} <ArrowRight size={13} /></button>
           </header>
           <ul className="ci-unidades">
             {[...linhas]
@@ -465,14 +470,14 @@ export function InicioCentral({
                     <button type="button" onClick={() => onEntrar(l.id)}>
                       <i className={`ci-saude is-${saude(l)}`} title={NOME_SAUDE[saude(l)]} />
                       <span className="ci-un-nome">
-                        <strong>{l.nome}</strong>
-                        <small>{l.empresa}</small>
+                        <strong>{nomePadrao(l.nome)}</strong>
+                        <small>{nomePadrao(l.empresa)}</small>
                       </span>
-                      <span className="ci-un-meta" title={p != null ? `${p}% da meta` : 'sem meta'}>
+                      <span className="ci-un-meta" title={p != null ? tr('{{pct}}% da meta', { pct: p }) : tr('sem meta')}>
                         <span style={{ width: `${p ?? 0}%` }} />
                       </span>
                       <span className="ci-un-num num">{brl(l.fechadoMes)}</span>
-                      <span className={`ci-un-num num ${l.esperando ? 'is-quente' : ''}`} title="esperando resposta">
+                      <span className={`ci-un-num num ${l.esperando ? 'is-quente' : ''}`} title={tr('esperando resposta')}>
                         <MessageCircle size={12} /> {l.esperando}
                       </span>
                     </button>
@@ -484,11 +489,11 @@ export function InicioCentral({
 
         <article className="ci-bloco">
           <header>
-            <h3>Pede decisão</h3>
+            <h3>{tr('Pede decisão')}</h3>
             <span className="ci-contagem num">{alertas.length + (op?.atrasados ? 1 : 0)}</span>
           </header>
           {!alertas.length && !op?.atrasados ? (
-            <p className="ci-vazio">Nada pegando fogo. As unidades estão em dia.</p>
+            <p className="ci-vazio">{tr('Nada pegando fogo. As unidades estão em dia.')}</p>
           ) : (
             <ul className="ci-alertas">
               {op?.atrasados ? (
@@ -496,8 +501,8 @@ export function InicioCentral({
                   <button type="button" onClick={() => ir('gestao')}>
                     <AlertTriangle size={14} />
                     <span>
-                      <strong>{op.atrasados} {op.atrasados === 1 ? 'processo atrasado' : 'processos atrasados'}</strong>
-                      <small>na rede · ver na Gestão</small>
+                      <strong>{tr('{{count}} processos atrasados', { count: op.atrasados })}</strong>
+                      <small>{tr('na rede · ver na Gestão')}</small>
                     </span>
                   </button>
                 </li>
@@ -508,7 +513,7 @@ export function InicioCentral({
                     {a.tipo === 'espera' || a.tipo === 'fila' ? <Clock3 size={14} /> : <AlertTriangle size={14} />}
                     <span>
                       <strong>{a.texto}</strong>
-                      <small>{a.unidade}</small>
+                      <small>{nomePadrao(a.unidade)}</small>
                     </span>
                   </button>
                 </li>
@@ -519,22 +524,22 @@ export function InicioCentral({
 
         <article className="ci-bloco">
           <header>
-            <h3>{eventosHoje.length ? 'Hoje na agenda' : 'Próximos 7 dias'}</h3>
-            <button type="button" className="ci-link" onClick={() => ir('agenda')}>Agenda <ArrowRight size={13} /></button>
+            <h3>{eventosHoje.length ? tr('Hoje na agenda') : tr('Próximos 7 dias')}</h3>
+            <button type="button" className="ci-link" onClick={() => ir('agenda')}>{tr('Agenda')} <ArrowRight size={13} /></button>
           </header>
           {!proximos.length ? (
-            <p className="ci-vazio">Nenhuma reunião marcada. Marque uma com os gestores na Agenda.</p>
+            <p className="ci-vazio">{tr('Nenhuma reunião marcada. Marque uma com os gestores na Agenda.')}</p>
           ) : (
             <ul className="ci-agenda">
               {proximos.map((e) => (
                 <li key={e.id}>
-                  <span className="ci-agenda-hora num">{e.diaInteiro ? 'dia' : hora(e.inicio)}</span>
+                  <span className="ci-agenda-hora num">{e.diaInteiro ? tr('dia') : hora(e.inicio)}</span>
                   <i style={{ background: e.cor }} />
                   <span>
                     <strong>{e.titulo}</strong>
                     <small>
-                      {e.tipoNome} · {e.onde}
-                      {!eventosHoje.length ? ` · ${new Date(e.inicio).toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric' })}` : ''}
+                      {nomeFixo(e.tipoNome)} · {nomeFixo(e.onde)}
+                      {!eventosHoje.length ? ` · ${new Date(e.inicio).toLocaleDateString(dateLocale(), { weekday: 'short', day: 'numeric' })}` : ''}
                     </small>
                   </span>
                 </li>
@@ -544,14 +549,14 @@ export function InicioCentral({
           {posts.length > 0 && (
             <div className="ci-mural">
               <h4>
-                <Megaphone size={13} /> Mural
+                <Megaphone size={13} /> {tr('Mural')}
               </h4>
               {posts.slice(0, 2).map((p) => (
                 <button key={p.id} type="button" className={p.pedeCiencia && !p.ciente ? 'is-pede' : ''} onClick={() => ir('agenda')}>
                   <strong>{p.titulo}</strong>
                   <small>
-                    {p.autor} · {p.onde}
-                    {p.pedeCiencia && !p.ciente ? ' · falta seu "ciente"' : ''}
+                    {p.autor} · {nomeFixo(p.onde)}
+                    {p.pedeCiencia && !p.ciente ? ` · ${tr('falta seu "ciente"')}` : ''}
                   </small>
                 </button>
               ))}

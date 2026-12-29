@@ -993,7 +993,7 @@ export function CustomerSheet360({
                     </div>
                     {m.meet_url && (
                       <a className="btn btn-quieto" href={m.meet_url} target="_blank" rel="noreferrer">
-                        {tr('Entrar')} <ExternalLink size={12} />
+                        {tr('Entrar', { context: 'reuniao' })} <ExternalLink size={12} />
                       </a>
                     )}
                   </li>

@@ -21,6 +21,8 @@ import { ConexoesDaEmpresa } from './ConexoesDaEmpresa';
 import { CatalogoEmpresa } from './CatalogoEmpresa';
 import { InicioCentral } from './InicioCentral';
 import { EquipeOperacao } from './EquipeOperacao';
+import { tr } from '../i18n';
+import { nomePadrao } from '../lib/nomes-padrao';
 
 const brl = (v: number) =>
   v >= 1_000_000
@@ -75,11 +77,11 @@ export function EscolhaEntrada({ nome, onCentral, onSair }: { nome: string; onCe
       <header className="ct-escolha-topo">
         <Marca />
         <button type="button" className="ct-sair" onClick={onSair}>
-          <LogOut size={14} aria-hidden /> Sair
+          <LogOut size={14} aria-hidden /> {tr('Sair')}
         </button>
       </header>
       <main className="ct-escolha-corpo">
-        <h1>Olá, {nome.split(' ')[0]}. Onde você quer entrar?</h1>
+        <h1>{tr('Olá, {{nome}}. Onde você quer entrar?', { nome: nome.split(' ')[0] })}</h1>
 
         {rede.dono && (
           <button
@@ -94,22 +96,22 @@ export function EscolhaEntrada({ nome, onCentral, onSair }: { nome: string; onCe
               <LayoutGrid size={20} />
             </span>
             <span className="ct-opcao-txt">
-              <strong>Central multiempresa</strong>
+              <strong>{tr('Central multiempresa')}</strong>
               <small>
-                Todas as {unidades.length} unidades de {rede.empresas.length} {rede.empresas.length === 1 ? 'empresa' : 'empresas'}, lado a lado. Daqui você entra em qualquer uma.
+                {tr('Todas as {{unidades}} unidades de {{count}} empresas, lado a lado. Daqui você entra em qualquer uma.', { unidades: unidades.length, count: rede.empresas.length })}
               </small>
             </span>
             <ArrowRight size={18} aria-hidden />
           </button>
         )}
 
-        <section className="ct-escolha-lista" aria-label="Entrar direto numa unidade">
+        <section className="ct-escolha-lista" aria-label={tr('Entrar direto numa unidade')}>
           <div className="ct-escolha-cab">
-            <h2>{rede.dono ? 'Ou direto numa unidade' : 'Suas unidades'}</h2>
+            <h2>{rede.dono ? tr('Ou direto numa unidade') : tr('Suas unidades')}</h2>
             {unidades.length > 6 && (
               <label className="pg-busca">
                 <Search size={15} aria-hidden />
-                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar unidade" aria-label="Buscar unidade" />
+                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr('Buscar unidade')} aria-label={tr('Buscar unidade')} />
               </label>
             )}
           </div>
@@ -119,11 +121,11 @@ export function EscolhaEntrada({ nome, onCentral, onSair }: { nome: string; onCe
                 <button type="button" onClick={() => entrar(u.id)} disabled={!!indo}>
                   <i style={{ background: u.cor }} aria-hidden />
                   <span>
-                    <strong>{u.nome}</strong>
-                    <small>{[u.empresa, ondeFica(u)].filter(Boolean).join(' · ')}</small>
+                    <strong>{nomePadrao(u.nome)}</strong>
+                    <small>{[nomePadrao(u.empresa), ondeFica(u)].filter(Boolean).join(' · ')}</small>
                   </span>
-                  {u.id === ultima && <em>última aberta</em>}
-                  <span className="ct-ir">{indo === u.id ? 'Abrindo…' : <ArrowRight size={15} aria-hidden />}</span>
+                  {u.id === ultima && <em>{tr('última aberta')}</em>}
+                  <span className="ct-ir">{indo === u.id ? tr('Abrindo…') : <ArrowRight size={15} aria-hidden />}</span>
                 </button>
               </li>
             ))}
@@ -132,7 +134,7 @@ export function EscolhaEntrada({ nome, onCentral, onSair }: { nome: string; onCe
         </section>
 
         <label className="pg-check ct-lembrar">
-          <input type="checkbox" checked={lembrar} onChange={(e) => setLembrar(e.target.checked)} /> Lembrar minha escolha neste computador
+          <input type="checkbox" checked={lembrar} onChange={(e) => setLembrar(e.target.checked)} /> {tr('Lembrar minha escolha neste computador')}
         </label>
       </main>
     </div>
@@ -144,45 +146,45 @@ export type AbaCentral = 'inicio' | 'agenda' | 'unidades' | 'gestao' | 'placar' 
 type GrupoCentral = { id: 'inicio' | 'unidades' | 'resultados' | 'equipe' | 'empresa'; rotulo: string; abas: { id: AbaCentral; rotulo: string }[] };
 /** Cinco portas, cada uma com as suas sub-abas. "Placar" virou a visão em tabela de Unidades. */
 const GRUPOS: GrupoCentral[] = [
-  { id: 'inicio', rotulo: 'Início', abas: [{ id: 'inicio', rotulo: 'Início' }] },
+  { id: 'inicio', rotulo: tr('Início'), abas: [{ id: 'inicio', rotulo: tr('Início') }] },
   {
     id: 'unidades',
-    rotulo: 'Unidades',
+    rotulo: tr('Unidades'),
     abas: [
-      { id: 'unidades', rotulo: 'Visão geral' },
-      { id: 'filas', rotulo: 'Fila de espera' },
+      { id: 'unidades', rotulo: tr('Visão geral') },
+      { id: 'filas', rotulo: tr('Fila de espera') },
       { id: 'whatsapp', rotulo: 'WhatsApp' },
-      { id: 'territorio', rotulo: 'Mapa' },
+      { id: 'territorio', rotulo: tr('Mapa') },
     ],
   },
   {
     id: 'resultados',
-    rotulo: 'Resultados',
+    rotulo: tr('Resultados'),
     abas: [
-      { id: 'gestao', rotulo: 'Gestão' },
-      { id: 'financeiro', rotulo: 'Financeiro' },
-      { id: 'relatorios', rotulo: 'Relatórios' },
+      { id: 'gestao', rotulo: tr('Gestão') },
+      { id: 'financeiro', rotulo: tr('Financeiro') },
+      { id: 'relatorios', rotulo: tr('Relatórios') },
     ],
   },
   {
     id: 'equipe',
-    rotulo: 'Equipe',
+    rotulo: tr('Equipe'),
     abas: [
-      { id: 'agenda', rotulo: 'Agenda e mural' },
-      { id: 'chat', rotulo: 'Chat' },
-      { id: 'pessoas', rotulo: 'Pessoas' },
-      { id: 'cargos', rotulo: 'Cargos' },
+      { id: 'agenda', rotulo: tr('Agenda e mural') },
+      { id: 'chat', rotulo: tr('Chat') },
+      { id: 'pessoas', rotulo: tr('Pessoas') },
+      { id: 'cargos', rotulo: tr('Cargos') },
     ],
   },
   {
     id: 'empresa',
-    rotulo: 'Empresa',
+    rotulo: tr('Empresa'),
     abas: [
-      { id: 'empresas', rotulo: 'Empresas e unidades' },
-      { id: 'regras', rotulo: 'Regras' },
-      { id: 'conexoes', rotulo: 'Conexões' },
-      { id: 'catalogo', rotulo: 'Catálogo' },
-      { id: 'auditoria', rotulo: 'Auditoria' },
+      { id: 'empresas', rotulo: tr('Empresas e unidades') },
+      { id: 'regras', rotulo: tr('Regras') },
+      { id: 'conexoes', rotulo: tr('Conexões') },
+      { id: 'catalogo', rotulo: tr('Catálogo') },
+      { id: 'auditoria', rotulo: tr('Auditoria') },
     ],
   },
 ];
@@ -191,24 +193,24 @@ const grupoDa = (a: AbaCentral) => GRUPOS.find((g) => g.abas.some((x) => x.id ==
 const normalAba = (a: AbaCentral | null): AbaCentral => (a === 'placar' ? 'unidades' : a && ABAS.some((x) => x.id === a) ? a : 'inicio');
 
 const TITULO: Record<AbaCentral, [string, string]> = {
-  inicio: ['Início', ''],
-  unidades: ['Unidades', 'Cada unidade numa linha: quem espera, quanto fechou e como vai a meta. As que pedem atenção ficam em cima.'],
-  placar: ['Unidades', ''],
-  filas: ['Fila de espera', 'Quem está esperando resposta agora, unidade por unidade.'],
-  whatsapp: ['WhatsApp', 'Os números de cada unidade, quem espera e quem da equipe está online.'],
-  territorio: ['Mapa', 'Onde estão os clientes e a área que cada unidade atende.'],
-  gestao: ['Gestão', 'Processos, contratos, dinheiro, equipe, qualidade e carteira de todas as unidades. Clique num número para ver de onde vem.'],
-  financeiro: ['Financeiro', 'O caixa das unidades lado a lado: o que entrou, saiu, sobrou e está em aberto.'],
-  relatorios: ['Relatórios', 'Mês a mês: quem cresceu, quem caiu e quem está na frente.'],
-  agenda: ['Agenda e mural', 'Reuniões, treinamentos, escala e avisos da empresa ou da rede inteira.'],
-  chat: ['Chat', 'A equipe conversando entre unidades, sem passar pelo WhatsApp.'],
-  pessoas: ['Pessoas', 'Quem entra no sistema, em quais unidades e com qual cargo.'],
-  cargos: ['Cargos', 'O que cada cargo pode ver e fazer.'],
-  empresas: ['Empresas e unidades', 'Abra empresas e unidades. Cada unidade tem banco, WhatsApp e equipe próprios.'],
-  regras: ['Regras da empresa', 'Travado vale igual em todas as unidades; o resto cada unidade ajusta.'],
-  conexoes: ['Conexões da empresa', 'IA, voz, Pix, e-mail e mídia configurados uma vez para todas as unidades.'],
-  catalogo: ['Catálogo da empresa', 'Os itens que todas as unidades vendem, e o preço em cada uma.'],
-  auditoria: ['Auditoria', 'Tudo que a equipe fez, em ordem. Nada aqui pode ser alterado nem apagado.'],
+  inicio: [tr('Início'), ''],
+  unidades: [tr('Unidades'), tr('Cada unidade numa linha: quem espera, quanto fechou e como vai a meta. As que pedem atenção ficam em cima.')],
+  placar: [tr('Unidades'), ''],
+  filas: [tr('Fila de espera'), tr('Quem está esperando resposta agora, unidade por unidade.')],
+  whatsapp: [tr('WhatsApp'), tr('Os números de cada unidade, quem espera e quem da equipe está online.')],
+  territorio: [tr('Mapa'), tr('Onde estão os clientes e a área que cada unidade atende.')],
+  gestao: [tr('Gestão'), tr('Processos, contratos, dinheiro, equipe, qualidade e carteira de todas as unidades. Clique num número para ver de onde vem.')],
+  financeiro: [tr('Financeiro'), tr('O caixa das unidades lado a lado: o que entrou, saiu, sobrou e está em aberto.')],
+  relatorios: [tr('Relatórios'), tr('Mês a mês: quem cresceu, quem caiu e quem está na frente.')],
+  agenda: [tr('Agenda e mural'), tr('Reuniões, treinamentos, escala e avisos da empresa ou da rede inteira.')],
+  chat: [tr('Chat'), tr('A equipe conversando entre unidades, sem passar pelo WhatsApp.')],
+  pessoas: [tr('Pessoas'), tr('Quem entra no sistema, em quais unidades e com qual cargo.')],
+  cargos: [tr('Cargos'), tr('O que cada cargo pode ver e fazer.')],
+  empresas: [tr('Empresas e unidades'), tr('Abra empresas e unidades. Cada unidade tem banco, WhatsApp e equipe próprios.')],
+  regras: [tr('Regras da empresa'), tr('Travado vale igual em todas as unidades; o resto cada unidade ajusta.')],
+  conexoes: [tr('Conexões da empresa'), tr('IA, voz, Pix, e-mail e mídia configurados uma vez para todas as unidades.')],
+  catalogo: [tr('Catálogo da empresa'), tr('Os itens que todas as unidades vendem, e o preço em cada uma.')],
+  auditoria: [tr('Auditoria'), tr('Tudo que a equipe fez, em ordem. Nada aqui pode ser alterado nem apagado.')],
 };
 
 /** Placar e fila da rede, lidos juntos e renovados a cada 30 s. */
@@ -306,17 +308,17 @@ export function CentralMultiempresa({
     setVisaoUn(v);
   };
   const seletorVisao = (
-    <div className="pg-seg" role="radiogroup" aria-label="Como ver as unidades">
+    <div className="pg-seg" role="radiogroup" aria-label={tr('Como ver as unidades')}>
       {(['tabela', 'cartoes'] as const).map((v) => (
         <button key={v} type="button" role="radio" aria-checked={visaoUn === v} className={visaoUn === v ? 'is-on' : ''} onClick={() => trocarVisao(v)}>
-          {v === 'tabela' ? 'Tabela' : 'Cartões'}
+          {v === 'tabela' ? tr('Tabela') : tr('Cartões')}
         </button>
       ))}
     </div>
   );
   const novaUnidade = (
     <button type="button" className="pg-btn" onClick={() => ir('empresas')}>
-      <Plus size={14} aria-hidden /> Nova unidade
+      <Plus size={14} aria-hidden /> {tr('Nova unidade')}
     </button>
   );
 
@@ -324,17 +326,17 @@ export function CentralMultiempresa({
     <div className={`ct ${entra ? 'entra' : ''}`}>
       <header className="ct-topo">
         <Marca />
-        <nav className="ct-pilulas" aria-label="Central">
+        <nav className="ct-pilulas" aria-label={tr('Central')}>
           {GRUPOS.map((g) => (
             <button key={g.id} type="button" className={grupo.id === g.id ? 'is-on' : ''} aria-current={grupo.id === g.id ? 'page' : undefined} onClick={() => abrirGrupo(g)}>
               {g.rotulo}
-              {g.id === 'equipe' && chatNaoLidas > 0 && <em className="ct-pilula-num num" title="Mensagens não lidas no chat">{chatNaoLidas > 99 ? '99+' : chatNaoLidas}</em>}
+              {g.id === 'equipe' && chatNaoLidas > 0 && <em className="ct-pilula-num num" title={tr('Mensagens não lidas no chat')}>{chatNaoLidas > 99 ? '99+' : chatNaoLidas}</em>}
             </button>
           ))}
         </nav>
         <span className="ct-topo-fim">
           {onPerfil ? (
-            <button type="button" className="ct-perfil" onClick={onPerfil} aria-label="Abrir meu perfil" title="Meu perfil: foto, nome, e-mail e senha">
+            <button type="button" className="ct-perfil" onClick={onPerfil} aria-label={tr('Abrir meu perfil')} title={tr('Meu perfil: foto, nome, e-mail e senha')}>
               <Avatar nome={eu.pessoa?.nome || nome} foto={eu.pessoa?.foto ?? null} id={eu.pessoa?.id} tamanho={34} />
               <span>{(eu.pessoa?.nome || nome).split(' ')[0]}</span>
             </button>
@@ -343,7 +345,7 @@ export function CentralMultiempresa({
               {iniciais}
             </span>
           )}
-          <button type="button" className="ct-redondo" onClick={onSair} aria-label="Sair" title="Sair">
+          <button type="button" className="ct-redondo" onClick={onSair} aria-label={tr('Sair')} title={tr('Sair')}>
             <LogOut size={16} aria-hidden />
           </button>
         </span>
@@ -364,7 +366,7 @@ export function CentralMultiempresa({
           <section className={`cp ${aba === 'territorio' || aba === 'chat' ? 'is-alto' : ''}`} aria-labelledby="cp-titulo">
             <header className="cp-cab">
               <div className="cp-tit">
-                <h1 id="cp-titulo">{empresa && aba === 'unidades' ? empresa.nome : TITULO[aba][0]}</h1>
+                <h1 id="cp-titulo">{empresa && aba === 'unidades' ? nomePadrao(empresa.nome) : TITULO[aba][0]}</h1>
                 {!(empresa && aba === 'unidades') && <p>{TITULO[aba][1]}</p>}
               </div>
               {grupo.abas.length > 1 && (
@@ -384,7 +386,7 @@ export function CentralMultiempresa({
                 (empresa ? (
                   <VisaoEmpresa
                     empresaId={empresa.id}
-                    nome={empresa.nome}
+                    nome={nomePadrao(empresa.nome)}
                     segmento={empresa.segmento}
                     cor={empresa.cor}
                     unidades={empresa.unidades.filter((u) => u.status === 'ativa')}
@@ -461,7 +463,7 @@ function Unidades({
       <div className="ct-barra">
         <label className="ct-busca">
           <Search size={16} aria-hidden />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Buscar entre ${total} unidades`} aria-label="Buscar unidade" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr('Buscar entre {{count}} unidades', { count: total })} aria-label={tr('Buscar unidade')} />
         </label>
         <span className="ct-barra-fim">{extra}</span>
       </div>
@@ -470,21 +472,21 @@ function Unidades({
         const ls = e.unidades.map((u) => porId.get(u.id)).filter(Boolean) as LinhaPlacar[];
         const soma = (f: (l: LinhaPlacar) => number) => ls.reduce((s, l) => s + f(l), 0);
         return (
-          <section key={e.id} className="ct-linha-empresa" aria-label={e.nome} style={{ ['--n' as string]: Math.min(3, Math.max(1, e.unidades.length)), ['--r' as string]: Math.ceil(Math.max(1, e.unidades.length) / 3) }}>
+          <section key={e.id} className="ct-linha-empresa" aria-label={nomePadrao(e.nome)} style={{ ['--n' as string]: Math.min(3, Math.max(1, e.unidades.length)), ['--r' as string]: Math.ceil(Math.max(1, e.unidades.length) / 3) }}>
             <button type="button" className="ct-cartao-empresa" style={{ ['--cor' as string]: e.cor }} onClick={() => onAbrirEmpresa(e.id)}>
               <span className="ct-cartao-empresa-topo">
-                <small>{e.segmento || 'Empresa'}</small>
+                <small>{e.segmento || tr('Empresa')}</small>
                 <span className="ct-seta" aria-hidden>
                   <ArrowUpRight size={16} />
                 </span>
               </span>
-              <strong>{e.nome}</strong>
+              <strong>{nomePadrao(e.nome)}</strong>
               <span className="ct-cartao-empresa-num num">{brl(soma((l) => l.fechadoValor || 0))}</span>
               <span className="ct-cartao-empresa-sub">
-                fechado hoje · {soma((l) => l.esperando)} esperando
+                {tr('fechado hoje · {{n}} esperando', { n: soma((l) => l.esperando) })}
               </span>
               <span className="ct-cartao-empresa-pe">
-                Ver as {e.unidades.length} {e.unidades.length === 1 ? 'unidade' : 'unidades'} juntas
+                {tr('Ver as {{count}} unidades juntas', { count: e.unidades.length })}
               </span>
             </button>
             {e.unidades.map((u) => (
@@ -506,7 +508,7 @@ function Unidades({
           </section>
         );
       })}
-      {grupos.length === 0 && <div className="pg-vazio">Nenhuma unidade com esse nome.</div>}
+      {grupos.length === 0 && <div className="pg-vazio">{tr('Nenhuma unidade com esse nome.')}</div>}
     </>
   );
 }
@@ -519,32 +521,32 @@ function CartaoUnidade({ u, l, agora, aberta, indo, onEntrar, onVerFila }: { u: 
     <article className="ct-cartao">
       <header className="ct-cartao-cab">
         <span>
-          <strong>{u.nome}</strong>
+          <strong>{nomePadrao(u.nome)}</strong>
           <small>
-            {ondeFica(u) || 'sem endereço'}
-            {aberta ? ' · última aberta' : ''}
+            {ondeFica(u) || tr('sem endereço')}
+            {aberta ? ` · ${tr('última aberta')}` : ''}
           </small>
         </span>
-        <button type="button" className="ct-redondo" onClick={onEntrar} disabled={indo} aria-label={`Entrar em ${u.nome}`} title="Entrar na unidade">
+        <button type="button" className="ct-redondo" onClick={onEntrar} disabled={indo} aria-label={tr('Entrar em {{nome}}', { nome: nomePadrao(u.nome) })} title={tr('Entrar na unidade')}>
           {indo ? '…' : <ArrowUpRight size={16} />}
         </button>
       </header>
-      <div className="ct-cartao-grande num">{l ? (l.fechadoValor !== null ? brl(l.fechadoValor) : `${l.fechados} vendas`) : '–'}</div>
-      <small className="ct-cartao-legenda">fechado hoje{l && l.fechadoValor !== null ? ` · ${l.fechados} vendas` : ''}</small>
+      <div className="ct-cartao-grande num">{l ? (l.fechadoValor !== null ? brl(l.fechadoValor) : tr('{{count}} vendas', { count: l.fechados })) : '–'}</div>
+      <small className="ct-cartao-legenda">{tr('fechado hoje')}{l && l.fechadoValor !== null ? ` · ${tr('{{count}} vendas', { count: l.fechados })}` : ''}</small>
       {pct !== null && (
         <div className="ct-meta">
           <span className="ct-meta-trilho" aria-hidden>
             <span style={{ width: `${Math.min(100, pct)}%` }} className={pct >= 100 ? 'is-batida' : ''} />
           </span>
-          <small className="num">{pct}% da meta</small>
+          <small className="num">{tr('{{pct}}% da meta', { pct })}</small>
         </div>
       )}
       <div className="ct-cartao-pe">
         <button type="button" className={`ct-tag ${!l?.esperando ? '' : minEspera > 60 ? 'is-grave' : minEspera > 15 ? 'is-alerta' : 'is-leve'}`} onClick={onVerFila} disabled={!l?.esperando}>
-          {l ? (l.esperando ? `${l.esperando} esperando · ${espera(l.maisAntigo, agora)}` : 'ninguém esperando') : '…'}
+          {l ? (l.esperando ? tr('{{n}} esperando · {{tempo}}', { n: l.esperando, tempo: espera(l.maisAntigo, agora) }) : tr('ninguém esperando')) : '…'}
         </button>
-        <span className={`ct-wa ${waOk ? 'is-ok' : ''}`} title={waOk ? 'WhatsApp no ar' : 'WhatsApp fora do ar ou sem número'}>
-          <MessageCircle size={13} aria-hidden /> {!l ? '' : l.whatsapp.total === 0 ? 'sem número' : waOk ? 'no ar' : 'fora do ar'}
+        <span className={`ct-wa ${waOk ? 'is-ok' : ''}`} title={waOk ? tr('WhatsApp no ar') : tr('WhatsApp fora do ar ou sem número')}>
+          <MessageCircle size={13} aria-hidden /> {!l ? '' : l.whatsapp.total === 0 ? tr('sem número') : waOk ? tr('no ar') : tr('fora do ar')}
         </span>
       </div>
     </article>
@@ -591,14 +593,14 @@ function VisaoEmpresa({
     <div className="ct-empresa-visao" style={{ ['--cor' as string]: cor }}>
       <div className="ct-heroi">
         <div>
-          <button type="button" className="ct-redondo ct-voltar" onClick={onVoltar} aria-label="Voltar para a rede">
+          <button type="button" className="ct-redondo ct-voltar" onClick={onVoltar} aria-label={tr('Voltar para a rede')}>
             <ArrowLeft size={18} />
           </button>
           <h1>{nome}</h1>
           <div className="ct-chips">
             {segmento && <span>{segmento}</span>}
             <span>
-              {unidades.length} {unidades.length === 1 ? 'unidade' : 'unidades'}
+              {tr('{{count}} unidades', { count: unidades.length })}
             </span>
             {cidades.length > 0 && <span>{cidades.slice(0, 4).join(', ')}{cidades.length > 4 ? '…' : ''}</span>}
           </div>
@@ -606,29 +608,29 @@ function VisaoEmpresa({
         <dl className="ct-kpis">
           <div>
             <dd className="num">{brl(soma((l) => l.fechadoValor || 0))}</dd>
-            <dt>fechado hoje · {soma((l) => l.fechados)} vendas</dt>
+            <dt>{tr('fechado hoje · {{count}} vendas', { count: soma((l) => l.fechados) })}</dt>
           </div>
           <div>
             <dd className="num">{brl(soma((l) => l.mesaValor || 0))}</dd>
-            <dt>na mesa agora</dt>
+            <dt>{tr('na mesa agora')}</dt>
           </div>
           <div>
             <dd className="num">
               {soma((l) => l.esperando)}
-              {soma((l) => l.esperando) > 0 && <em className="ct-tag is-alerta">esperando</em>}
+              {soma((l) => l.esperando) > 0 && <em className="ct-tag is-alerta">{tr('esperando')}</em>}
             </dd>
-            <dt>clientes sem resposta</dt>
+            <dt>{tr('clientes sem resposta')}</dt>
           </div>
           {meta > 0 && (
             <div>
               <dd className="num">{Math.round((mes / meta) * 100)}%</dd>
-              <dt>da meta do mês ({brl(meta)})</dt>
+              <dt>{tr('da meta do mês ({{valor}})', { valor: brl(meta) })}</dt>
             </div>
           )}
         </dl>
       </div>
 
-      <section className="ct-colunas" style={{ ['--n' as string]: Math.min(unidades.length, 4) }} aria-label={`Unidades de ${nome}`}>
+      <section className="ct-colunas" style={{ ['--n' as string]: Math.min(unidades.length, 4) }} aria-label={tr('Unidades de {{empresa}}', { empresa: nome })}>
         {unidades.map((u) => {
           const l = porId.get(u.id);
           const pct = l?.meta ? Math.round(((l.fechadoMes || 0) / l.meta) * 100) : null;
@@ -639,10 +641,10 @@ function VisaoEmpresa({
             <article key={u.id} className="ct-coluna">
               <header className="ct-cartao-cab">
                 <span>
-                  <strong>{u.nome}</strong>
-                  <small>{ondeFica(u) || 'sem endereço'}</small>
+                  <strong>{nomePadrao(u.nome)}</strong>
+                  <small>{ondeFica(u) || tr('sem endereço')}</small>
                 </span>
-                <button type="button" className="ct-redondo is-escuro" onClick={() => onEntrar(u.id)} aria-label={`Entrar em ${u.nome}`} title="Entrar na unidade">
+                <button type="button" className="ct-redondo is-escuro" onClick={() => onEntrar(u.id)} aria-label={tr('Entrar em {{nome}}', { nome: nomePadrao(u.nome) })} title={tr('Entrar na unidade')}>
                   <ArrowUpRight size={16} />
                 </button>
               </header>
@@ -650,14 +652,14 @@ function VisaoEmpresa({
               <div className="ct-coluna-num">
                 <div>
                   <b className="num">{l ? brl(l.fechadoValor || 0) : '–'}</b>
-                  <small>fechado hoje</small>
+                  <small>{tr('fechado hoje')}</small>
                 </div>
                 {pct !== null && <Anel pct={pct} />}
               </div>
 
               <div className="ct-bloco">
-                <span className="ct-bloco-titulo">Últimos 14 dias</span>
-                <div className="ct-barras" aria-label="Fechado por dia">
+                <span className="ct-bloco-titulo">{tr('Últimos 14 dias')}</span>
+                <div className="ct-barras" aria-label={tr('Fechado por dia')}>
                   {(l?.serie14 || []).map((d) => (
                     <span key={d.dia} title={`${d.dia.split('-').reverse().slice(0, 2).join('/')}: ${brl(d.valor || 0)}`}>
                       <i style={{ height: `${Math.max(4, ((d.valor || 0) / maxDia) * 100)}%` }} className={d.valor ? 'is-cheia' : ''} />
@@ -667,11 +669,11 @@ function VisaoEmpresa({
               </div>
 
               <div className="ct-bloco">
-                <span className="ct-bloco-titulo">Funil agora</span>
+                <span className="ct-bloco-titulo">{tr('Funil agora')}</span>
                 <ul className="ct-funil">
                   {etapas.map((e) => (
                     <li key={e.etapa}>
-                      <span>{e.nome}</span>
+                      <span>{nomePadrao(e.nome)}</span>
                       <span className="ct-funil-trilho" aria-hidden>
                         <i style={{ width: `${(e.qtd / maxEtapa) * 100}%` }} />
                       </span>
@@ -683,11 +685,11 @@ function VisaoEmpresa({
 
               <div className="ct-bloco">
                 <span className="ct-bloco-titulo">
-                  Esperando resposta
+                  {tr('Esperando resposta')}
                   {fila.length > 0 && <em className="ct-tag is-alerta">{fila.length}</em>}
                 </span>
                 {fila.length === 0 ? (
-                  <p className="ct-vazio">Ninguém esperando.</p>
+                  <p className="ct-vazio">{tr('Ninguém esperando.')}</p>
                 ) : (
                   <ul className="ct-mini-fila">
                     {fila.slice(0, 4).map((i) => (
@@ -712,7 +714,7 @@ function VisaoEmpresa({
                     {fila.length > 4 && (
                       <li>
                         <button type="button" className="ct-mais" onClick={() => onVerFila(u.id)}>
-                          Ver as {fila.length} na fila
+                          {tr('Ver as {{n}} na fila', { n: fila.length })}
                         </button>
                       </li>
                     )}
@@ -722,16 +724,16 @@ function VisaoEmpresa({
 
               <footer className="ct-coluna-pe">
                 <span>
-                  <small>Resposta</small>
+                  <small>{tr('Resposta')}</small>
                   <b className="num">{l?.respostaMin == null ? '—' : l.respostaMin < 1 ? '< 1 min' : `${Math.round(l.respostaMin)} min`}</b>
                 </span>
                 <span>
-                  <small>Conversão</small>
+                  <small>{tr('Conversão')}</small>
                   <b className="num">{l?.conversao == null ? '—' : `${l.conversao}%`}</b>
                 </span>
                 <span>
                   <small>WhatsApp</small>
-                  <b className={waOk ? 'is-ok' : 'is-ruim'}>{!l ? '…' : l.whatsapp.total === 0 ? 'sem número' : waOk ? 'no ar' : 'fora'}</b>
+                  <b className={waOk ? 'is-ok' : 'is-ruim'}>{!l ? '…' : l.whatsapp.total === 0 ? tr('sem número') : waOk ? tr('no ar') : tr('fora')}</b>
                 </span>
               </footer>
             </article>
@@ -740,9 +742,9 @@ function VisaoEmpresa({
       </section>
 
       {ls.length > 1 && (
-        <section className="ct-painel" aria-label="Comparação entre as unidades">
+        <section className="ct-painel" aria-label={tr('Comparação entre as unidades')}>
           <header>
-            <h2>Quem fechou mais hoje</h2>
+            <h2>{tr('Quem fechou mais hoje')}</h2>
           </header>
           <ul className="ct-comparar">
             {[...unidades]
@@ -751,7 +753,7 @@ function VisaoEmpresa({
                 const l = porId.get(u.id);
                 return (
                   <li key={u.id}>
-                    <span>{u.nome}</span>
+                    <span>{nomePadrao(u.nome)}</span>
                     <span className="ct-comparar-trilho" aria-hidden>
                       <i style={{ width: `${((l?.fechadoValor || 0) / maxFechado) * 100}%` }} />
                     </span>
@@ -770,13 +772,13 @@ function Anel({ pct }: { pct: number }) {
   const r = 26;
   const c = 2 * Math.PI * r;
   return (
-    <span className="ct-anel" title={`${pct}% da meta do mês`}>
+    <span className="ct-anel" title={tr('{{pct}}% da meta do mês', { pct })}>
       <svg viewBox="0 0 64 64" aria-hidden>
         <circle cx="32" cy="32" r={r} className="ct-anel-fundo" />
         <circle cx="32" cy="32" r={r} className={`ct-anel-valor ${pct >= 100 ? 'is-batida' : ''}`} strokeDasharray={c} strokeDashoffset={c * (1 - Math.min(1, pct / 100))} />
       </svg>
       <b className="num">{pct}%</b>
-      <small>meta</small>
+      <small>{tr('meta')}</small>
     </span>
   );
 }
@@ -801,22 +803,22 @@ function Filas({ vivo, unidadeInicial, onAbrirConversaAqui }: { vivo: Vivo; unid
   return (
     <>
       <div className="ct-barra">
-        <div className="ct-pilulas is-filtro" role="radiogroup" aria-label="Empresa">
+        <div className="ct-pilulas is-filtro" role="radiogroup" aria-label={tr('Empresa')}>
           <button type="button" role="radio" aria-checked={!empresa} className={!empresa ? 'is-on' : ''} onClick={() => setEmpresa('')}>
-            Todas
+            {tr('Todas')}
           </button>
           {rede.empresas.map((e) => (
             <button key={e.id} type="button" role="radio" aria-checked={empresa === e.id} className={empresa === e.id ? 'is-on' : ''} onClick={() => setEmpresa(e.id)}>
-              <i style={{ background: e.cor }} aria-hidden /> {e.nome}
+              <i style={{ background: e.cor }} aria-hidden /> {nomePadrao(e.nome)}
             </button>
           ))}
         </div>
-        <div className="ct-pilulas is-filtro" role="radiogroup" aria-label="Como mostrar">
+        <div className="ct-pilulas is-filtro" role="radiogroup" aria-label={tr('Como mostrar')}>
           <button type="button" role="radio" aria-checked={modo === 'colunas'} className={modo === 'colunas' ? 'is-on' : ''} onClick={() => trocarModo('colunas')}>
-            Por unidade
+            {tr('Por unidade')}
           </button>
           <button type="button" role="radio" aria-checked={modo === 'lista'} className={modo === 'lista' ? 'is-on' : ''} onClick={() => trocarModo('lista')}>
-            Lista única
+            {tr('Lista única')}
           </button>
         </div>
       </div>
@@ -828,17 +830,17 @@ function Filas({ vivo, unidadeInicial, onAbrirConversaAqui }: { vivo: Vivo; unid
           {ordenadas.map((u) => {
             const itens = porUnidade.get(u.id) || [];
             return (
-              <section key={u.id} className={`ct-kanban-col ${u.id === unidadeInicial ? 'is-destaque' : ''}`} aria-label={`Fila de ${u.nome}`}>
+              <section key={u.id} className={`ct-kanban-col ${u.id === unidadeInicial ? 'is-destaque' : ''}`} aria-label={tr('Fila de {{nome}}', { nome: nomePadrao(u.nome) })}>
                 <header>
                   <i style={{ background: u.cor }} aria-hidden />
                   <span>
-                    <strong>{u.nome}</strong>
-                    <small>{u.empresa}</small>
+                    <strong>{nomePadrao(u.nome)}</strong>
+                    <small>{nomePadrao(u.empresa)}</small>
                   </span>
                   <em className={`ct-tag ${itens.length ? 'is-alerta' : ''}`}>{itens.length}</em>
                 </header>
                 {itens.length === 0 ? (
-                  <p className="ct-vazio">Ninguém esperando.</p>
+                  <p className="ct-vazio">{tr('Ninguém esperando.')}</p>
                 ) : (
                   <ul>
                     {itens.map((i) => (
@@ -861,8 +863,8 @@ function Filas({ vivo, unidadeInicial, onAbrirConversaAqui }: { vivo: Vivo; unid
                           </span>
                           <span className="ct-kanban-msg">{i.trecho}</span>
                           <span className="ct-kanban-pe">
-                            <small className={i.atendente ? '' : 'is-sem'}>{i.meu ? 'Com você' : i.atendente ? `Com ${i.atendente}` : 'Sem atendente'}</small>
-                            <span>{abrindo === i.contatoId ? 'Abrindo…' : 'Responder'}</span>
+                            <small className={i.atendente ? '' : 'is-sem'}>{i.meu ? tr('Com você') : i.atendente ? tr('Com {{nome}}', { nome: i.atendente }) : tr('Sem atendente')}</small>
+                            <span>{abrindo === i.contatoId ? tr('Abrindo…') : tr('Responder')}</span>
                           </span>
                         </button>
                       </li>

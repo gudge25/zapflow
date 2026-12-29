@@ -1,5 +1,6 @@
 import { MASCARA_DE_VALOR, valoresOcultos } from '../lib/valores';
 import React from 'react';
+import { tr } from '../i18n';
 import { Facebook, Globe, Handshake, Instagram, Link2, Mail, MessageSquare, Music2, Youtube } from 'lucide-react';
 
 export type ChannelId =
@@ -30,17 +31,17 @@ export function GoogleGlyph({ size = 16, strokeWidth = 2 }: { size?: number; str
 
 export const CHANNELS: Record<ChannelId, { label: string; short: string; tone: Tone; Icon: React.ComponentType<{ size?: number; strokeWidth?: number }> }> = {
   google_ads: { label: 'Google Ads', short: 'Google Ads', tone: 'azul', Icon: GoogleGlyph },
-  google_organic: { label: 'Google orgânico', short: 'Google', tone: 'menta', Icon: GoogleGlyph },
+  google_organic: { label: tr('Google orgânico'), short: 'Google', tone: 'menta', Icon: GoogleGlyph },
   meta_ads: { label: 'Meta Ads', short: 'Meta Ads', tone: 'lilas', Icon: Facebook },
   instagram: { label: 'Instagram', short: 'Instagram', tone: 'coral', Icon: Instagram },
   facebook: { label: 'Facebook', short: 'Facebook', tone: 'azul', Icon: Facebook },
   tiktok: { label: 'TikTok', short: 'TikTok', tone: 'neutro', Icon: Music2 },
   youtube: { label: 'YouTube', short: 'YouTube', tone: 'coral', Icon: Youtube },
-  referral: { label: 'Indicação', short: 'Indicação', tone: 'sol', Icon: Handshake },
+  referral: { label: tr('Indicação'), short: tr('Indicação'), tone: 'sol', Icon: Handshake },
   email: { label: 'E-mail', short: 'E-mail', tone: 'azul', Icon: Mail },
-  site: { label: 'Site', short: 'Site', tone: 'menta', Icon: Globe },
-  other: { label: 'Outras fontes', short: 'Outros', tone: 'neutro', Icon: Link2 },
-  direct: { label: 'Sem origem', short: 'Direto', tone: 'neutro', Icon: MessageSquare },
+  site: { label: tr('Site'), short: tr('Site'), tone: 'menta', Icon: Globe },
+  other: { label: tr('Outras fontes'), short: tr('Outros'), tone: 'neutro', Icon: Link2 },
+  direct: { label: tr('Sem origem'), short: tr('Direto'), tone: 'neutro', Icon: MessageSquare },
 };
 
 export function channelOf({ source = '', medium = '', gclid = '' }: { source?: string; medium?: string; gclid?: string }): ChannelId {
@@ -85,7 +86,7 @@ export function ChannelTag({ channel }: { channel: ChannelId }) {
 export const brl = (v: number, compact = false) =>
   valoresOcultos() ? MASCARA_DE_VALOR :
   compact && Math.abs(v) >= 10000
-    ? `R$ ${(v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mil`
+    ? tr('R$ {{valor}} mil', { valor: (v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) })
     : v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: v % 1 === 0 ? 0 : 2 });
 
 export const pct = (a: number, b: number) => (b > 0 ? Math.round((a / b) * 1000) / 10 : 0);
@@ -94,14 +95,14 @@ export function relTime(iso?: string | null) {
   if (!iso) return '—';
   const diff = Date.now() - new Date(iso).getTime();
   const min = Math.round(diff / 60000);
-  if (min < 1) return 'agora';
-  if (min < 60) return `${min} min`;
+  if (min < 1) return tr('agora');
+  if (min < 60) return tr('{{n}} min', { n: min });
   const h = Math.round(min / 60);
-  if (h < 24) return `${h} h`;
+  if (h < 24) return tr('{{n}} h', { n: h });
   const d = Math.round(h / 24);
-  if (d < 30) return `${d} d`;
+  if (d < 30) return tr('{{n}} d', { n: d });
   const mo = Math.round(d / 30);
-  return mo < 12 ? `${mo} m` : `${Math.round(mo / 12)} a`;
+  return mo < 12 ? tr('{{n}} m', { n: mo }) : tr('{{n}} a', { n: Math.round(mo / 12) });
 }
 
 export const initials = (name: string) =>

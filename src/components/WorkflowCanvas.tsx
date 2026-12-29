@@ -14,6 +14,8 @@ import {
 import '@xyflow/react/dist/style.css';
 import { Plus, Save, Sparkles } from 'lucide-react';
 import type { WorkflowItem } from '../types';
+import { tr } from '../i18n';
+import { nomePadrao } from '../lib/nomes-padrao';
 
 const KIND_VARS: Record<string, { border: string; bg: string }> = {
   trigger: { border: '#111318', bg: 'var(--pastel-menta-soft)' },
@@ -54,7 +56,12 @@ export function WorkflowCanvas({
   onSave: (nodes: Node[], edges: Edge[]) => Promise<void>;
 }) {
   const [nodes, setNodes, onNodesChange] = useNodesState<Node>(
-    (workflow.nodes || []).map((n: Node) => styleNode(n))
+    // O nome do bloco do fluxo de exemplo aparece no idioma da tela; o original fica guardado para salvar igual.
+    (workflow.nodes || []).map((n: Node) => {
+      const label = (n.data as any)?.label;
+      const mostrado = nomePadrao(label);
+      return styleNode({ ...n, data: { ...n.data, label: mostrado, ...(mostrado !== label ? { labelOriginal: label } : {}) } });
+    })
   );
   const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>(workflow.edges || []);
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
@@ -73,7 +80,7 @@ export function WorkflowCanvas({
       id,
       type: 'default',
       position: { x: 260 + Math.round(Math.random() * 220), y: 90 + Math.round(Math.random() * 200) },
-      data: { label, kind, config: 'Defina aqui a instrução deste bloco.' },
+      data: { label, kind, config: tr('Defina aqui a instrução deste bloco.') },
     });
     setNodes((nds) => [...nds, newNode]);
     setSelectedNodeId(id);
@@ -89,7 +96,13 @@ export function WorkflowCanvas({
   const handleSave = async () => {
     setSaving(true);
     try {
-      await onSave(nodes, edges);
+      // Bloco padrão com o nome traduzido e não editado volta ao nome original do banco.
+      const paraSalvar = nodes.map((n) => {
+        const { labelOriginal, ...data } = n.data as Record<string, unknown>;
+        if (typeof labelOriginal !== 'string') return n;
+        return { ...n, data: { ...data, label: data.label === nomePadrao(labelOriginal) ? labelOriginal : data.label } };
+      });
+      await onSave(paraSalvar, edges);
     } finally {
       setSaving(false);
     }
@@ -99,20 +112,20 @@ export function WorkflowCanvas({
     <div className={`fluxo-wrap ${selectedNode ? 'com-editor' : ''}`}>
       <div style={{ position: 'relative', height: '100%' }}>
         <div className="fluxo-barra">
-          <button className="btn" type="button" onClick={() => addNode('agent', 'Novo Agente IA')}>
-            <Plus size={15} /> Agente IA
+          <button className="btn" type="button" onClick={() => addNode('agent', tr('Novo Agente IA'))}>
+            <Plus size={15} /> {tr('Agente IA')}
           </button>
-          <button className="btn" type="button" onClick={() => addNode('pack', 'Consulta de Nicho')}>
-            <Sparkles size={15} /> Superpoder
+          <button className="btn" type="button" onClick={() => addNode('pack', tr('Consulta de Nicho'))}>
+            <Sparkles size={15} /> {tr('Superpoder')}
           </button>
-          <button className="btn" type="button" onClick={() => addNode('meeting', 'Agendar Meet')}>
-            <Plus size={15} /> Meet
+          <button className="btn" type="button" onClick={() => addNode('meeting', tr('Agendar Meet'))}>
+            <Plus size={15} /> {'Meet'}
           </button>
           <button className="btn" type="button" onClick={() => addNode('followup', 'Follow-up')}>
             <Plus size={15} /> Follow-up
           </button>
           <button className="btn btn-acao" type="button" disabled={saving} onClick={handleSave}>
-            <Save size={15} /> {saving ? 'Salvando...' : 'Salvar fluxograma'}
+            <Save size={15} /> {saving ? tr('Salvando...') : tr('Salvar fluxograma')}
           </button>
         </div>
 
@@ -136,13 +149,13 @@ export function WorkflowCanvas({
       {selectedNode && (
         <aside className="ficha-coluna">
           <div className="folha-titulo">
-            <span>Bloco selecionado</span>
+            <span>{tr('Bloco selecionado')}</span>
             <button className="btn btn-quieto" type="button" onClick={() => setSelectedNodeId(null)}>
-              Fechar
+              {tr('Fechar')}
             </button>
           </div>
           <div>
-            <label className="rotulo">Título do bloco</label>
+            <label className="rotulo">{tr('Título do bloco')}</label>
             <input
               className="input"
               value={String((selectedNode.data as any)?.label || '')}
@@ -150,22 +163,22 @@ export function WorkflowCanvas({
             />
           </div>
           <div>
-            <label className="rotulo">Papel no fluxo</label>
+            <label className="rotulo">{tr('Papel no fluxo')}</label>
             <select
               className="select"
               value={String((selectedNode.data as any)?.kind || 'agent')}
               onChange={(e) => updateSelected({ kind: e.target.value })}
             >
-              <option value="trigger">Gatilho WhatsApp</option>
-              <option value="dossier">Estudo / Dossiê</option>
-              <option value="agent">Agente IA</option>
-              <option value="pack">Superpoder de Nicho</option>
-              <option value="meeting">Agenda Google Meet</option>
-              <option value="followup">Follow-up / Marketing</option>
+              <option value="trigger">{tr('Gatilho WhatsApp')}</option>
+              <option value="dossier">{tr('Estudo / Dossiê')}</option>
+              <option value="agent">{tr('Agente IA')}</option>
+              <option value="pack">{tr('Superpoder de Nicho')}</option>
+              <option value="meeting">{tr('Agenda Google Meet')}</option>
+              <option value="followup">{tr('Follow-up / Marketing')}</option>
             </select>
           </div>
           <div>
-            <label className="rotulo">Instrução</label>
+            <label className="rotulo">{tr('Instrução')}</label>
             <textarea
               className="textarea"
               value={String((selectedNode.data as any)?.config || '')}
@@ -181,7 +194,7 @@ export function WorkflowCanvas({
               setSelectedNodeId(null);
             }}
           >
-            Remover bloco
+            {tr('Remover bloco')}
           </button>
         </aside>
       )}

@@ -3,11 +3,13 @@ import { Archive, ArchiveRestore, BriefcaseBusiness, Eye, Building2, Download, L
 import { Avatar, Distribuicao, Kpi, KpiGrade, Painel } from './ui/Kit';
 import { Desligamento } from './Desligamento';
 import { abrirUnidade, carregarEu, carregarRede, chamarRede, iniciarVerComo, useEu, useRede, type Empresa, type Unidade } from '../lib/rede';
-import { EquipeCargos, useCargos, type Cargo } from './EquipeCargos';
+import { EquipeCargos, textoDeCargo, useCargos, type Cargo } from './EquipeCargos';
 import { IconeCargo } from './IconeCargo';
 import { buscarCep, digitosDoCep, mascaraCep, podeTrocar, type EnderecoDoCep } from '../lib/cep';
 import { AuditoriaRede } from './AuditoriaRede';
 import { AssistentePadroes } from './ConexoesDaEmpresa';
+import { tr } from '../i18n';
+import { nomePadrao } from '../lib/nomes-padrao';
 
 type Props = { onToast: (msg: string) => void; secao: 'empresas' | 'pessoas' | 'cargos' | 'auditoria'; /** Dentro da unidade: só a equipe e a auditoria dela. */ soDaUnidade?: boolean };
 
@@ -41,7 +43,7 @@ function CamposUnidade({ v, set, unidades, comCopia }: { v: FormUnidade; set: (v
     const d = digitosDoCep(cep);
     if (d.length !== 8) return setCepAviso(null);
     if (doCep.current?.cep === d) return;
-    setCepAviso({ tipo: 'buscando', texto: 'Buscando o endereço…' });
+    setCepAviso({ tipo: 'buscando', texto: tr('Buscando o endereço…') });
     try {
       const e = await buscarCep(d);
       const antes = doCep.current;
@@ -54,32 +56,32 @@ function CamposUnidade({ v, set, unidades, comCopia }: { v: FormUnidade; set: (v
         cidade: e.cidade && podeTrocar(agora.cidade, antes?.cidade) ? e.cidade : agora.cidade,
         uf: e.uf && UFS.includes(e.uf) && podeTrocar(agora.uf, antes?.uf) ? e.uf : agora.uf,
       });
-      setCepAviso({ tipo: 'ok', texto: [e.cidade, e.uf].filter(Boolean).join(' / ') || 'CEP encontrado' });
+      setCepAviso({ tipo: 'ok', texto: [e.cidade, e.uf].filter(Boolean).join(' / ') || tr('CEP encontrado') });
     } catch (err) {
-      setCepAviso({ tipo: 'erro', texto: err instanceof Error ? err.message : 'Não achei esse CEP.' });
+      setCepAviso({ tipo: 'erro', texto: err instanceof Error ? err.message : tr('Não achei esse CEP.') });
     }
   }
   return (
     <div className="rede-form-grade">
       <label className="rede-campo rede-campo-3">
-        <span>Nome da unidade</span>
-        <input className="input" value={v.nome} placeholder="Ex.: Savassi" onChange={(e) => set({ ...v, nome: e.target.value })} />
+        <span>{tr('Nome da unidade')}</span>
+        <input className="input" value={v.nome} placeholder={tr('Ex.: Savassi')} onChange={(e) => set({ ...v, nome: e.target.value })} />
       </label>
       <label className="rede-campo">
-        <span>CEP</span>
+        <span>{tr('CEP')}</span>
         <input className="input mono" inputMode="numeric" autoComplete="postal-code" value={v.cep} placeholder="00000-000" onChange={(e) => mudarCep(e.target.value)} />
         {cepAviso && <small className={`cli360-cep-status ${cepAviso.tipo}`} aria-live="polite">{cepAviso.texto}</small>}
       </label>
       <label className="rede-campo rede-campo-largo">
-        <span>Endereço</span>
-        <input className="input" value={v.endereco} placeholder="Rua, número, bairro" onChange={(e) => set({ ...v, endereco: e.target.value })} />
+        <span>{tr('Endereço')}</span>
+        <input className="input" value={v.endereco} placeholder={tr('Rua, número, bairro')} onChange={(e) => set({ ...v, endereco: e.target.value })} />
       </label>
       <label className="rede-campo rede-campo-2">
-        <span>Cidade</span>
+        <span>{tr('Cidade')}</span>
         <input className="input" value={v.cidade} onChange={(e) => set({ ...v, cidade: e.target.value })} />
       </label>
       <label className="rede-campo">
-        <span>UF</span>
+        <span>{tr('UF')}</span>
         <select className="input" value={v.uf} onChange={(e) => set({ ...v, uf: e.target.value })}>
           <option value="">—</option>
           {UFS.map((u) => (
@@ -90,21 +92,21 @@ function CamposUnidade({ v, set, unidades, comCopia }: { v: FormUnidade; set: (v
         </select>
       </label>
       <label className="rede-campo">
-        <span>Raio (km)</span>
+        <span>{tr('Raio (km)')}</span>
         <input className="input mono" inputMode="decimal" value={v.raioKm} onChange={(e) => set({ ...v, raioKm: e.target.value })} />
       </label>
       {comCopia && unidades && (
         <label className="rede-campo rede-campo-largo">
-          <span>Começar com a configuração de</span>
+          <span>{tr('Começar com a configuração de')}</span>
           <select className="input" value={v.copiarDe} onChange={(e) => set({ ...v, copiarDe: e.target.value })}>
-            <option value="">Nada (unidade em branco)</option>
+            <option value="">{tr('Nada (unidade em branco)')}</option>
             {unidades.map((u) => (
               <option key={u.id} value={u.id}>
-                {u.nome}
+                {nomePadrao(u.nome)}
               </option>
             ))}
           </select>
-          <small>Copia perfil da empresa, etapas do funil, agentes, fluxos e modelos de documento. Senhas, tokens e conexões não são copiados.</small>
+          <small>{tr('Copia perfil da empresa, etapas do funil, agentes, fluxos e modelos de documento. Senhas, tokens e conexões não são copiados.')}</small>
         </label>
       )}
     </div>
@@ -135,7 +137,9 @@ export function RedeModule({ onToast, secao, soDaUnidade = false }: Props) {
 
   const todasUnidades = useMemo(() => rede.empresas.flatMap((e) => e.unidades), [rede.empresas]);
   const nomeDoAlvo = (a: Pessoa['acessos'][number]) =>
-    a.tipo === 'empresa' ? `${rede.empresas.find((e) => e.id === a.alvoId)?.nome || '?'} · todas as unidades` : todasUnidades.find((u) => u.id === a.alvoId)?.nome || '?';
+    a.tipo === 'empresa'
+      ? tr('{{empresa}} · todas as unidades', { empresa: nomePadrao(rede.empresas.find((e) => e.id === a.alvoId)?.nome) || '?' })
+      : nomePadrao(todasUnidades.find((u) => u.id === a.alvoId)?.nome) || '?';
 
   async function recarregarPessoas() {
     const r = await fetch(`/api/rede/pessoas${soDaUnidade ? '?escopo=unidade' : ''}`);
@@ -164,7 +168,7 @@ export function RedeModule({ onToast, secao, soDaUnidade = false }: Props) {
     }
   }
 
-  if (!rede.carregado || !eu.carregado) return <div className="pg-vazio">Carregando…</div>;
+  if (!rede.carregado || !eu.carregado) return <div className="pg-vazio">{tr('Carregando…')}</div>;
   // Gestor só oferece as unidades que gerencia; o dono oferece todas.
   // Dentro da unidade, a pessoa nova entra nesta unidade; o resto é na Central.
   const empresasParaAcesso = (
@@ -176,7 +180,7 @@ export function RedeModule({ onToast, secao, soDaUnidade = false }: Props) {
   const avisoErro = erro && (
     <div className="pg-erro" role="alert">
       <span>{erro}</span>
-      <button type="button" onClick={() => setErro('')} aria-label="Fechar aviso">
+      <button type="button" onClick={() => setErro('')} aria-label={tr('Fechar aviso')}>
         <X size={14} />
       </button>
     </div>
@@ -193,7 +197,7 @@ export function RedeModule({ onToast, secao, soDaUnidade = false }: Props) {
     const cobertas = new Set<string>();
     for (const p of pessoas.filter((x) => x.ativo && !x.dono))
       for (const a of p.acessos) {
-        const nomeC = cargoPorId(a.cargoId)?.nome || 'Sem cargo';
+        const nomeC = textoDeCargo(cargoPorId(a.cargoId)?.nome || '') || tr('Sem cargo');
         porCargo.set(nomeC, (porCargo.get(nomeC) || 0) + 1);
         if (a.tipo === 'empresa') rede.empresas.find((e) => e.id === a.alvoId)?.unidades.forEach((u) => cobertas.add(u.id));
         else cobertas.add(a.alvoId);
@@ -203,25 +207,25 @@ export function RedeModule({ onToast, secao, soDaUnidade = false }: Props) {
     return (
       <div className="pg-corpo">
         <KpiGrade min={190}>
-          <Kpi icon={UsersRound} destaque rotulo="Pessoas ativas" valor={ativas} sub={`${pessoas.length - ativas} desativada(s) · ${donos} dono(s)`} />
-          <Kpi icon={Building2} rotulo="Unidades com equipe" valor={`${cobertas.size}/${todasUnidades.filter((u) => u.status === 'ativa').length}`} meta={todasUnidades.length ? cobertas.size / Math.max(1, todasUnidades.filter((u) => u.status === 'ativa').length) : null} sub="têm pelo menos uma pessoa" />
-          <Kpi icon={BriefcaseBusiness} rotulo="Cargos em uso" valor={porCargo.size} sub={`${cargos.length} cargo(s) criados`} />
-          <Kpi icon={UserX} tom={semAcesso ? 'alerta' : 'ok'} rotulo="Sem acesso" valor={semAcesso} sub={semAcesso ? 'ativas, mas sem unidade' : 'todo mundo tem onde entrar'} />
+          <Kpi icon={UsersRound} destaque rotulo={tr('Pessoas ativas')} valor={ativas} sub={`${tr('{{count}} desativada(s)', { count: pessoas.length - ativas })} · ${tr('{{count}} dono(s)', { count: donos })}`} />
+          <Kpi icon={Building2} rotulo={tr('Unidades com equipe')} valor={`${cobertas.size}/${todasUnidades.filter((u) => u.status === 'ativa').length}`} meta={todasUnidades.length ? cobertas.size / Math.max(1, todasUnidades.filter((u) => u.status === 'ativa').length) : null} sub={tr('têm pelo menos uma pessoa')} />
+          <Kpi icon={BriefcaseBusiness} rotulo={tr('Cargos em uso')} valor={porCargo.size} sub={tr('{{count}} cargo(s) criados', { count: cargos.length })} />
+          <Kpi icon={UserX} tom={semAcesso ? 'alerta' : 'ok'} rotulo={tr('Sem acesso')} valor={semAcesso} sub={semAcesso ? tr('ativas, mas sem unidade') : tr('todo mundo tem onde entrar')} />
         </KpiGrade>
         {porCargo.size > 0 && (
-          <Painel icon={BriefcaseBusiness} titulo="Equipe por cargo" sub="Quantos acessos cada cargo tem na rede">
+          <Painel icon={BriefcaseBusiness} titulo={tr('Equipe por cargo')} sub={tr('Quantos acessos cada cargo tem na rede')}>
             <Distribuicao partes={[...porCargo.entries()].sort((a, b) => b[1] - a[1]).map(([rotulo, valor], i) => ({ rotulo, valor, tom: (['escuro', 'info', 'roxo', 'ok', 'sol', 'rosa', 'alerta'] as const)[i % 7] }))} />
           </Painel>
         )}
         <div className="pg-barra">
           <label className="pg-busca">
             <Search size={14} aria-hidden />
-            <input type="search" placeholder={`Buscar entre ${pessoas.length} ${pessoas.length === 1 ? 'pessoa' : 'pessoas'}`} value={busca} onChange={(e) => setBusca(e.target.value)} />
+            <input type="search" placeholder={tr('Buscar entre {{count}} pessoas', { count: pessoas.length })} value={busca} onChange={(e) => setBusca(e.target.value)} />
           </label>
-          <span className="pg-conta">{ativas} {ativas === 1 ? 'ativa' : 'ativas'}</span>
+          <span className="pg-conta">{tr('{{count}} ativas', { count: ativas })}</span>
           {!novaPessoa && (
             <button className="pg-btn is-primario" type="button" onClick={() => setNovaPessoa({ nome: '', email: '', senha: '', acessos: [] })}>
-              <UserPlus size={15} /> Nova pessoa
+              <UserPlus size={15} /> {tr('Nova pessoa')}
             </button>
           )}
         </div>
@@ -232,46 +236,46 @@ export function RedeModule({ onToast, secao, soDaUnidade = false }: Props) {
             className="pg-form"
             onSubmit={async (e) => {
               e.preventDefault();
-              const ok = await agir(() => chamarRede('/api/rede/pessoas', 'POST', novaPessoa), 'Pessoa criada. Passe o e-mail e a senha provisória para ela.');
+              const ok = await agir(() => chamarRede('/api/rede/pessoas', 'POST', novaPessoa), tr('Pessoa criada. Passe o e-mail e a senha provisória para ela.'));
               if (ok) {
                 setNovaPessoa(null);
                 recarregarPessoas();
               }
             }}
           >
-            <h3>Nova pessoa</h3>
+            <h3>{tr('Nova pessoa')}</h3>
             <div className="rede-form-grade">
               <label className="rede-campo">
-                <span>Nome</span>
+                <span>{tr('Nome')}</span>
                 <input className="input" autoFocus value={novaPessoa.nome} onChange={(e) => setNovaPessoa({ ...novaPessoa, nome: e.target.value })} />
               </label>
               <label className="rede-campo rede-campo-2">
-                <span>E-mail de login</span>
+                <span>{tr('E-mail de login')}</span>
                 <input className="input" type="email" value={novaPessoa.email} onChange={(e) => setNovaPessoa({ ...novaPessoa, email: e.target.value })} />
               </label>
               <label className="rede-campo">
-                <span>Senha provisória</span>
-                <input className="input mono" value={novaPessoa.senha} placeholder="8+ caracteres, letra e número" onChange={(e) => setNovaPessoa({ ...novaPessoa, senha: e.target.value })} />
+                <span>{tr('Senha provisória')}</span>
+                <input className="input mono" value={novaPessoa.senha} placeholder={tr('8+ caracteres, letra e número')} onChange={(e) => setNovaPessoa({ ...novaPessoa, senha: e.target.value })} />
               </label>
             </div>
             <EscolhaDeAcessos empresas={empresasParaAcesso} cargos={cargos} podeEmpresa={rede.dono} valor={novaPessoa.acessos} mudar={(acessos) => setNovaPessoa({ ...novaPessoa, acessos })} />
             <div className="pg-form-acoes">
               <button className="pg-btn" type="button" onClick={() => setNovaPessoa(null)}>
-                Cancelar
+                {tr('Cancelar')}
               </button>
               <button className="pg-btn is-primario" type="submit" disabled={ocupado}>
-                Criar pessoa
+                {tr('Criar pessoa')}
               </button>
             </div>
           </form>
         )}
 
-        <div className="pg-tabela" role="table" aria-label="Pessoas">
+        <div className="pg-tabela" role="table" aria-label={tr('Pessoas')}>
           <div className="pg-linha is-cabeca" role="row">
-            <span role="columnheader">Pessoa</span>
-            <span role="columnheader">Onde trabalha</span>
-            <span role="columnheader">Situação</span>
-            <span role="columnheader" className="pg-sr">Ações</span>
+            <span role="columnheader">{tr('Pessoa')}</span>
+            <span role="columnheader">{tr('Onde trabalha')}</span>
+            <span role="columnheader">{tr('Situação')}</span>
+            <span role="columnheader" className="pg-sr">{tr('Ações')}</span>
           </div>
           {lista.map((p) =>
             desligarDe === p.id ? (
@@ -291,21 +295,21 @@ export function RedeModule({ onToast, secao, soDaUnidade = false }: Props) {
                 className="pg-linha-edicao"
                 onSubmit={async (e) => {
                   e.preventDefault();
-                  const ok = await agir(() => chamarRede(`/api/rede/pessoas/${p.id}/acessos`, 'PUT', { acessos: acessosDe.acessos }), `Acessos de ${p.nome} salvos.`);
+                  const ok = await agir(() => chamarRede(`/api/rede/pessoas/${p.id}/acessos`, 'PUT', { acessos: acessosDe.acessos }), tr('Acessos de {{nome}} salvos.', { nome: p.nome }));
                   if (ok) {
                     setAcessosDe(null);
                     recarregarPessoas();
                   }
                 }}
               >
-                <strong>Acessos de {p.nome}</strong>
+                <strong>{tr('Acessos de {{nome}}', { nome: p.nome })}</strong>
                 <EscolhaDeAcessos empresas={empresasParaAcesso} cargos={cargos} podeEmpresa={rede.dono} valor={acessosDe.acessos} mudar={(acessos) => setAcessosDe({ id: p.id, acessos })} />
                 <div className="pg-form-acoes">
                   <button className="pg-btn" type="button" onClick={() => setAcessosDe(null)}>
-                    Cancelar
+                    {tr('Cancelar')}
                   </button>
                   <button className="pg-btn is-primario" type="submit" disabled={ocupado}>
-                    Salvar acessos
+                    {tr('Salvar acessos')}
                   </button>
                 </div>
               </form>
@@ -320,41 +324,41 @@ export function RedeModule({ onToast, secao, soDaUnidade = false }: Props) {
                 </span>
                 <span role="cell" className="pg-acessos">
                   {p.dono ? (
-                    <span className="pg-mudo">Toda a rede</span>
+                    <span className="pg-mudo">{tr('Toda a rede')}</span>
                   ) : p.acessos.length ? (
                     p.acessos.map((a) => {
                       const c = cargoPorId(a.cargoId);
                       return (
                         <span key={`${a.tipo}:${a.alvoId}`} className="pg-acesso">
                           {c && <IconeCargo icone={c.icone} cor={c.cor} tamanho={18} />}
-                          <b>{c?.nome || 'Sem cargo'}</b> <span>{nomeDoAlvo(a)}</span>
+                          <b>{textoDeCargo(c?.nome || '') || tr('Sem cargo')}</b> <span>{nomeDoAlvo(a)}</span>
                         </span>
                       );
                     })
                   ) : (
-                    <span className="pg-mudo">Sem acesso a nenhuma unidade</span>
+                    <span className="pg-mudo">{tr('Sem acesso a nenhuma unidade')}</span>
                   )}
                 </span>
                 <span role="cell">
-                  <span className={`pg-status ${p.dono ? 'is-dono' : p.ativo ? 'is-ok' : ''}`}>{p.dono ? 'Dono' : p.ativo ? 'Ativa' : 'Desativada'}</span>
+                  <span className={`pg-status ${p.dono ? 'is-dono' : p.ativo ? 'is-ok' : ''}`}>{p.dono ? tr('Dono') : p.ativo ? tr('Ativa') : tr('Desativada')}</span>
                 </span>
                 <span role="cell" className="pg-acoes">
                   {!p.dono && p.editavel && (
                     <>
                       {p.ativo && p.acessos.length > 0 && (
-                        <button className="pg-icone" type="button" title="Ver como esta pessoa (só leitura)" aria-label={`Ver como ${p.nome}`} disabled={ocupado} onClick={() => iniciarVerComo(p.id).catch((e) => setErro((e as Error).message))}>
+                        <button className="pg-icone" type="button" title={tr('Ver como esta pessoa (só leitura)')} aria-label={tr('Ver como {{nome}}', { nome: p.nome })} disabled={ocupado} onClick={() => iniciarVerComo(p.id).catch((e) => setErro((e as Error).message))}>
                           <Eye size={15} />
                         </button>
                       )}
                       <button className="pg-btn is-quieto" type="button" onClick={() => setAcessosDe({ id: p.id, acessos: p.acessos })}>
-                        Acessos
+                        {tr('Acessos')}
                       </button>
                       {p.ativo ? (
-                        <button className="pg-icone" type="button" title="Desligar (passa o que está com ela e tira o acesso)" aria-label={`Desligar ${p.nome}`} disabled={ocupado} onClick={() => setDesligarDe(p.id)}>
+                        <button className="pg-icone" type="button" title={tr('Desligar (passa o que está com ela e tira o acesso)')} aria-label={tr('Desligar {{nome}}', { nome: p.nome })} disabled={ocupado} onClick={() => setDesligarDe(p.id)}>
                           <UserX size={15} />
                         </button>
                       ) : (
-                        <button className="pg-icone" type="button" title="Reativar" aria-label={`Reativar ${p.nome}`} disabled={ocupado} onClick={async () => (await agir(() => chamarRede(`/api/rede/pessoas/${p.id}/reativar`, 'POST'), `${p.nome} foi reativada.`)) && recarregarPessoas()}>
+                        <button className="pg-icone" type="button" title={tr('Reativar')} aria-label={tr('Reativar {{nome}}', { nome: p.nome })} disabled={ocupado} onClick={async () => (await agir(() => chamarRede(`/api/rede/pessoas/${p.id}/reativar`, 'POST'), tr('{{nome}} foi reativada.', { nome: p.nome }))) && recarregarPessoas()}>
                           <UserCheck size={15} />
                         </button>
                       )}
@@ -364,7 +368,7 @@ export function RedeModule({ onToast, secao, soDaUnidade = false }: Props) {
               </div>
             )
           )}
-          {!lista.length && <div className="pg-vazio">Ninguém com esse nome.</div>}
+          {!lista.length && <div className="pg-vazio">{tr('Ninguém com esse nome.')}</div>}
         </div>
       </div>
     );
@@ -376,11 +380,11 @@ export function RedeModule({ onToast, secao, soDaUnidade = false }: Props) {
     <div className="pg-corpo">
       <div className="pg-barra">
         <span className="pg-conta">
-          {rede.empresas.length} {rede.empresas.length === 1 ? 'empresa' : 'empresas'} · {unidadesAtivas} {unidadesAtivas === 1 ? 'unidade ativa' : 'unidades ativas'}
+          {tr('{{count}} empresas', { count: rede.empresas.length })} · {tr('{{count}} unidades ativas', { count: unidadesAtivas })}
         </span>
         {!novaEmpresa && (
           <button className="pg-btn is-primario" type="button" data-guia="nova-empresa" onClick={() => setNovaEmpresa({ nome: '', segmento: '', cor: CORES[0], unidade: { ...unidadeVazia, nome: 'Matriz' } })}>
-            <Plus size={15} /> Nova empresa
+            <Plus size={15} /> {tr('Nova empresa')}
           </button>
         )}
       </div>
@@ -393,70 +397,70 @@ export function RedeModule({ onToast, secao, soDaUnidade = false }: Props) {
             e.preventDefault();
             const ok = await agir(
               () => chamarRede('/api/rede/empresas', 'POST', { nome: novaEmpresa.nome, segmento: novaEmpresa.segmento, cor: novaEmpresa.cor, unidade: corpoUnidade(novaEmpresa.unidade) }),
-              'Empresa criada.'
+              tr('Empresa criada.')
             );
             if (ok) setNovaEmpresa(null);
           }}
         >
-          <h3>Nova empresa</h3>
+          <h3>{tr('Nova empresa')}</h3>
           <div className="rede-form-grade">
             <label className="rede-campo">
-              <span>Nome da empresa</span>
+              <span>{tr('Nome da empresa')}</span>
               <input className="input" autoFocus value={novaEmpresa.nome} onChange={(e) => setNovaEmpresa({ ...novaEmpresa, nome: e.target.value })} />
             </label>
             <label className="rede-campo">
-              <span>Segmento</span>
-              <input className="input" value={novaEmpresa.segmento} placeholder="Ex.: Odontologia" onChange={(e) => setNovaEmpresa({ ...novaEmpresa, segmento: e.target.value })} />
+              <span>{tr('Segmento')}</span>
+              <input className="input" value={novaEmpresa.segmento} placeholder={tr('Ex.: Odontologia')} onChange={(e) => setNovaEmpresa({ ...novaEmpresa, segmento: e.target.value })} />
             </label>
             <div className="rede-campo rede-campo-largo">
-              <span>Cor no mapa</span>
+              <span>{tr('Cor no mapa')}</span>
               <Cores valor={novaEmpresa.cor} mudar={(cor) => setNovaEmpresa({ ...novaEmpresa, cor })} />
             </div>
           </div>
-          <h4>Primeira unidade</h4>
+          <h4>{tr('Primeira unidade')}</h4>
           <CamposUnidade v={novaEmpresa.unidade} set={(u) => setNovaEmpresa({ ...novaEmpresa, unidade: u })} />
           <div className="pg-form-acoes">
             <button className="pg-btn" type="button" onClick={() => setNovaEmpresa(null)}>
-              Cancelar
+              {tr('Cancelar')}
             </button>
             <button className="pg-btn is-primario" type="submit" disabled={ocupado}>
-              Criar empresa
+              {tr('Criar empresa')}
             </button>
           </div>
         </form>
       )}
 
       {rede.empresas.map((emp: Empresa) => (
-        <section key={emp.id} className="pg-grupo" aria-label={emp.nome}>
+        <section key={emp.id} className="pg-grupo" aria-label={nomePadrao(emp.nome)}>
           {editandoEmpresa?.id === emp.id ? (
             <form
               className="pg-form is-embutido"
               onSubmit={async (e) => {
                 e.preventDefault();
-                const ok = await agir(() => chamarRede(`/api/rede/empresas/${emp.id}`, 'PATCH', editandoEmpresa), 'Empresa atualizada.');
+                const ok = await agir(() => chamarRede(`/api/rede/empresas/${emp.id}`, 'PATCH', editandoEmpresa), tr('Empresa atualizada.'));
                 if (ok) setEditandoEmpresa(null);
               }}
             >
               <div className="rede-form-grade">
                 <label className="rede-campo">
-                  <span>Nome</span>
+                  <span>{tr('Nome')}</span>
                   <input className="input" value={editandoEmpresa.nome} onChange={(e) => setEditandoEmpresa({ ...editandoEmpresa, nome: e.target.value })} />
                 </label>
                 <label className="rede-campo">
-                  <span>Segmento</span>
+                  <span>{tr('Segmento')}</span>
                   <input className="input" value={editandoEmpresa.segmento} onChange={(e) => setEditandoEmpresa({ ...editandoEmpresa, segmento: e.target.value })} />
                 </label>
                 <div className="rede-campo rede-campo-largo">
-                  <span>Cor no mapa</span>
+                  <span>{tr('Cor no mapa')}</span>
                   <Cores valor={editandoEmpresa.cor} mudar={(cor) => setEditandoEmpresa({ ...editandoEmpresa, cor })} />
                 </div>
               </div>
               <div className="pg-form-acoes">
                 <button className="pg-btn" type="button" onClick={() => setEditandoEmpresa(null)}>
-                  Cancelar
+                  {tr('Cancelar')}
                 </button>
                 <button className="pg-btn is-primario" type="submit" disabled={ocupado}>
-                  Salvar
+                  {tr('Salvar')}
                 </button>
               </div>
             </form>
@@ -464,14 +468,14 @@ export function RedeModule({ onToast, secao, soDaUnidade = false }: Props) {
             <header className="pg-grupo-topo">
               <i className="pg-cor" style={{ background: emp.cor }} aria-hidden />
               <div>
-                <h2>{emp.nome}</h2>
+                <h2>{nomePadrao(emp.nome)}</h2>
                 <small>
                   {emp.segmento ? `${emp.segmento} · ` : ''}
-                  {emp.unidades.length} {emp.unidades.length === 1 ? 'unidade' : 'unidades'}
+                  {tr('{{count}} unidades', { count: emp.unidades.length })}
                 </small>
               </div>
               <button className="pg-btn is-quieto" type="button" onClick={() => setEditandoEmpresa({ id: emp.id, nome: emp.nome, segmento: emp.segmento, cor: emp.cor })}>
-                <Pencil size={14} /> Editar
+                <Pencil size={14} /> {tr('Editar')}
               </button>
               <button
                 className="pg-btn"
@@ -482,17 +486,17 @@ export function RedeModule({ onToast, secao, soDaUnidade = false }: Props) {
                   setFormUnidade({ ...unidadeVazia, copiarDe: rede.unidadeAtual?.id || '' });
                 }}
               >
-                <Plus size={14} /> Unidade
+                <Plus size={14} /> {tr('Unidade')}
               </button>
             </header>
           )}
 
-          <div className="pg-tabela is-unidades" role="table" aria-label={`Unidades de ${emp.nome}`}>
+          <div className="pg-tabela is-unidades" role="table" aria-label={tr('Unidades de {{empresa}}', { empresa: nomePadrao(emp.nome) })}>
             <div className="pg-linha is-cabeca" role="row">
-              <span role="columnheader">Unidade</span>
-              <span role="columnheader">Endereço</span>
-              <span role="columnheader">Raio</span>
-              <span role="columnheader" className="pg-sr">Ações</span>
+              <span role="columnheader">{tr('Unidade')}</span>
+              <span role="columnheader">{tr('Endereço')}</span>
+              <span role="columnheader">{tr('Raio')}</span>
+              <span role="columnheader" className="pg-sr">{tr('Ações')}</span>
             </div>
             {emp.unidades.map((u) =>
               editando?.id === u.id ? (
@@ -501,58 +505,58 @@ export function RedeModule({ onToast, secao, soDaUnidade = false }: Props) {
                   className="pg-linha-edicao"
                   onSubmit={async (e) => {
                     e.preventDefault();
-                    const ok = await agir(() => chamarRede(`/api/rede/unidades/${u.id}`, 'PATCH', corpoUnidade(editando.v)), 'Unidade atualizada.');
+                    const ok = await agir(() => chamarRede(`/api/rede/unidades/${u.id}`, 'PATCH', corpoUnidade(editando.v)), tr('Unidade atualizada.'));
                     if (ok) setEditando(null);
                   }}
                 >
                   <CamposUnidade v={editando.v} set={(v) => setEditando({ id: u.id, v })} />
                   <div className="pg-form-acoes">
                     <button className="pg-btn" type="button" onClick={() => setEditando(null)}>
-                      Cancelar
+                      {tr('Cancelar')}
                     </button>
                     <button className="pg-btn is-primario" type="submit" disabled={ocupado}>
-                      Salvar
+                      {tr('Salvar')}
                     </button>
                   </div>
                 </form>
               ) : (
                 <div key={u.id} className={`pg-linha ${u.status === 'arquivada' ? 'is-apagada' : ''}`} role="row">
                   <span role="cell" className="pg-unidade">
-                    <strong>{u.nome}</strong>
-                    {u.principal && <span className="pg-etiqueta" title="O banco de sempre do ZapFlow. O WhatsApp por QR fica nesta unidade.">principal</span>}
-                    {u.id === rede.unidadeAtual?.id && <span className="pg-etiqueta is-verde">aberta agora</span>}
-                    {u.status === 'arquivada' && <span className="pg-etiqueta">arquivada</span>}
+                    <strong>{nomePadrao(u.nome)}</strong>
+                    {u.principal && <span className="pg-etiqueta" title={tr('O banco de sempre do ZapFlow. O WhatsApp por QR fica nesta unidade.')}>{tr('principal')}</span>}
+                    {u.id === rede.unidadeAtual?.id && <span className="pg-etiqueta is-verde">{tr('aberta agora')}</span>}
+                    {u.status === 'arquivada' && <span className="pg-etiqueta">{tr('arquivada')}</span>}
                   </span>
                   <span role="cell" className="pg-mudo">
-                    {[u.endereco, [u.cidade, u.uf].filter(Boolean).join('/')].filter(Boolean).join(' · ') || 'Sem endereço'}
+                    {[u.endereco, [u.cidade, u.uf].filter(Boolean).join('/')].filter(Boolean).join(' · ') || tr('Sem endereço')}
                     {u.cep && <span className="mono"> · {u.cep.replace(/^(\d{5})(\d{3})$/, '$1-$2')}</span>}
                   </span>
                   <span role="cell" className="pg-mudo num">{u.raioKm ? `${u.raioKm.toLocaleString('pt-BR')} km` : '—'}</span>
                   <span role="cell" className="pg-acoes">
                     {u.status === 'ativa' && u.id !== rede.unidadeAtual?.id && (
                       <button className="pg-btn is-quieto" type="button" disabled={ocupado} onClick={() => abrirUnidade(u.id).catch((e) => setErro(e.message))}>
-                        <LogIn size={14} /> Entrar
+                        <LogIn size={14} /> {tr('Entrar')}
                       </button>
                     )}
                     <button
                       className="pg-icone"
                       type="button"
-                      aria-label={`Editar ${u.nome}`}
-                      title="Editar"
+                      aria-label={tr('Editar {{nome}}', { nome: nomePadrao(u.nome) })}
+                      title={tr('Editar')}
                       onClick={() => setEditando({ id: u.id, v: { nome: u.nome, cep: u.cep, endereco: u.endereco, cidade: u.cidade, uf: u.uf, raioKm: String(u.raioKm), copiarDe: '' } })}
                     >
                       <Pencil size={15} />
                     </button>
-                    <a className="pg-icone" href={`/api/rede/unidades/${u.id}/exportar`} aria-label={`Baixar os dados de ${u.nome}`} title="Baixar o banco desta unidade (backup / LGPD)">
+                    <a className="pg-icone" href={`/api/rede/unidades/${u.id}/exportar`} aria-label={tr('Baixar os dados de {{nome}}', { nome: nomePadrao(u.nome) })} title={tr('Baixar o banco desta unidade (backup / LGPD)')}>
                       <Download size={15} />
                     </a>
                     {!u.principal &&
                       (u.status === 'ativa' ? (
-                        <button className="pg-icone" type="button" aria-label={`Arquivar ${u.nome}`} title="Arquivar: ninguém entra mais, e nada é apagado" disabled={ocupado} onClick={() => agir(() => chamarRede(`/api/rede/unidades/${u.id}/arquivar`, 'POST'), `${u.nome} arquivada.`)}>
+                        <button className="pg-icone" type="button" aria-label={tr('Arquivar {{nome}}', { nome: nomePadrao(u.nome) })} title={tr('Arquivar: ninguém entra mais, e nada é apagado')} disabled={ocupado} onClick={() => agir(() => chamarRede(`/api/rede/unidades/${u.id}/arquivar`, 'POST'), tr('{{nome}} arquivada.', { nome: nomePadrao(u.nome) }))}>
                           <Archive size={15} />
                         </button>
                       ) : (
-                        <button className="pg-icone" type="button" aria-label={`Reativar ${u.nome}`} title="Reativar" disabled={ocupado} onClick={() => agir(() => chamarRede(`/api/rede/unidades/${u.id}/reativar`, 'POST'), `${u.nome} reativada.`)}>
+                        <button className="pg-icone" type="button" aria-label={tr('Reativar {{nome}}', { nome: nomePadrao(u.nome) })} title={tr('Reativar')} disabled={ocupado} onClick={() => agir(() => chamarRede(`/api/rede/unidades/${u.id}/reativar`, 'POST'), tr('{{nome}} reativada.', { nome: nomePadrao(u.nome) }))}>
                           <ArchiveRestore size={15} />
                         </button>
                       ))}
@@ -568,20 +572,20 @@ export function RedeModule({ onToast, secao, soDaUnidade = false }: Props) {
               onSubmit={async (e) => {
                 e.preventDefault();
                 const ativasAntes = emp.unidades.filter((u) => u.status === 'ativa');
-                const ok = await agir(() => chamarRede('/api/rede/unidades', 'POST', { empresaId: emp.id, ...corpoUnidade(formUnidade), copiarDe: formUnidade.copiarDe || undefined }), 'Unidade criada.');
+                const ok = await agir(() => chamarRede('/api/rede/unidades', 'POST', { empresaId: emp.id, ...corpoUnidade(formUnidade), copiarDe: formUnidade.copiarDe || undefined }), tr('Unidade criada.'));
                 if (ok) setNovaUnidadeEm('');
                 // 2ª unidade: o assistente mostra o que vira padrão da empresa (R2).
                 if (ok && ativasAntes.length === 1) setAssistente({ empresaId: emp.id, empresaNome: emp.nome, origemId: formUnidade.copiarDe || ativasAntes[0].id });
               }}
             >
-              <h3>Nova unidade em {emp.nome}</h3>
+              <h3>{tr('Nova unidade em {{empresa}}', { empresa: nomePadrao(emp.nome) })}</h3>
               <CamposUnidade v={formUnidade} set={setFormUnidade} unidades={todasUnidades.filter((u) => u.status === 'ativa')} comCopia />
               <div className="pg-form-acoes">
                 <button className="pg-btn" type="button" onClick={() => setNovaUnidadeEm('')}>
-                  Cancelar
+                  {tr('Cancelar')}
                 </button>
                 <button className="pg-btn is-primario" type="submit" disabled={ocupado}>
-                  Criar unidade
+                  {tr('Criar unidade')}
                 </button>
               </div>
             </form>
@@ -603,7 +607,7 @@ export function RedeModule({ onToast, secao, soDaUnidade = false }: Props) {
 
 function Cores({ valor, mudar }: { valor: string; mudar: (c: string) => void }) {
   return (
-    <div className="rede-cores" role="radiogroup" aria-label="Cor">
+    <div className="rede-cores" role="radiogroup" aria-label={tr('Cor')}>
       {CORES.map((c) => (
         <button key={c} type="button" role="radio" aria-checked={valor === c} aria-label={c} className={`rede-cor ${valor === c ? 'on' : ''}`} style={{ background: c }} onClick={() => mudar(c)} />
       ))}
@@ -635,12 +639,12 @@ function EscolhaDeAcessos({
     const a = achar(tipo, id);
     if (!a) return null;
     return (
-      <select className="input rede-cargo-select" aria-label={`Cargo em ${nome}`} value={a.cargoId || ''} onChange={(e) => trocarCargo(tipo, id, e.target.value)}>
-        {!a.cargoId && <option value="">Escolha o cargo</option>}
+      <select className="input rede-cargo-select" aria-label={tr('Cargo em {{nome}}', { nome })} value={a.cargoId || ''} onChange={(e) => trocarCargo(tipo, id, e.target.value)}>
+        {!a.cargoId && <option value="">{tr('Escolha o cargo')}</option>}
         {cargosDe(tipo, id).map((c) => (
           <option key={c.id} value={c.id}>
-            {c.nome}
-            {c.empresaId ? ' · desta empresa' : ''}
+            {textoDeCargo(c.nome)}
+            {c.empresaId ? ` · ${tr('desta empresa')}` : ''}
           </option>
         ))}
       </select>
@@ -648,7 +652,7 @@ function EscolhaDeAcessos({
   };
   return (
     <fieldset className="rede-acessos">
-      <legend>Onde trabalha e com qual cargo</legend>
+      <legend>{tr('Onde trabalha e com qual cargo')}</legend>
       {empresas.map((e) => (
         <div key={e.id} className="rede-acessos-empresa">
           {podeEmpresa ? (
@@ -656,13 +660,13 @@ function EscolhaDeAcessos({
               <label className="rede-check">
                 <input type="checkbox" checked={Boolean(achar('empresa', e.id))} onChange={() => alternar('empresa', e.id)} />
                 <span>
-                  <strong>{e.nome}</strong> · todas as unidades, inclusive as que forem criadas depois
+                  <strong>{nomePadrao(e.nome)}</strong> · {tr('todas as unidades, inclusive as que forem criadas depois')}
                 </span>
               </label>
-              {escolhaDeCargo('empresa', e.id, e.nome)}
+              {escolhaDeCargo('empresa', e.id, nomePadrao(e.nome))}
             </div>
           ) : (
-            <strong className="rede-acessos-titulo">{e.nome}</strong>
+            <strong className="rede-acessos-titulo">{nomePadrao(e.nome)}</strong>
           )}
           {!achar('empresa', e.id) && (
             <div className="rede-acessos-unidades">
@@ -672,9 +676,9 @@ function EscolhaDeAcessos({
                   <div key={u.id} className="rede-acesso-linha">
                     <label className="rede-check">
                       <input type="checkbox" checked={Boolean(achar('unidade', u.id))} onChange={() => alternar('unidade', u.id)} />
-                      <span>{u.nome}</span>
+                      <span>{nomePadrao(u.nome)}</span>
                     </label>
-                    {escolhaDeCargo('unidade', u.id, u.nome)}
+                    {escolhaDeCargo('unidade', u.id, nomePadrao(u.nome))}
                   </div>
                 ))}
             </div>

@@ -4,12 +4,14 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, MessageCircle, Bot, AlertTriangle } from 'lucide-react';
 import type { BootstrapData } from '../types';
 import { useRede } from '../lib/rede';
+import { tr, dateLocale } from '../i18n';
+import { nomePadrao } from '../lib/nomes-padrao';
 
 export type AbaSala = 'mapa' | 'planta';
 
 const brl = (v: number) =>
   v >= 100000
-    ? `R$ ${(v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 0 })} mil`
+    ? tr('R$ {{valor}} mil', { valor: (v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 0 }) })
     : `R$ ${Math.round(v).toLocaleString('pt-BR')}`;
 
 const semMovimento = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -46,7 +48,7 @@ function Relogio() {
     const t = window.setInterval(() => setAgora(new Date()), 1000);
     return () => window.clearInterval(t);
   }, []);
-  return <time className="op-relogio">{agora.toLocaleTimeString('pt-BR')}</time>;
+  return <time className="op-relogio">{agora.toLocaleTimeString(dateLocale())}</time>;
 }
 
 function Numero({ rotulo, valor, formato, sub, alerta, serie, onClick, atraso }: {
@@ -98,11 +100,11 @@ export function OperacaoFachada({
 }) {
   const rede = useRede();
   const perfil = data.companyProfile;
-  const nome = (perfil?.companyName || rede.empresaAtual?.nome || 'Sua empresa').trim();
+  const nome = (perfil?.companyName || nomePadrao(rede.empresaAtual?.nome) || tr('Sua empresa')).trim();
   const iniciais = nome.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]).join('').toUpperCase() || 'Z';
   const un = rede.unidadeAtual;
   const ondeFica = un?.cidade ? `${un.cidade}${un.uf ? `/${un.uf}` : ''}` : '';
-  const linha = [perfil?.segment, un?.nome, ondeFica, perfil?.businessHours].filter(Boolean).join(' · ');
+  const linha = [perfil?.segment, nomePadrao(un?.nome), ondeFica, perfil?.businessHours].filter(Boolean).join(' · ');
   const um = data.unifiedMetrics;
   const wa = data.whatsapp?.status === 'connected';
   const aguardando = um?.conversations.awaitingReplyCount ?? 0;
@@ -121,60 +123,60 @@ export function OperacaoFachada({
           <h2 className="op-nome">{nome}</h2>
           {linha && <p className="op-linha">{linha}</p>}
         </div>
-        <ul className="op-estado" aria-label="Estado agora">
+        <ul className="op-estado" aria-label={tr('Estado agora')}>
           <li className="op-estado-vivo">
-            <i aria-hidden /> Ao vivo <Relogio />
+            <i aria-hidden /> {tr('Ao vivo')} <Relogio />
           </li>
           <li>
-            <button type="button" className={wa ? '' : 'is-ruim'} onClick={() => onIr('connections')} title="Abrir conexões">
-              <MessageCircle size={13} aria-hidden /> {wa ? 'WhatsApp conectado' : 'WhatsApp desconectado'}
+            <button type="button" className={wa ? '' : 'is-ruim'} onClick={() => onIr('connections')} title={tr('Abrir conexões')}>
+              <MessageCircle size={13} aria-hidden /> {wa ? tr('WhatsApp conectado') : tr('WhatsApp desconectado')}
             </button>
           </li>
           <li>
-            <Bot size={13} aria-hidden /> {agentesAtivos} de {totalAgentes} {totalAgentes === 1 ? 'agente ativo' : 'agentes ativos'}
+            <Bot size={13} aria-hidden /> {tr('{{ativos}} de {{count}} agentes ativos', { ativos: agentesAtivos, count: totalAgentes })}
           </li>
           {alertas > 0 && (
             <li className="is-atencao">
-              <AlertTriangle size={13} aria-hidden /> {alertas} {alertas === 1 ? 'alerta' : 'alertas'}
+              <AlertTriangle size={13} aria-hidden /> {tr('{{count}} alertas', { count: alertas })}
             </li>
           )}
         </ul>
       </div>
 
       {aba === 'planta' && temMapa ? (
-        <nav className="op-trilha" aria-label="Onde você está">
+        <nav className="op-trilha" aria-label={tr('Onde você está')}>
           <button type="button" onClick={onVoltarAoMapa}>
-            <ArrowLeft size={14} /> Mapa
+            <ArrowLeft size={14} /> {tr('Mapa')}
           </button>
           <span aria-hidden>/</span>
-          <strong>Dentro da {nome}</strong>
+          <strong>{tr('Dentro da {{nome}}', { nome })}</strong>
         </nav>
       ) : (
         <div className="op-numeros">
           <Numero
             atraso={0}
-            rotulo="Fechado até hoje"
+            rotulo={tr('Fechado até hoje')}
             valor={um?.commercial.closedDealsValueBrl ?? 0}
             formato={brl}
-            sub={<>{um?.commercial.closedDealsCount ?? 0} vendas{conv != null ? <> · <b>{Math.round(conv)}%</b> de conversão</> : null}</>}
+            sub={<>{tr('{{count}} vendas', { count: um?.commercial.closedDealsCount ?? 0 })}{conv != null ? <> · <b>{Math.round(conv)}%</b> {tr('de conversão')}</> : null}</>}
           />
-          <Numero atraso={0} rotulo="Em negociação" valor={um?.commercial.negotiationValueBrl ?? 0} formato={brl} sub={<>{um?.commercial.negotiationCount ?? 0} conversas abertas</>} onClick={() => onIr('kanban')} />
+          <Numero atraso={0} rotulo={tr('Em negociação')} valor={um?.commercial.negotiationValueBrl ?? 0} formato={brl} sub={tr('{{count}} conversas abertas', { count: um?.commercial.negotiationCount ?? 0 })} onClick={() => onIr('kanban')} />
           <Numero
             atraso={0}
-            rotulo="Esperando resposta"
+            rotulo={tr('Esperando resposta')}
             valor={aguardando}
             formato={(n) => String(Math.round(n))}
-            sub={aguardando > 0 ? 'responder agora →' : 'ninguém esperando'}
+            sub={aguardando > 0 ? tr('responder agora →') : tr('ninguém esperando')}
             alerta={aguardando > 0}
             onClick={() => onIr('inbox')}
           />
-          <Numero atraso={0} rotulo="Pedidos rodando" valor={um?.orders.activeCount ?? 0} formato={(n) => String(Math.round(n))} sub={<>{um?.orders.todayCount ?? 0} entraram hoje</>} onClick={() => onIr('kanban')} />
+          <Numero atraso={0} rotulo={tr('Pedidos rodando')} valor={um?.orders.activeCount ?? 0} formato={(n) => String(Math.round(n))} sub={tr('{{count}} entraram hoje', { count: um?.orders.todayCount ?? 0 })} onClick={() => onIr('kanban')} />
           <Numero
             atraso={0}
-            rotulo="Entrou no caixa · 7 dias"
+            rotulo={tr('Entrou no caixa · 7 dias')}
             valor={recebido7}
             formato={brl}
-            sub={recebido7 > 0 ? `hoje ${brl(serie[serie.length - 1] || 0)}` : 'nada recebido na semana'}
+            sub={recebido7 > 0 ? tr('hoje {{valor}}', { valor: brl(serie[serie.length - 1] || 0) }) : tr('nada recebido na semana')}
             serie={serie.some((v) => v > 0) ? serie : undefined}
             onClick={() => onIr('cash')}
           />

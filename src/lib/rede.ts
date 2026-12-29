@@ -1,6 +1,7 @@
 // Estado da rede (empresas, unidades e a unidade aberta agora), compartilhado
 // entre o seletor da barra lateral e a tela Rede.
 import { useSyncExternalStore } from 'react';
+import { tr } from '../i18n';
 import { definirValoresOcultos } from './valores';
 import { guardarUnidadeDaAba } from './unidade-da-aba';
 
@@ -50,7 +51,7 @@ function publicar(novo: EstadoRede) {
 
 export async function carregarRede(): Promise<EstadoRede> {
   const r = await fetch('/api/rede');
-  if (!r.ok) throw new Error('Não foi possível carregar a rede.');
+  if (!r.ok) throw new Error(tr('Não foi possível carregar a rede.'));
   const j = await r.json();
   // Esta aba fica nesta unidade, mesmo que outra aba troque (ver lib/unidade-da-aba).
   guardarUnidadeDaAba(j.unidadeAtual?.id);
@@ -78,7 +79,7 @@ export async function abrirUnidade(unidadeId: string, aba?: string) {
   });
   if (!r.ok) {
     const j = await r.json().catch(() => ({}));
-    throw new Error(j.error || 'Não foi possível abrir a unidade.');
+    throw new Error(j.error || tr('Não foi possível abrir a unidade.'));
   }
   guardarUnidadeDaAba(unidadeId);
   // Abrir uma unidade é entrar no ambiente dela (e não na Central nem na escolha).
@@ -100,7 +101,7 @@ const CHAVE_VOLTA_VER_COMO = 'zf-ver-como-volta';
 export async function iniciarVerComo(userId: string) {
   const r = await fetch('/api/rede/ver-como', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId }) });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error || 'Não foi possível ver como essa pessoa.');
+  if (!r.ok) throw new Error(j.error || tr('Não foi possível ver como essa pessoa.'));
   try {
     sessionStorage.setItem(CHAVE_VOLTA_VER_COMO, JSON.stringify({ entrada: entradaDaSessao(), url: window.location.href }));
   } catch {}
@@ -190,7 +191,7 @@ export async function chamarRede<T = any>(caminho: string, metodo: 'POST' | 'PAT
     body: corpo === undefined ? undefined : JSON.stringify(corpo),
   });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error || 'Não foi possível salvar.');
+  if (!r.ok) throw new Error(j.error || tr('Não foi possível salvar.'));
   return j as T;
 }
 
@@ -248,7 +249,7 @@ const ouvintesEu = new Set<() => void>();
 
 export async function carregarEu(): Promise<EstadoEu> {
   const r = await fetch('/api/rede/eu');
-  if (!r.ok) throw new Error('Não foi possível carregar suas permissões.');
+  if (!r.ok) throw new Error(tr('Não foi possível carregar suas permissões.'));
   const j = await r.json();
   eu = { carregado: true, dono: j.dono, pessoa: j.pessoa, permissoes: j.permissoes, alcance: j.alcance || {}, verComo: j.verComo || null, gerenciaEquipe: j.gerenciaEquipe, verAuditoria: j.verAuditoria, unidadesGeridas: j.unidadesGeridas || [], catalogo: j.catalogo };
   definirValoresOcultos(!eu.dono && eu.permissoes?.verValores === false);

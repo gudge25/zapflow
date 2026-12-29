@@ -3,6 +3,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowRight, ArrowUpDown, RefreshCw, Search } from 'lucide-react';
 import { abrirConversaNaUnidade, abrirUnidade, chamarRede } from '../lib/rede';
+import { tr } from '../i18n';
+import { nomePadrao } from '../lib/nomes-padrao';
 
 type Alerta = { tipo: 'whatsapp' | 'espera' | 'fila' | 'meta'; texto: string };
 export type LinhaPlacar = {
@@ -57,17 +59,17 @@ const brl = (v: number) =>
       ? `R$ ${(v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 0 })} mil`
       : v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
 const num = (v: number) => v.toLocaleString('pt-BR');
-const ROTULO_PERIODO: Record<Periodo, string> = { hoje: 'hoje', '7d': 'em 7 dias', '30d': 'em 30 dias' };
+const ROTULO_PERIODO: Record<Periodo, string> = { hoje: tr('hoje'), '7d': tr('em 7 dias'), '30d': tr('em 30 dias') };
 
 export function espera(desde: string | null, agora: number) {
   if (!desde) return '';
   const m = Math.max(0, Math.round((agora - Date.parse(desde)) / 60000));
-  if (m < 1) return 'agora';
+  if (m < 1) return tr('agora');
   if (m < 60) return `${m} min`;
   const h = Math.floor(m / 60);
   if (h < 24) return `${h}h${String(m % 60).padStart(2, '0')}`;
   const d = Math.floor(h / 24);
-  return `${d} dia${d > 1 ? 's' : ''}`;
+  return tr('{{count}} dias', { count: d });
 }
 export const urgencia = (desde: string | null, agora: number) => {
   if (!desde) return '';
@@ -84,7 +86,7 @@ function minutos(m: number | null) {
 async function pegar<T>(url: string): Promise<T> {
   const r = await fetch(url);
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error || 'Não foi possível carregar.');
+  if (!r.ok) throw new Error(j.error || tr('Não foi possível carregar.'));
   return j as T;
 }
 
@@ -170,7 +172,7 @@ export function PlacarRede({ onVerFila, onAbrirAqui, extra }: { onVerFila: (unid
         whatsapp: { total: soma((l) => l.whatsapp.total), conectados: soma((l) => l.whatsapp.conectados) },
         meta: algum((l) => l.meta),
         podeMeta: false,
-        alertas: comProblema ? [{ tipo: 'fila', texto: `${comProblema} de ${us.length} ${us.length === 1 ? 'unidade pede' : 'unidades pedem'} atenção` }] : [],
+        alertas: comProblema ? [{ tipo: 'fila', texto: tr('{{n}} de {{count}} unidades pedem atenção', { n: comProblema, count: us.length }) }] : [],
         grupo: { unidades: us.length, comProblema },
       };
     });
@@ -192,7 +194,7 @@ export function PlacarRede({ onVerFila, onAbrirAqui, extra }: { onVerFila: (unid
   }, [por, porEmpresa, doFiltro, ordem, agora]);
 
   if (erro && !linhas) return <div className="pg-erro">{erro}</div>;
-  if (!linhas) return <div className="pg-vazio">Lendo as unidades…</div>;
+  if (!linhas) return <div className="pg-vazio">{tr('Lendo as unidades…')}</div>;
 
   const t = doFiltro.reduce(
     (s, l) => ({
@@ -218,7 +220,7 @@ export function PlacarRede({ onVerFila, onAbrirAqui, extra }: { onVerFila: (unid
   return (
     <>
       <div className="pg-barra">
-        <div className="pg-seg" role="radiogroup" aria-label="Período">
+        <div className="pg-seg" role="radiogroup" aria-label={tr('Período')}>
           {(['hoje', '7d', '30d'] as Periodo[]).map((p) => (
             <button
               key={p}
@@ -231,33 +233,33 @@ export function PlacarRede({ onVerFila, onAbrirAqui, extra }: { onVerFila: (unid
                 setPeriodo(p);
               }}
             >
-              {p === 'hoje' ? 'Hoje' : p === '7d' ? '7 dias' : '30 dias'}
+              {p === 'hoje' ? tr('Hoje') : p === '7d' ? tr('7 dias') : tr('30 dias')}
             </button>
           ))}
         </div>
         {empresas.length > 1 && (
-          <div className="pg-seg" role="radiogroup" aria-label="Ver o placar">
+          <div className="pg-seg" role="radiogroup" aria-label={tr('Ver o placar')}>
             {(['unidade', 'empresa'] as const).map((p) => (
               <button key={p} type="button" role="radio" aria-checked={por === p} className={por === p ? 'is-on' : ''} onClick={() => setPor(p)}>
-                {p === 'unidade' ? 'Por unidade' : 'Por empresa'}
+                {p === 'unidade' ? tr('Por unidade') : tr('Por empresa')}
               </button>
             ))}
           </div>
         )}
         {empresas.length > 1 && (
-          <select className="pg-select" value={empresa} onChange={(e) => setEmpresa(e.target.value)} aria-label="Empresa">
-            <option value="">Todas as empresas</option>
+          <select className="pg-select" value={empresa} onChange={(e) => setEmpresa(e.target.value)} aria-label={tr('Empresa')}>
+            <option value="">{tr('Todas as empresas')}</option>
             {empresas.map((e) => (
               <option key={e.id} value={e.id}>
-                {e.nome}
+                {nomePadrao(e.nome)}
               </option>
             ))}
           </select>
         )}
         <span className="pg-barra-fim">
           {extra}
-          <span className="pg-mudo pg-ao-vivo">Atualiza sozinho</span>
-          <button type="button" className="pg-icone" onClick={carregar} aria-label="Atualizar agora">
+          <span className="pg-mudo pg-ao-vivo">{tr('Atualiza sozinho')}</span>
+          <button type="button" className="pg-icone" onClick={carregar} aria-label={tr('Atualizar agora')}>
             <RefreshCw size={15} />
           </button>
         </span>
@@ -265,70 +267,70 @@ export function PlacarRede({ onVerFila, onAbrirAqui, extra }: { onVerFila: (unid
 
       <dl className="pg-resumo">
         <div className={t.esperando ? urgencia(t.antigo, agora) : ''}>
-          <dt>Esperando resposta</dt>
+          <dt>{tr('Esperando resposta')}</dt>
           <dd className="num">{num(t.esperando)}</dd>
           <p>
             {t.esperando ? (
               <>
-                o mais antigo {espera(t.antigo, agora) === 'agora' ? 'chegou agora' : `há ${espera(t.antigo, agora)}`}
-                {t.semDono ? ` · ${t.semDono} sem atendente` : ''} ·{' '}
+                {espera(t.antigo, agora) === tr('agora') ? tr('o mais antigo chegou agora') : tr('o mais antigo há {{tempo}}', { tempo: espera(t.antigo, agora) })}
+                {t.semDono ? ` · ${tr('{{n}} sem atendente', { n: t.semDono })}` : ''} ·{' '}
                 <button type="button" className="pg-link" onClick={() => onVerFila()}>
-                  ver a fila
+                  {tr('ver a fila')}
                 </button>
               </>
             ) : (
-              'ninguém esperando'
+              tr('ninguém esperando')
             )}
           </p>
         </div>
         <div>
-          <dt>Fechado {ROTULO_PERIODO[periodo]}</dt>
+          <dt>{tr('Fechado {{periodo}}', { periodo: ROTULO_PERIODO[periodo] })}</dt>
           <dd className="num">{veValores ? brl(t.fechadoValor) : num(t.fechados)}</dd>
           <p>
-            {num(t.fechados)} {t.fechados === 1 ? 'venda' : 'vendas'}
+            {tr('{{count}} vendas', { count: t.fechados })}
           </p>
         </div>
         {veValores && (
           <div>
-            <dt>Na mesa agora</dt>
+            <dt>{tr('Na mesa agora')}</dt>
             <dd className="num">{brl(t.mesa)}</dd>
-            <p>em negociação nas {doFiltro.length} unidades</p>
+            <p>{tr('em negociação nas {{n}} unidades', { n: doFiltro.length })}</p>
           </div>
         )}
         <div className={t.problema ? 'is-atencao' : ''}>
-          <dt>Unidades pedindo atenção</dt>
+          <dt>{tr('Unidades pedindo atenção')}</dt>
           <dd className="num">
             {t.problema}
-            <small> de {doFiltro.length}</small>
+            <small> {tr('de {{total}}', { total: doFiltro.length })}</small>
           </dd>
-          <p>{t.problema ? 'estão no topo da lista' : 'tudo em ordem'}</p>
+          <p>{t.problema ? tr('estão no topo da lista') : tr('tudo em ordem')}</p>
         </div>
       </dl>
 
-      <div className="pg-tabela is-placar" role="table" aria-label="Placar das unidades">
+      <div className="pg-tabela is-placar" role="table" aria-label={tr('Placar das unidades')}>
         <div className="pg-linha is-cabeca" role="row">
-          <span role="columnheader">{por === 'empresa' ? 'Empresa' : 'Unidade'}</span>
+          <span role="columnheader">{por === 'empresa' ? tr('Empresa') : tr('Unidade')}</span>
           <span role="columnheader">
-            <Cab id="esperando" dir>Esperando</Cab>
+            <Cab id="esperando" dir>{tr('Esperando')}</Cab>
           </span>
           <span role="columnheader">
-            <Cab id="resposta" dir>Resposta</Cab>
+            <Cab id="resposta" dir>{tr('Resposta')}</Cab>
           </span>
           <span role="columnheader">
-            <Cab id="fechado" dir>Fechado {ROTULO_PERIODO[periodo]}</Cab>
+            <Cab id="fechado" dir>{tr('Fechado {{periodo}}', { periodo: ROTULO_PERIODO[periodo] })}</Cab>
           </span>
           <span role="columnheader">
-            <Cab id="meta">Meta do mês</Cab>
+            <Cab id="meta">{tr('Meta do mês')}</Cab>
           </span>
           <span role="columnheader">
-            <Cab id="mesa" dir>Na mesa</Cab>
+            <Cab id="mesa" dir>{tr('Na mesa')}</Cab>
           </span>
           <span role="columnheader">
-            <Cab id="conversao" dir>Conv.</Cab>
+            <Cab id="conversao" dir>{tr('Conv.')}</Cab>
           </span>
           <span role="columnheader">WhatsApp</span>
           <span role="columnheader">
-            <span className="pg-sr">Ações</span>
+            <span className="pg-sr">{tr('Ações')}</span>
           </span>
         </div>
         {visiveis.map((l) => {
@@ -339,9 +341,9 @@ export function PlacarRede({ onVerFila, onAbrirAqui, extra }: { onVerFila: (unid
               <span className="pg-unidade-placar" role="cell">
                 <span className="pg-unidade-nome">
                   <i className="pg-cor" style={{ background: l.cor }} aria-hidden />
-                  <strong>{l.nome}</strong>
+                  <strong>{nomePadrao(l.nome)}</strong>
                 </span>
-                <small>{l.grupo ? `${l.grupo.unidades} ${l.grupo.unidades === 1 ? 'unidade' : 'unidades'}` : [l.empresa, [l.cidade, l.uf].filter(Boolean).join('/')].filter(Boolean).join(' · ')}</small>
+                <small>{l.grupo ? tr('{{count}} unidades', { count: l.grupo.unidades }) : [nomePadrao(l.empresa), [l.cidade, l.uf].filter(Boolean).join('/')].filter(Boolean).join(' · ')}</small>
                 {l.alertas.length > 0 && (
                   <span className="pg-alertas">
                     {l.alertas.slice(0, 2).map((a) => (
@@ -354,9 +356,9 @@ export function PlacarRede({ onVerFila, onAbrirAqui, extra }: { onVerFila: (unid
               </span>
               <span role="cell" className="pg-celula">
                 {l.esperando ? (
-                  <button type="button" className={`pg-espera ${urgencia(l.maisAntigo, agora)}`} onClick={() => onVerFila(l.grupo ? undefined : l.id)} title="Ver na fila">
+                  <button type="button" className={`pg-espera ${urgencia(l.maisAntigo, agora)}`} onClick={() => onVerFila(l.grupo ? undefined : l.id)} title={tr('Ver na fila')}>
                     <b className="num">{l.esperando}</b>
-                    <small>{espera(l.maisAntigo, agora) === 'agora' ? 'agora' : `há ${espera(l.maisAntigo, agora)}`}</small>
+                    <small>{espera(l.maisAntigo, agora) === tr('agora') ? tr('agora') : tr('há {{tempo}}', { tempo: espera(l.maisAntigo, agora) })}</small>
                   </button>
                 ) : (
                   <span className="pg-mudo">0</span>
@@ -368,7 +370,7 @@ export function PlacarRede({ onVerFila, onAbrirAqui, extra }: { onVerFila: (unid
               <span role="cell" className="pg-celula">
                 <b className="num">{l.fechadoValor !== null ? brl(l.fechadoValor) : num(l.fechados)}</b>
                 <small>
-                  {num(l.fechados)} {l.fechados === 1 ? 'venda' : 'vendas'}
+                  {tr('{{count}} vendas', { count: l.fechados })}
                 </small>
               </span>
               <span role="cell" className="pg-celula">
@@ -385,31 +387,31 @@ export function PlacarRede({ onVerFila, onAbrirAqui, extra }: { onVerFila: (unid
                 ) : l.meta === null ? (
                   <span className="pg-mudo">—</span>
                 ) : l.meta ? (
-                  <button type="button" className="pg-meta" disabled={!l.podeMeta} onClick={() => setEditando(l.id)} title={l.podeMeta ? 'Mudar a meta' : undefined}>
+                  <button type="button" className="pg-meta" disabled={!l.podeMeta} onClick={() => setEditando(l.id)} title={l.podeMeta ? tr('Mudar a meta') : undefined}>
                     <span className="pg-meta-barra" aria-hidden>
                       <span style={{ width: `${Math.min(100, pct || 0)}%`, background: (pct || 0) >= 100 ? '#16a34a' : 'var(--tinta-1)' }} />
                     </span>
                     <small className="num">
-                      {pct}% de {brl(l.meta)}
+                      {tr('{{pct}}% de {{valor}}', { pct, valor: brl(l.meta) })}
                     </small>
                   </button>
                 ) : l.podeMeta ? (
                   <button type="button" className="pg-link" onClick={() => setEditando(l.id)}>
-                    definir meta
+                    {tr('definir meta')}
                   </button>
                 ) : (
-                  <span className="pg-mudo">sem meta</span>
+                  <span className="pg-mudo">{tr('sem meta')}</span>
                 )}
               </span>
               <span role="cell" className="pg-celula">
                 <b className="num">{l.mesaValor !== null ? brl(l.mesaValor) : num(l.mesaQtd)}</b>
-                <small>{num(l.mesaQtd)} leads</small>
+                <small>{tr('{{n}} leads', { n: num(l.mesaQtd) })}</small>
               </span>
               <span role="cell" className="pg-celula num">
                 {l.conversao === null ? '—' : `${l.conversao}%`}
               </span>
               <span role="cell" className={`pg-wa ${waOk ? 'is-ok' : 'is-ruim'}`}>
-                {l.whatsapp.total === 0 ? 'sem número' : waOk ? `${l.whatsapp.conectados} no ar` : `${l.whatsapp.total - l.whatsapp.conectados} fora`}
+                {l.whatsapp.total === 0 ? tr('sem número') : waOk ? tr('{{n}} no ar', { n: l.whatsapp.conectados }) : tr('{{n}} fora', { n: l.whatsapp.total - l.whatsapp.conectados })}
               </span>
               <span role="cell" className="pg-acoes">
                 {l.grupo ? (
@@ -421,10 +423,10 @@ export function PlacarRede({ onVerFila, onAbrirAqui, extra }: { onVerFila: (unid
                       setPor('unidade');
                     }}
                   >
-                    Unidades <ArrowRight size={13} aria-hidden />
+                    {tr('Unidades')} <ArrowRight size={13} aria-hidden />
                   </button>
                 ) : (
-                  <EntrarNaUnidade id={l.id} nome={l.nome} onAbrirAqui={onAbrirAqui} />
+                  <EntrarNaUnidade id={l.id} nome={nomePadrao(l.nome)} onAbrirAqui={onAbrirAqui} />
                 )}
               </span>
             </div>
@@ -432,7 +434,7 @@ export function PlacarRede({ onVerFila, onAbrirAqui, extra }: { onVerFila: (unid
         })}
       </div>
       <p className="pg-nota">
-        Fechado conta os leads que passaram para uma etapa de venda no período. Resposta é a mediana dos últimos 7 dias entre o cliente escrever e alguém responder (gente ou agente); por empresa, a média das unidades.
+        {tr('Fechado conta os leads que passaram para uma etapa de venda no período. Resposta é a mediana dos últimos 7 dias entre o cliente escrever e alguém responder (gente ou agente); por empresa, a média das unidades.')}
       </p>
     </>
   );
@@ -445,7 +447,7 @@ function EntrarNaUnidade({ id, nome, onAbrirAqui }: { id: string; nome: string; 
       type="button"
       className="pg-btn is-quieto"
       disabled={indo}
-      aria-label={`Entrar em ${nome}`}
+      aria-label={tr('Entrar em {{nome}}', { nome })}
       onClick={async () => {
         setIndo(true);
         try {
@@ -456,7 +458,7 @@ function EntrarNaUnidade({ id, nome, onAbrirAqui }: { id: string; nome: string; 
         }
       }}
     >
-      {indo ? 'Abrindo…' : 'Entrar'} <ArrowRight size={13} aria-hidden />
+      {indo ? tr('Abrindo…') : tr('Entrar')} <ArrowRight size={13} aria-hidden />
     </button>
   );
 }
@@ -476,9 +478,9 @@ function MetaEditor({ atual, onSalvar, onFechar }: { atual: number; onSalvar: (v
         }
       }}
     >
-      <input className="input" autoFocus inputMode="decimal" value={v} onChange={(e) => setV(e.target.value)} placeholder="R$ por mês" aria-label="Meta do mês em reais" onKeyDown={(e) => e.key === 'Escape' && onFechar()} />
+      <input className="input" autoFocus inputMode="decimal" value={v} onChange={(e) => setV(e.target.value)} placeholder={tr('R$ por mês')} aria-label={tr('Meta do mês em reais')} onKeyDown={(e) => e.key === 'Escape' && onFechar()} />
       <button type="submit" className="pg-btn is-primario">
-        Ok
+        {tr('Ok')}
       </button>
       {erro && <span className="pg-erro-mini">{erro}</span>}
     </form>
@@ -535,32 +537,32 @@ export function FilaRede({ unidadeInicial, onAbrirAqui }: { unidadeInicial?: str
   );
 
   if (erro && !itens) return <div className="pg-erro">{erro}</div>;
-  if (!itens) return <div className="pg-vazio">Lendo as conversas…</div>;
+  if (!itens) return <div className="pg-vazio">{tr('Lendo as conversas…')}</div>;
 
   return (
     <>
       <div className="pg-barra">
         <label className="pg-busca">
           <Search size={15} aria-hidden />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar cliente ou mensagem" aria-label="Buscar na fila" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr('Buscar cliente ou mensagem')} aria-label={tr('Buscar na fila')} />
         </label>
-        <select className="pg-select" value={unidade} onChange={(e) => setUnidade(e.target.value)} aria-label="Unidade">
-          <option value="">Todas as unidades ({num(itens.length)})</option>
+        <select className="pg-select" value={unidade} onChange={(e) => setUnidade(e.target.value)} aria-label={tr('Unidade')}>
+          <option value="">{tr('Todas as unidades ({{n}})', { n: num(itens.length) })}</option>
           {unidades.map((u) => (
             <option key={u.id} value={u.id}>
-              {u.nome} ({u.n})
+              {nomePadrao(u.nome)} ({u.n})
             </option>
           ))}
         </select>
         <label className="pg-check">
-          <input type="checkbox" checked={soSemDono} onChange={(e) => setSoSemDono(e.target.checked)} /> Só sem atendente
+          <input type="checkbox" checked={soSemDono} onChange={(e) => setSoSemDono(e.target.checked)} /> {tr('Só sem atendente')}
         </label>
         <span className="pg-barra-fim">
           <span className="pg-mudo">
-            {num(visiveis.length)} {visiveis.length === 1 ? 'conversa' : 'conversas'}
-            {total > itens.length ? ` · mostrando as ${num(itens.length)} mais antigas` : ''}
+            {tr('{{count}} conversas', { count: visiveis.length })}
+            {total > itens.length ? ` · ${tr('mostrando as {{n}} mais antigas', { n: num(itens.length) })}` : ''}
           </span>
-          <button type="button" className="pg-icone" onClick={carregar} aria-label="Atualizar agora">
+          <button type="button" className="pg-icone" onClick={carregar} aria-label={tr('Atualizar agora')}>
             <RefreshCw size={15} />
           </button>
         </span>
@@ -568,17 +570,17 @@ export function FilaRede({ unidadeInicial, onAbrirAqui }: { unidadeInicial?: str
 
       {visiveis.length === 0 ? (
         <div className="pg-tabela">
-          <div className="pg-vazio">{itens.length ? 'Nada com esses filtros.' : 'Ninguém esperando resposta em nenhuma unidade.'}</div>
+          <div className="pg-vazio">{itens.length ? tr('Nada com esses filtros.') : tr('Ninguém esperando resposta em nenhuma unidade.')}</div>
         </div>
       ) : (
-        <div className="pg-tabela is-fila" role="table" aria-label="Conversas esperando resposta">
+        <div className="pg-tabela is-fila" role="table" aria-label={tr('Conversas esperando resposta')}>
           <div className="pg-linha is-cabeca" role="row">
-            <span role="columnheader">Esperando</span>
-            <span role="columnheader">Cliente e última mensagem</span>
-            <span role="columnheader">Unidade</span>
-            <span role="columnheader">Com quem</span>
+            <span role="columnheader">{tr('Esperando')}</span>
+            <span role="columnheader">{tr('Cliente e última mensagem')}</span>
+            <span role="columnheader">{tr('Unidade')}</span>
+            <span role="columnheader">{tr('Com quem')}</span>
             <span role="columnheader">
-              <span className="pg-sr">Abrir</span>
+              <span className="pg-sr">{tr('Abrir')}</span>
             </span>
           </div>
           {visiveis.map((i) => (
@@ -592,10 +594,10 @@ export function FilaRede({ unidadeInicial, onAbrirAqui }: { unidadeInicial?: str
               </span>
               <span role="cell" className="pg-unidade-nome">
                 <i className="pg-cor" style={{ background: i.cor }} aria-hidden />
-                <span>{i.unidade}</span>
+                <span>{nomePadrao(i.unidade)}</span>
               </span>
               <span role="cell" className={i.atendente ? '' : 'pg-sem-dono'}>
-                {i.meu ? 'Você' : i.atendente || 'Sem atendente'}
+                {i.meu ? tr('Você') : i.atendente || tr('Sem atendente')}
               </span>
               <span role="cell" className="pg-acoes">
                 <button
@@ -611,7 +613,7 @@ export function FilaRede({ unidadeInicial, onAbrirAqui }: { unidadeInicial?: str
                     }
                   }}
                 >
-                  {abrindo === i.contatoId ? 'Abrindo…' : 'Responder'}
+                  {abrindo === i.contatoId ? tr('Abrindo…') : tr('Responder')}
                 </button>
               </span>
             </div>

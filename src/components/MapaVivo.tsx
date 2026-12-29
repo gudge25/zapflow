@@ -18,6 +18,8 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import { criarEstiloMapa, type TemaMapa } from '../lib/mapa-estilos';
 import { CamadaFluxo, rgb, type Arco } from '../lib/mapa-fluxo-gl';
+import { tr } from '../i18n';
+import { nomePadrao } from '../lib/nomes-padrao';
 
 export type StatusPonto = 'cliente' | 'negociando';
 export type PontoMapa = {
@@ -383,8 +385,8 @@ export function MapaVivo({ pontos, unidades, onEntrarUnidade, onClicarUnidade, f
     return {
       pontos: fc(espalhados.map((p) => ({ type: 'Feature', properties: { id: p.id, cliente: p.status === 'cliente' ? 1 : 0 }, geometry: { type: 'Point', coordinates: [p.x, p.y] } }))),
       raios: fc(unidades.filter((u) => u.raioKm > 0).map((u) => ({ type: 'Feature', properties: { cor: u.cor }, geometry: circulo(u.lng, u.lat, u.raioKm) }))),
-      raiosRotulo: fc(unidades.filter((u) => u.raioKm > 0).map((u) => ({ type: 'Feature', properties: { cor: u.cor, rotulo: `${u.raioKm.toLocaleString('pt-BR')} km de atendimento` }, geometry: { type: 'Point', coordinates: [u.lng, u.lat + u.raioKm / 111.32] } }))),
-      unidades: fc(unidades.map((u) => ({ type: 'Feature', properties: { id: u.id, rotulo: u.nome, cor: u.cor, atual: !!u.atual }, geometry: { type: 'Point', coordinates: [u.lng, u.lat] } }))),
+      raiosRotulo: fc(unidades.filter((u) => u.raioKm > 0).map((u) => ({ type: 'Feature', properties: { cor: u.cor, rotulo: tr('{{km}} km de atendimento', { km: u.raioKm.toLocaleString('pt-BR') }) }, geometry: { type: 'Point', coordinates: [u.lng, u.lat + u.raioKm / 111.32] } }))),
+      unidades: fc(unidades.map((u) => ({ type: 'Feature', properties: { id: u.id, rotulo: nomePadrao(u.nome), cor: u.cor, atual: !!u.atual }, geometry: { type: 'Point', coordinates: [u.lng, u.lat] } }))),
       predios: fc(unidades.map((u) => ({ type: 'Feature' as const, properties: { id: u.id, cor: u.cor, altura: 90 }, geometry: circulo(u.lng, u.lat, 0.045, 8, Math.PI / 8) }))),
     };
   }, [espalhados, unidades]);
@@ -394,7 +396,7 @@ export function MapaVivo({ pontos, unidades, onEntrarUnidade, onClicarUnidade, f
     const u = unidades.find((x) => x.id === id);
     if (!map || !u) return;
     if (!onEntrarUnidade) return onClicarUnidade?.(id);
-    setEntrando(u.nome);
+    setEntrando(nomePadrao(u.nome));
     setSelId(null);
     const fim = () => window.setTimeout(() => onEntrarUnidade(id), 300);
     if (semMovimento()) return fim();
@@ -437,7 +439,7 @@ export function MapaVivo({ pontos, unidades, onEntrarUnidade, onClicarUnidade, f
         });
         map.on('error', (e) => console.warn('[mapa]', e?.error?.message ?? e));
         timer = setTimeout(() => {
-          if (!cancelado && !map.loaded()) setErroMapa('O mapa não carregou. Recarregue a página ou confira a internet.');
+          if (!cancelado && !map.loaded()) setErroMapa(tr('O mapa não carregou. Recarregue a página ou confira a internet.'));
         }, 12_000);
         map.on('click', LYR_PT, (e) => {
           const id = e.features?.[0]?.properties?.id as string | undefined;
@@ -465,7 +467,7 @@ export function MapaVivo({ pontos, unidades, onEntrarUnidade, onClicarUnidade, f
         mapRef.current = map;
         if (import.meta.env.DEV) (window as unknown as { __mapaZapflow?: unknown }).__mapaZapflow = map;
       } catch (e) {
-        setErroMapa('Não foi possível carregar o mapa.');
+        setErroMapa(tr('Não foi possível carregar o mapa.'));
         console.error(e);
       }
     })();
@@ -543,9 +545,9 @@ export function MapaVivo({ pontos, unidades, onEntrarUnidade, onClicarUnidade, f
       if (onda) fluxo.pulsar({ lng: p.lng, lat: p.lat, cor, duracao: 2.4, raioPx: 0, raioKm: kmNaTela(map, p.lat, 46) });
       if (virouCliente) {
         if (u && onda) fluxo.pulsar({ lng: u.lng, lat: u.lat, cor, duracao: 2.2, raioPx: 0, raioKm: kmNaTela(map, u.lat, 40), atraso: 1.2 });
-        novos.push({ id: `v${p.id}${Date.now()}`, tipo: 'venda', texto: `Venda${p.valor ? ` de ${brl(p.valor)}` : ''}${p.local ? ` · ${p.local}` : ''}`, quando: Date.now() });
+        novos.push({ id: `v${p.id}${Date.now()}`, tipo: 'venda', texto: (p.valor ? tr('Venda de {{valor}}', { valor: brl(p.valor) }) : tr('Venda')) + (p.local ? ` · ${p.local}` : ''), quando: Date.now() });
       } else {
-        novos.push({ id: `c${p.id}${Date.now()}`, tipo: 'contato', texto: `Contato novo${p.local ? ` · ${p.local}` : ''}`, quando: Date.now() });
+        novos.push({ id: `c${p.id}${Date.now()}`, tipo: 'contato', texto: tr('Contato novo') + (p.local ? ` · ${p.local}` : ''), quando: Date.now() });
       }
     }
     if (novos.length) setEventos((e) => [...novos.slice(-3).reverse(), ...e].slice(0, 3));
@@ -655,19 +657,19 @@ export function MapaVivo({ pontos, unidades, onEntrarUnidade, onClicarUnidade, f
 
   const haQuando = (t: number) => {
     const s = Math.round((Date.now() - t) / 1000);
-    return s < 45 ? 'agora' : s < 3600 ? `há ${Math.round(s / 60)} min` : `há ${Math.round(s / 3600)} h`;
+    return s < 45 ? tr('agora') : s < 3600 ? tr('há {{n}} min', { n: Math.round(s / 60) }) : tr('há {{n}} h', { n: Math.round(s / 3600) });
   };
 
   return (
     <div className={`mapa-vivo ${preencher ? 'is-preencher' : ''}`}>
       <div ref={palcoRef} className={`mapa-palco ${tema === 'noturno' ? 'noturno' : ''}`} style={preencher ? undefined : { height: `clamp(460px, 66vh, ${Math.max(alturaMin, 620)}px)` }}>
-        <div ref={containerRef} className="mapa-vivo-canvas" role="region" aria-label="Mapa com clientes e unidades" />
+        <div ref={containerRef} className="mapa-vivo-canvas" role="region" aria-label={tr('Mapa com clientes e unidades')} />
         <img ref={fotoRef} alt="" aria-hidden="true" className="mapa-foto" />
-        {!pronto && <div className="mapa-vivo-aviso">{erroMapa ?? 'Carregando o mapa…'}</div>}
-        {pronto && !pontos.length && !unidades.length && <div className="mapa-dica">Nenhum cliente com local ainda. Cadastre CEP ou cidade para eles aparecerem aqui.</div>}
+        {!pronto && <div className="mapa-vivo-aviso">{erroMapa ?? tr('Carregando o mapa…')}</div>}
+        {pronto && !pontos.length && !unidades.length && <div className="mapa-dica">{tr('Nenhum cliente com local ainda. Cadastre CEP ou cidade para eles aparecerem aqui.')}</div>}
 
         {eventos.length > 0 && (
-          <ol className="mapa-ao-vivo" aria-live="polite" aria-label="Acontecendo agora">
+          <ol className="mapa-ao-vivo" aria-live="polite" aria-label={tr('Acontecendo agora')}>
             {eventos.map((e) => (
               <li key={e.id} className={e.tipo}>
                 <i aria-hidden="true" />
@@ -681,8 +683,8 @@ export function MapaVivo({ pontos, unidades, onEntrarUnidade, onClicarUnidade, f
         {sel && (
           <div className="mapa-cartao" role="dialog" aria-label={sel.titulo}>
             <div className="mapa-cartao-topo">
-              <span className={`mapa-cartao-selo ${sel.status}`}>{sel.status === 'cliente' ? 'Cliente' : 'Em negociação'}</span>
-              <button type="button" aria-label="Fechar" onClick={() => setSelId(null)}>
+              <span className={`mapa-cartao-selo ${sel.status}`}>{sel.status === 'cliente' ? tr('Cliente') : tr('Em negociação')}</span>
+              <button type="button" aria-label={tr('Fechar')} onClick={() => setSelId(null)}>
                 <X size={15} />
               </button>
             </div>
@@ -692,7 +694,7 @@ export function MapaVivo({ pontos, unidades, onEntrarUnidade, onClicarUnidade, f
             ))}
             {onAbrirPonto && (
               <button type="button" className="mapa-cartao-ficha" onClick={() => onAbrirPonto(sel)}>
-                Abrir ficha do cliente <ArrowUpRight size={15} aria-hidden="true" />
+                {tr('Abrir ficha do cliente')} <ArrowUpRight size={15} aria-hidden="true" />
               </button>
             )}
           </div>
@@ -700,7 +702,7 @@ export function MapaVivo({ pontos, unidades, onEntrarUnidade, onClicarUnidade, f
 
         {entrando && (
           <div className="mapa-entrando" role="status">
-            <span>Entrando na operação</span>
+            <span>{tr('Entrando na operação')}</span>
             <strong>{entrando}</strong>
           </div>
         )}
@@ -709,43 +711,43 @@ export function MapaVivo({ pontos, unidades, onEntrarUnidade, onClicarUnidade, f
 
         <div className="mapa-legenda" aria-hidden="true">
           <span>
-            <i className="mapa-legenda-ponto" style={{ background: COR_NEGOCIANDO }} /> negociando
+            <i className="mapa-legenda-ponto" style={{ background: COR_NEGOCIANDO }} /> {tr('negociando')}
           </span>
           <span>
-            <i className="mapa-legenda-ponto" style={{ background: COR_CLIENTE }} /> cliente
+            <i className="mapa-legenda-ponto" style={{ background: COR_CLIENTE }} /> {tr('cliente')}
           </span>
           {arcos.length > 0 && (
             <span>
-              <i className="mapa-legenda-fluxo" /> vindo para a empresa
+              <i className="mapa-legenda-fluxo" /> {tr('vindo para a empresa')}
             </span>
           )}
         </div>
 
-        <div className="mapa-controles" role="toolbar" aria-label="Controles do mapa">
+        <div className="mapa-controles" role="toolbar" aria-label={tr('Controles do mapa')}>
           <div className="mapa-controles-grupo">
-            <button type="button" onClick={() => darZoom(1)} aria-label="Aproximar" title="Aproximar">
+            <button type="button" onClick={() => darZoom(1)} aria-label={tr('Aproximar')} title={tr('Aproximar')}>
               <Plus size={16} />
             </button>
-            <button type="button" onClick={() => darZoom(-1)} aria-label="Afastar" title="Afastar">
+            <button type="button" onClick={() => darZoom(-1)} aria-label={tr('Afastar')} title={tr('Afastar')}>
               <Minus size={16} />
             </button>
           </div>
           <div className="mapa-controles-grupo">
-            <button type="button" onClick={() => enquadrar(650)} aria-label="Ver todos" title="Ver todos">
+            <button type="button" onClick={() => enquadrar(650)} aria-label={tr('Ver todos')} title={tr('Ver todos')}>
               <Crosshair size={16} />
             </button>
-            <button type="button" aria-pressed={inclinado} onClick={() => setInclinado((v) => !v)} aria-label="Inclinar o mapa" title={inclinado ? 'Olhar de cima' : 'Inclinar'}>
+            <button type="button" aria-pressed={inclinado} onClick={() => setInclinado((v) => !v)} aria-label={tr('Inclinar o mapa')} title={inclinado ? tr('Olhar de cima') : tr('Inclinar')}>
               <Mountain size={16} />
             </button>
-            <button type="button" aria-pressed={calor} onClick={() => setCalor((v) => !v)} aria-label="Mapa de calor" title="Mapa de calor">
+            <button type="button" aria-pressed={calor} onClick={() => setCalor((v) => !v)} aria-label={tr('Mapa de calor')} title={tr('Mapa de calor')}>
               <Flame size={16} />
             </button>
             {temRaio && (
-              <button type="button" aria-pressed={raios} onClick={() => setRaios((v) => !v)} aria-label="Raio de atendimento" title="Raio de atendimento">
+              <button type="button" aria-pressed={raios} onClick={() => setRaios((v) => !v)} aria-label={tr('Raio de atendimento')} title={tr('Raio de atendimento')}>
                 <CircleDashed size={16} />
               </button>
             )}
-            <button type="button" onClick={() => setTema(tema === 'noturno' ? 'claro' : 'noturno')} aria-label={tema === 'noturno' ? 'Mapa claro' : 'Mapa escuro'} title={tema === 'noturno' ? 'Mapa claro' : 'Mapa escuro'}>
+            <button type="button" onClick={() => setTema(tema === 'noturno' ? 'claro' : 'noturno')} aria-label={tema === 'noturno' ? tr('Mapa claro') : tr('Mapa escuro')} title={tema === 'noturno' ? tr('Mapa claro') : tr('Mapa escuro')}>
               {tema === 'noturno' ? <Sun size={16} /> : <Moon size={16} />}
             </button>
           </div>

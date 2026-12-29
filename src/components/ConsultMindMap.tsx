@@ -11,6 +11,7 @@ import {
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
+import { tr } from '../i18n';
 
 type MindNode = {
   id: string;
@@ -47,16 +48,16 @@ type MindMapData = {
 };
 
 const TYPE_META: Record<string, { label: string; colorVar: string; softVar: string; routeLabel: string }> = {
-  contact: { label: 'Contatos', colorVar: 'var(--ok)', softVar: 'var(--pastel-menta-soft)', routeLabel: 'Abrir em Clientes' },
-  campaign: { label: 'Origens', colorVar: 'var(--alerta)', softVar: 'var(--pastel-sol-soft)', routeLabel: 'Abrir em Rastreamento' },
-  product: { label: 'Produtos', colorVar: 'var(--lilas)', softVar: 'var(--pastel-lilas-soft)', routeLabel: 'Abrir em Catálogo' },
-  proposal: { label: 'Propostas', colorVar: 'var(--azul-eletrico)', softVar: 'var(--pastel-azul-soft)', routeLabel: 'Abrir em Propostas' },
-  meeting: { label: 'Agenda', colorVar: 'var(--azul-eletrico)', softVar: 'var(--pastel-azul-soft)', routeLabel: 'Abrir em Agenda' },
-  agent: { label: 'Agentes', colorVar: 'var(--tinta-1)', softVar: 'var(--rebaixo)', routeLabel: 'Abrir em Agentes' },
-  result: { label: 'Vendas', colorVar: 'var(--ok)', softVar: 'var(--pastel-menta-soft)', routeLabel: 'Abrir no Financeiro' },
-  need: { label: 'Mensagens', colorVar: 'var(--tinta-2)', softVar: 'var(--rebaixo)', routeLabel: 'Abrir em Conversas' },
-  learning: { label: 'Aprendizados', colorVar: 'var(--alerta)', softVar: 'var(--pastel-sol-soft)', routeLabel: 'Investigar na Consulta' },
-  knowledge: { label: 'Marcas', colorVar: 'var(--tinta-2)', softVar: 'var(--rebaixo)', routeLabel: 'Investigar na Consulta' },
+  contact: { label: tr('Contatos'), colorVar: 'var(--ok)', softVar: 'var(--pastel-menta-soft)', routeLabel: tr('Abrir em Clientes') },
+  campaign: { label: tr('Origens'), colorVar: 'var(--alerta)', softVar: 'var(--pastel-sol-soft)', routeLabel: tr('Abrir em Rastreamento') },
+  product: { label: tr('Produtos'), colorVar: 'var(--lilas)', softVar: 'var(--pastel-lilas-soft)', routeLabel: tr('Abrir em Catálogo') },
+  proposal: { label: tr('Propostas'), colorVar: 'var(--azul-eletrico)', softVar: 'var(--pastel-azul-soft)', routeLabel: tr('Abrir em Propostas') },
+  meeting: { label: tr('Agenda'), colorVar: 'var(--azul-eletrico)', softVar: 'var(--pastel-azul-soft)', routeLabel: tr('Abrir em Agenda') },
+  agent: { label: tr('Agentes'), colorVar: 'var(--tinta-1)', softVar: 'var(--rebaixo)', routeLabel: tr('Abrir em Agentes') },
+  result: { label: tr('Vendas'), colorVar: 'var(--ok)', softVar: 'var(--pastel-menta-soft)', routeLabel: tr('Abrir no Financeiro') },
+  need: { label: tr('Mensagens'), colorVar: 'var(--tinta-2)', softVar: 'var(--rebaixo)', routeLabel: tr('Abrir em Conversas') },
+  learning: { label: tr('Aprendizados'), colorVar: 'var(--alerta)', softVar: 'var(--pastel-sol-soft)', routeLabel: tr('Investigar na Consulta') },
+  knowledge: { label: tr('Marcas'), colorVar: 'var(--tinta-2)', softVar: 'var(--rebaixo)', routeLabel: tr('Investigar na Consulta') },
 };
 
 function cleanNodeLabel(raw?: string) {
@@ -72,10 +73,10 @@ const TYPE_ORDER = ['campaign', 'contact', 'agent', 'need', 'proposal', 'meeting
 function typeInfo(type?: string) {
   return (
     TYPE_META[type || ''] || {
-      label: type || 'Registro',
+      label: type || tr('Registro'),
       colorVar: 'var(--tinta-2)',
       softVar: 'var(--rebaixo)',
-      routeLabel: 'Abrir módulo',
+      routeLabel: tr('Abrir módulo'),
     }
   );
 }
@@ -246,7 +247,7 @@ export function ConsultMindMap({
       src: e[0],
       dst: e[1],
       rel: e[2] || 'vinculo',
-      label: (e[2] || 'vínculo').replace(/_/g, ' '),
+      label: e[2] ? e[2].replace(/_/g, ' ') : tr('vínculo'),
     }));
   }, [map]);
 
@@ -334,17 +335,17 @@ export function ConsultMindMap({
     <section
       className={`zf-mindmap-panel ${expanded ? 'expanded' : ''}`}
       role="dialog"
-      aria-label="Mapa operacional ao vivo"
+      aria-label={tr('Mapa operacional ao vivo')}
     >
       <div className="zf-mindmap-head">
         <div className="zf-mindmap-title-wrap">
           <Compass size={16} />
           <div>
-            <strong>{map?.title || 'Mapa operacional ao vivo'}</strong>
+            <strong>{map?.title || tr('Mapa operacional ao vivo')}</strong>
             <span className="zf-mindmap-sub">
               {busy
-                ? 'Sincronizando registros reais do CRM…'
-                : `${visibleNodes.length} entidade(s) · ${visibleEdges.length} vínculo(s) real(is)`}
+                ? tr('Sincronizando registros reais do CRM…')
+                : `${tr('{{count}} entidades', { count: visibleNodes.length })} · ${tr('{{count}} vínculos reais', { count: visibleEdges.length })}`}
             </span>
           </div>
         </div>
@@ -354,29 +355,29 @@ export function ConsultMindMap({
             <Search size={13} />
             <input
               className="zf-mindmap-filter"
-              placeholder="Buscar entidade ou origem…"
+              placeholder={tr('Buscar entidade ou origem…')}
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
             />
           </label>
-          <div className="zf-mindmap-zoom-group" role="group" aria-label="Controles de zoom">
+          <div className="zf-mindmap-zoom-group" role="group" aria-label={tr('Controles de zoom')}>
             <button
               type="button"
               className="zf-mm-icon-btn"
-              title="Diminuir zoom"
-              aria-label="Diminuir zoom"
+              title={tr('Diminuir zoom')}
+              aria-label={tr('Diminuir zoom')}
               onClick={() => setZoom((z) => Math.max(0.55, Number((z - 0.15).toFixed(2))))}
             >
               <ZoomOut size={14} />
             </button>
-            <button type="button" className="zf-mm-zoom-readout mono" onClick={resetView} title="Ajustar visualização">
+            <button type="button" className="zf-mm-zoom-readout mono" onClick={resetView} title={tr('Ajustar visualização')}>
               {Math.round(zoom * 100)}%
             </button>
             <button
               type="button"
               className="zf-mm-icon-btn"
-              title="Aumentar zoom"
-              aria-label="Aumentar zoom"
+              title={tr('Aumentar zoom')}
+              aria-label={tr('Aumentar zoom')}
               onClick={() => setZoom((z) => Math.min(2.2, Number((z + 0.15).toFixed(2))))}
             >
               <ZoomIn size={14} />
@@ -385,8 +386,8 @@ export function ConsultMindMap({
           <button
             type="button"
             className="zf-mm-icon-btn"
-            title="Reconstruir a partir do CRM"
-            aria-label="Atualizar mapa"
+            title={tr('Reconstruir a partir do CRM')}
+            aria-label={tr('Atualizar mapa')}
             onClick={() => load(true)}
             disabled={busy}
           >
@@ -395,19 +396,19 @@ export function ConsultMindMap({
           <button
             type="button"
             className="zf-mm-icon-btn"
-            title={expanded ? 'Restaurar tamanho' : 'Expandir mapa'}
-            aria-label={expanded ? 'Restaurar tamanho' : 'Expandir mapa'}
+            title={expanded ? tr('Restaurar tamanho') : tr('Expandir mapa')}
+            aria-label={expanded ? tr('Restaurar tamanho') : tr('Expandir mapa')}
             onClick={() => setExpanded((v) => !v)}
           >
             {expanded ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
           </button>
-          <button type="button" className="zf-mm-icon-btn" title="Fechar mapa" aria-label="Fechar mapa" onClick={onClose}>
+          <button type="button" className="zf-mm-icon-btn" title={tr('Fechar mapa')} aria-label={tr('Fechar mapa')} onClick={onClose}>
             <X size={14} />
           </button>
         </div>
       </div>
 
-      <div className="zf-mindmap-types" role="tablist" aria-label="Filtrar por tipo de entidade">
+      <div className="zf-mindmap-types" role="tablist" aria-label={tr('Filtrar por tipo de entidade')}>
         <button
           type="button"
           className={`zf-mm-chip ${activeType === 'all' ? 'active' : ''}`}
@@ -416,7 +417,7 @@ export function ConsultMindMap({
             setFocusNeighborhood(false);
           }}
         >
-          Todos ({allNodes.length})
+          {tr('Todos ({{n}})', { n: allNodes.length })}
         </button>
         {TYPE_ORDER.filter((t) => typeCounts[t] > 0).map((t) => (
           <button
@@ -438,7 +439,7 @@ export function ConsultMindMap({
             className={`zf-mm-chip ${focusNeighborhood ? 'active' : ''}`}
             onClick={() => setFocusNeighborhood((v) => !v)}
           >
-            {focusNeighborhood ? 'Mostrando vizinhança' : 'Focar conexões deste nó'}
+            {focusNeighborhood ? tr('Mostrando vizinhança') : tr('Focar conexões deste nó')}
           </button>
         )}
       </div>
@@ -469,7 +470,7 @@ export function ConsultMindMap({
         >
           {visibleNodes.length === 0 ? (
             <div className="zf-mindmap-empty">
-              Nenhuma entidade corresponde ao filtro atual.
+              {tr('Nenhuma entidade corresponde ao filtro atual.')}
             </div>
           ) : (
             <svg
@@ -530,10 +531,10 @@ export function ConsultMindMap({
               </g>
             </svg>
           )}
-          <div className="zf-mindmap-hint">Arraste para mover · Clique em um nó para destacar conexões reais</div>
+          <div className="zf-mindmap-hint">{tr('Arraste para mover · Clique em um nó para destacar conexões reais')}</div>
         </div>
 
-        <aside className="zf-mindmap-inspector" aria-label="Detalhes do registro selecionado">
+        <aside className="zf-mindmap-inspector" aria-label={tr('Detalhes do registro selecionado')}>
           {selectedNode ? (
             <>
               <div className="zf-mm-insp-head">
@@ -560,6 +561,7 @@ export function ConsultMindMap({
                     type="button"
                     className="btn"
                     onClick={() => {
+                      // A pergunta vai em português: a Consulta reconhece os comandos assim.
                       const prompt =
                         selectedNode.type === 'contact'
                           ? `investigue ${selectedNode.label}`
@@ -572,15 +574,15 @@ export function ConsultMindMap({
                       onClose();
                     }}
                   >
-                    <Sparkles size={13} /> Investigar na Consulta
+                    <Sparkles size={13} /> {tr('Investigar na Consulta')}
                   </button>
                 )}
               </div>
 
               <div className="zf-mm-insp-links">
-                <span className="zf-mm-insp-k">Vínculos reais ({selectedLinks.length})</span>
+                <span className="zf-mm-insp-k">{tr('Vínculos reais ({{n}})', { n: selectedLinks.length })}</span>
                 {selectedLinks.length === 0 ? (
-                  <p className="zf-mm-insp-empty">Sem outros vínculos diretos registrados no banco.</p>
+                  <p className="zf-mm-insp-empty">{tr('Sem outros vínculos diretos registrados no banco.')}</p>
                 ) : (
                   <ul>
                     {selectedLinks.slice(0, 14).map((l) => (
@@ -602,9 +604,9 @@ export function ConsultMindMap({
             </>
           ) : (
             <div className="zf-mm-insp-idle">
-              <strong>Selecione um nó no mapa</strong>
+              <strong>{tr('Selecione um nó no mapa')}</strong>
               <p>
-                Clique em qualquer contato, origem, produto, proposta, reunião, agente ou aprendizado para inspecionar seus vínculos reais e abrir o registro correspondente no CRM.
+                {tr('Clique em qualquer contato, origem, produto, proposta, reunião, agente ou aprendizado para inspecionar seus vínculos reais e abrir o registro correspondente no CRM.')}
               </p>
               {map?.legend && (
                 <ul className="zf-mm-legend">
