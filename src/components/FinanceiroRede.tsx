@@ -1,5 +1,6 @@
 // Financeiro da Central: o caixa de cada unidade (ou empresa) lado a lado.
 // Os números vêm do mesmo cálculo da tela Financeiro de cada unidade.
+import { simbolo } from '../lib/moeda';
 import React, { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, ArrowDownLeft, ArrowUpRight, PiggyBank, Receipt, Scale, TrendingUp, Wallet } from 'lucide-react';
 import { Area, Barras, Kpi, KpiGrade, Painel, Ranking, Rosca } from './ui/Kit';
@@ -40,10 +41,10 @@ export function reais(v: number) {
   const a = Math.abs(v);
   const corpo =
     a >= 1_000_000
-      ? `R$ ${(a / 1_000_000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mi`
+      ? `${simbolo()} ${(a / 1_000_000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mi`
       : a >= 10_000
-        ? `R$ ${(a / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 0 })} mil`
-        : `R$ ${Math.round(a).toLocaleString('pt-BR')}`;
+        ? `${simbolo()} ${(a / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 0 })} mil`
+        : `${simbolo()} ${Math.round(a).toLocaleString('pt-BR')}`;
   return s + corpo;
 }
 const pct = (v: number | null) => (v == null ? '—' : `${Math.round(v)}%`);

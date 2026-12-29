@@ -9,6 +9,7 @@
 // - Pós-venda: tarefas datadas para o vendedor (retorno, garantia, revisão, recompra, renovação),
 //   com mensagem pronta. Vêm do modelo do processo (ao concluir), do item recorrente do catálogo
 //   e dos contratos perto do fim (renovação com reajuste pelo índice do contrato).
+import { opcoesDeMoeda } from './moeda.mjs';
 import { db, uid, localDate, naUnidade, unidadeAtualId, aoAbrirUnidade } from './db.mjs';
 import { ehBrasil } from './pais.mjs';
 import { redeDb, ehDono, idsDasUnidadesAtivas } from './rede.mjs';
@@ -71,7 +72,7 @@ export const MOTIVOS_PERDA = ['Preço', 'Foi para o concorrente', 'Não precisa 
 
 const erro = (status, msg) => Object.assign(new Error(msg), { statusCode: status });
 const dataBr = (iso) => (iso ? String(iso).slice(0, 10).split('-').reverse().join('/') : '');
-const reais = (c) => (Number(c || 0) / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const reais = (c) => (Number(c || 0) / 100).toLocaleString('pt-BR', opcoesDeMoeda());
 const primeiro = (n) => String(n || '').split(/\s+/)[0] || '';
 const diasEntre = (a, b) => Math.round((Date.parse(`${b}T12:00:00Z`) - Date.parse(`${a}T12:00:00Z`)) / 86400000);
 const parse = (t, p) => {

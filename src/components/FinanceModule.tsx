@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { simbolo } from '../lib/moeda';
 import { BuscaCliente } from './ui/BuscaCliente';
 import { useAosPoucos, MaisItens } from './ui/AosPoucos';
 import {
@@ -850,7 +851,7 @@ export function FinanceModule({
               <div className="fin-macro-metrics">
                 <div>
                   <span>USD / BRL</span>{/* i18n-ignore */}
-                  <strong className="mono">{(noBrasil && marketPulse.usd) || (fxRates[0] ? `R$ ${Number(fxRates[0].rate).toFixed(2)}` : '—')}</strong>
+                  <strong className="mono">{(noBrasil && marketPulse.usd) || (fxRates[0] ? `${simbolo()} ${Number(fxRates[0].rate).toFixed(2)}` : '—')}</strong>
                 </div>
                 {noBrasil && (
                   <div>

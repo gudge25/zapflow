@@ -1,5 +1,6 @@
 // A fachada da Sua Operação: quem é a empresa, se está viva agora e os
 // números que importam, em cima de tudo. Embaixo, a navegação da sala.
+import { simbolo } from '../lib/moeda';
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, MessageCircle, Bot, AlertTriangle } from 'lucide-react';
 import type { BootstrapData } from '../types';
@@ -12,7 +13,7 @@ export type AbaSala = 'mapa' | 'planta';
 const brl = (v: number) =>
   v >= 100000
     ? tr('R$ {{valor}} mil', { valor: (v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 0 }) })
-    : `R$ ${Math.round(v).toLocaleString('pt-BR')}`;
+    : `${simbolo()} ${Math.round(v).toLocaleString('pt-BR')}`;
 
 const semMovimento = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 

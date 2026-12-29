@@ -8,6 +8,7 @@ import { nomePadrao } from '../lib/nomes-padrao';
 import { tr } from '../i18n';
 import { carregarPais, useNoBrasil } from '../lib/pais';
 import { FusoHorario } from './FusoHorario';
+import { MoedaDaUnidade } from './MoedaDaUnidade';
 
 type Unidade = { id: string; nome: string; cep: string; endereco: string; cidade: string; uf: string; raioKm: number; metaMes: number | null; principal: boolean };
 type Resposta = { unidade: Unidade; empresa: string; podeEditar: boolean; podeRenomear: boolean };
@@ -154,6 +155,7 @@ export function AjustesDaUnidade({ onToast, irPara }: { onToast: (m: string) => 
       </form>
 
       <FusoHorario onToast={onToast} />
+      <MoedaDaUnidade />
 
       <section className="au-atalhos" aria-label={tr('Outros ajustes desta unidade')}>
         <h3>{tr('Também é desta unidade')}</h3>

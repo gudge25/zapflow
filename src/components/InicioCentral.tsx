@@ -4,6 +4,7 @@
 // Embaixo: saúde de cada unidade, o que pede decisão, a agenda de hoje e o mural.
 // Tudo respeita o cargo: o placar e a gestão já vêm filtrados do servidor, e valor em R$ que o
 // cargo não vê chega como null (aqui vira "—").
+import { simbolo } from '../lib/moeda';
 import { Colunas, Pilula, Relogio, Semicirculo } from './ui/Medidores';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
@@ -41,8 +42,8 @@ type Geo = { features: { geometry: { type: string; coordinates: number[][][] | n
 
 const brl = (v: number | null | undefined) => {
   if (v == null) return '—';
-  if (Math.abs(v) >= 1_000_000) return `R$ ${(v / 1_000_000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mi`;
-  if (Math.abs(v) >= 10_000) return `R$ ${(v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 0 })} mil`;
+  if (Math.abs(v) >= 1_000_000) return `${simbolo()} ${(v / 1_000_000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mi`;
+  if (Math.abs(v) >= 10_000) return `${simbolo()} ${(v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 0 })} mil`;
   return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
 };
 const pct = (a: number, b: number) => (b > 0 ? Math.round((a / b) * 100) : null);

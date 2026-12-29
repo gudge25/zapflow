@@ -12,6 +12,7 @@
 // - Uma regra não dispara outra regra (evento com origem "regra" é ignorado): sem laço infinito.
 // - Mensagem ao cliente respeita a pausa da automação (o atendente assumiu a conversa).
 // - Tudo o que a regra fez fica nas execuções e na linha do tempo do cliente.
+import { opcoesDeMoeda } from './moeda.mjs';
 import { db, uid, localDate, unidadeAtualId, naUnidade } from './db.mjs';
 import { idsDasUnidadesAtivas } from './rede.mjs';
 import { aoRegistrarEvento, registrarEvento } from './rastro.mjs';
@@ -335,7 +336,7 @@ export async function rodarRegrasDeTempo() {
         .prepare("SELECT id, contact_id, due_date, amount_cents, paid_cents FROM fin_entries WHERE entry_type = 'income' AND contact_id IS NOT NULL AND status NOT IN ('paid','canceled','refunded') AND due_date <= ?")
         .all(limite);
       for (const p of parcelas) {
-        const valor = ((Number(p.amount_cents) - Number(p.paid_cents || 0)) / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        const valor = ((Number(p.amount_cents) - Number(p.paid_cents || 0)) / 100).toLocaleString('pt-BR', opcoesDeMoeda());
         if (await disparar(r, `parcela:${p.id}`, { clienteId: p.contact_id, data: p.due_date, valor })) n += 1;
       }
     }

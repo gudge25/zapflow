@@ -1,4 +1,5 @@
 import { comprimirMiddleware } from './comprimir.mjs';
+import { moedaAtual, moedaValida, simbolo } from './moeda.mjs';
 import { idiomaDasMensagensMiddleware } from './i18n.mjs';
 import { soNoBrasilMiddleware, catalogoDoPais, apiSoBrasil, ehBrasil, MENSAGEM_SO_BRASIL } from './pais.mjs';
 import express from 'express';
@@ -333,17 +334,17 @@ function computeDailyClose() {
   const lines = [
     `FECHAMENTO DO DIA (${today})`,
     `• Pedidos hoje: ${todayOrders.length}`,
-    `• Receita recebida (caixa): R$ ${totalReceivedToday.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
-    `• Faturado (competência): R$ ${totalSales.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
-    `• Despesas pagas: R$ ${totalExpenses.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
-    `• Fluxo líquido hoje (caixa): R$ ${netProfit.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
-    `• Saldo em contas (30d): R$ ${Number(fin30d.summary?.accountsBalanceBrl ?? 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
-    `• A receber em aberto: R$ ${Number(fin30d.summary?.arOpenBrl ?? 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
+    `• Receita recebida (caixa): ${simbolo()} ${totalReceivedToday.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
+    `• Faturado (competência): ${simbolo()} ${totalSales.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
+    `• Despesas pagas: ${simbolo()} ${totalExpenses.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
+    `• Fluxo líquido hoje (caixa): ${simbolo()} ${netProfit.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
+    `• Saldo em contas (30d): ${simbolo()} ${Number(fin30d.summary?.accountsBalanceBrl ?? 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
+    `• A receber em aberto: ${simbolo()} ${Number(fin30d.summary?.arOpenBrl ?? 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
   ];
   if (todayExpenses.length > 0) {
     lines.push('', 'Custos lançados:');
     for (const e of todayExpenses) {
-      lines.push(`- ${e.title} (${e.category}): R$ ${Number(e.amount).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`);
+      lines.push(`- ${e.title} (${e.category}): ${simbolo()} ${Number(e.amount).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`);
     }
   }
   if (lowStock.length > 0) {
@@ -449,6 +450,7 @@ app.get('/api/bootstrap', async (req, res) => {
   res.set('X-Contatos-Versao', versaoContatosAntes);
   res.json(filtrarBootstrap({
     fuso: operationTimezone(),
+    moeda: moedaAtual(),
     contacts,
     contatosVersao: versaoContatosAntes,
     agents,
@@ -516,6 +518,14 @@ app.post('/api/settings/timezone', (req, res) => {
   const salvo = getSetting('google_calendar_config', {}) || {};
   setSetting('google_calendar_config', { ...salvo, automation: { ...(salvo.automation || {}), timezone } });
   res.json({ ok: true, timezone });
+});
+
+app.get('/api/settings/currency', (_req, res) => res.json({ currency: moedaAtual() }));
+app.post('/api/settings/currency', (req, res) => {
+  const currency = moedaValida(req.body?.currency);
+  if (!currency) return res.status(400).json({ ok: false, error: 'Moeda inválida.' });
+  setSetting('display_currency', currency);
+  res.json({ ok: true, currency });
 });
 
 app.post('/api/settings/voice', (req, res) => {

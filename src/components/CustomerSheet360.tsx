@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { simbolo } from '../lib/moeda';
 import {
   ArrowLeft,
   Brain,
@@ -549,7 +550,7 @@ export function CustomerSheet360({
                 </div>
                 <span className="trk-kpi-ico"><Wallet size={16} /></span>
               </div>
-              <div className="bento-big">{revenue > 0 ? brl(revenue) : 'R$ 0,00'}</div>
+              <div className="bento-big">{revenue > 0 ? brl(revenue) : `${simbolo()} 0,00`}</div>
               <div className="bento-meta-row">
                 <span className="bento-meta-k">{tr('Ticket médio')}</span>
                 <span className="bento-meta-v mono">{ticket > 0 ? brl(ticket) : '—'}</span>

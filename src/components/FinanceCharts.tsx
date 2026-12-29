@@ -1,4 +1,5 @@
 import React, { useId, useState } from 'react';
+import { simbolo } from '../lib/moeda';
 import { tr } from '../i18n';
 
 export interface CashflowPoint {
@@ -13,9 +14,9 @@ export interface CashflowPoint {
 function shortMoney(v: number) {
   const abs = Math.abs(v);
   const sign = v < 0 ? '−' : '';
-  if (abs >= 1_000_000) return `${sign}R$ ${(abs / 1_000_000).toFixed(1)}M`;
-  if (abs >= 1_000) return `${sign}R$ ${(abs / 1_000).toFixed(abs >= 10_000 ? 0 : 1)}k`;
-  return `${sign}R$ ${Math.round(abs)}`;
+  if (abs >= 1_000_000) return `${sign}${simbolo()} ${(abs / 1_000_000).toFixed(1)}M`;
+  if (abs >= 1_000) return `${sign}${simbolo()} ${(abs / 1_000).toFixed(abs >= 10_000 ? 0 : 1)}k`;
+  return `${sign}${simbolo()} ${Math.round(abs)}`;
 }
 
 function fullMoney(v: number) {

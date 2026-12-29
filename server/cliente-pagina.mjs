@@ -1,6 +1,7 @@
 // Página pública /c/:token (V2, Fase 3): o cliente aprova, pede ajuste, aceita uma negociação ou dá a nota.
 // Sem login: quem tem o link decide, uma vez, por 30 dias. Abrir (GET) nunca decide nada:
 // pré-visualização de link do WhatsApp não aprova por engano. Só o botão (POST) decide.
+import { opcoesDeMoeda } from './moeda.mjs';
 import express from 'express';
 import { db, getSetting, naUnidade } from './db.mjs';
 import { redeDb } from './rede.mjs';
@@ -21,7 +22,7 @@ function limitar(req, res, next) {
   next();
 }
 
-const reais = (c) => (Number(c || 0) / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const reais = (c) => (Number(c || 0) / 100).toLocaleString('pt-BR', opcoesDeMoeda());
 
 function pagina(titulo, corpo, empresa = '') {
   return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">

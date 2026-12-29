@@ -473,6 +473,7 @@ export interface WhatsAppStatus {
 
 export interface BootstrapData {
   fuso?: string;
+  moeda?: string;
   contacts: Contact[];
   agents: AgentItem[];
   importedAgentSkills?: AgentSkillItem[];

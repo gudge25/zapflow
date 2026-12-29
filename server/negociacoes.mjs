@@ -12,6 +12,7 @@
 // Com contrato, vira uma versão nova do escopo (a anterior fica guardada).
 // Estados: rascunho → enviada → aceita / recusada (ou cancelada pela equipe). O aceite vem pelo
 // WhatsApp (ACEITO / RECUSO), pelo link ou registrado pela equipe, sempre com o canal.
+import { opcoesDeMoeda } from './moeda.mjs';
 import { db, uid, localDate } from './db.mjs';
 import { registrarEvento, autorDaRequisicao, proximoNumero, ligar } from './rastro.mjs';
 import { createFinancialEntry } from './finance-v3.mjs';
@@ -65,7 +66,7 @@ const STATUS = { rascunho: 'Rascunho', enviada: 'Esperando o cliente', aceita: '
 const CANAIS = { whatsapp: 'WhatsApp', link: 'link', equipe: 'registrado pela equipe' };
 
 const erro = (status, msg) => Object.assign(new Error(msg), { statusCode: status });
-const reais = (c) => (Number(c || 0) / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const reais = (c) => (Number(c || 0) / 100).toLocaleString('pt-BR', opcoesDeMoeda());
 const dataBr = (iso) => (iso ? String(iso).slice(0, 10).split('-').reverse().join('/') : '');
 const parse = (t, p) => {
   try {

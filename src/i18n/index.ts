@@ -1,4 +1,5 @@
 import i18n from 'i18next';
+import { comSimbolo } from '../lib/moeda';
 import { initReactI18next } from 'react-i18next';
 import pt from './pt.json';
 import en from './en.json';
@@ -46,4 +47,4 @@ export function setLang(lang: Lang) {
   window.location.reload();
 }
 
-export const tr = (key: string, values?: Record<string, unknown>): string => String(i18n.t(key, values ?? {}));
+export const tr = (key: string, values?: Record<string, unknown>): string => comSimbolo(String(i18n.t(key, values ?? {})));

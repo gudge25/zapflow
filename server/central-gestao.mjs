@@ -9,6 +9,7 @@
 // "Perguntar à Central": a pergunta em português vai para a IA com os números e as listas (com ids);
 // a resposta cita a origem como [[processo:ID]] ou [[cliente:ID]], que a tela vira link. Sem IA
 // configurada, responde por regras (atrasos, travas, margem, renovações, risco).
+import { opcoesDeMoeda } from './moeda.mjs';
 import { db, localDate, naUnidade, unidadeAtualId, operationTimezone } from './db.mjs';
 import { ehDono, obterUnidade, unidadesPermitidas } from './rede.mjs';
 import { permissoesNaUnidade, pode, temEspecial } from './permissoes.mjs';
@@ -21,7 +22,7 @@ import { perguntarIA, montarModelos } from './ia-v2.mjs';
 import { horasDaSemanaPorPessoa } from './horas.mjs';
 
 const dataBr = (iso) => (iso ? String(iso).slice(0, 10).split('-').reverse().join('/') : '');
-const reais = (c) => (Number(c || 0) / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const reais = (c) => (Number(c || 0) / 100).toLocaleString('pt-BR', opcoesDeMoeda());
 const diasEntre = (a, b) => Math.round((Date.parse(`${String(b).slice(0, 10)}T12:00:00Z`) - Date.parse(`${String(a).slice(0, 10)}T12:00:00Z`)) / 86400000);
 const pct = (a, b) => (b ? Math.round((a / b) * 1000) / 10 : null);
 const pctBr = (v) => (v === null || v === undefined ? '—' : `${String(v).replace('.', ',')}%`);

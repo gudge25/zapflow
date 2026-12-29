@@ -2,6 +2,7 @@
 // - EscolhaEntrada: "Central" (só o dono) ou direto numa unidade.
 // - CentralMultiempresa: o dono vê todas as unidades, um cartão por unidade,
 //   agrupadas pela empresa. Clicou, entra no ambiente daquela unidade.
+import { simbolo } from '../lib/moeda';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, LayoutGrid, LogOut, MessageCircle, Plus, Search } from 'lucide-react';
 import { ZapFlowLogo } from './ZapFlowLogo';
@@ -26,9 +27,9 @@ import { nomePadrao } from '../lib/nomes-padrao';
 
 const brl = (v: number) =>
   v >= 1_000_000
-    ? `R$ ${(v / 1_000_000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mi`
+    ? `${simbolo()} ${(v / 1_000_000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mi`
     : v >= 10_000
-      ? `R$ ${(v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 0 })} mil`
+      ? `${simbolo()} ${(v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 0 })} mil`
       : v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
 const semAcento = (t: string) =>
   t

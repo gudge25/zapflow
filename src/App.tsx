@@ -1,4 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { definirMoeda } from './lib/moeda';
+import { simbolo } from './lib/moeda';
 import { definirFuso } from './lib/fuso';
 import {
   Activity,
@@ -552,7 +554,7 @@ export default function App() {
       let selic = '—';
       try {
         const u = JSON.parse(rUsd?.preview || '{}');
-        if (u?.USDBRL?.bid) usd = `R$ ${Number(u.USDBRL.bid).toFixed(2)}`;
+        if (u?.USDBRL?.bid) usd = `${simbolo()} ${Number(u.USDBRL.bid).toFixed(2)}`;
       } catch {}
       try {
         const t = JSON.parse(rSelic?.preview || '[]');
@@ -1048,6 +1050,7 @@ export default function App() {
     }
     setLoadError('');
     definirFuso(json.fuso);
+    definirMoeda(json.moeda);
     setData(json);
     versaoContatosRef.current = json.contatosVersao || '';
     setAiProvider(json.aiConfig.provider || 'openai');
@@ -2958,7 +2961,7 @@ export default function App() {
                           <span className="ficha-stat-ico" style={{ background: 'var(--pastel-azul-soft)', color: 'var(--pastel-azul-ink)' }}><Wallet size={13} /></span>
                           {tr('Negócio')}
                         </span>
-                        <strong className="mono">R$ {(selectedContact.deal_value || 0).toLocaleString('pt-BR')}</strong>
+                        <strong className="mono">{simbolo()} {(selectedContact.deal_value || 0).toLocaleString('pt-BR')}</strong>
                       </div>
                       <div className="ficha-stat-row">
                         <span className="ficha-stat-left">
@@ -3036,7 +3039,7 @@ export default function App() {
                                 <div className="oferta-card-pastel">
                                   <strong style={{ fontSize: 13.5 }}>{prod.name}</strong>
                                   <span className="mono" style={{ color: 'var(--pastel-lilas-ink)', fontWeight: 700, fontSize: 12.5 }}>
-                                    R$ {prod.price.toLocaleString('pt-BR')}
+                                    {simbolo()} {prod.price.toLocaleString('pt-BR')}
                                   </span>
                                   <p style={{ fontSize: 12.5, color: 'var(--tinta-2)' }}>{prod.description}</p>
                                   <button className="btn btn-acao" type="button" onClick={() => handleGenerateProposal(selectedContact.id, prod.id)}>

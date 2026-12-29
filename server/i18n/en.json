@@ -870,5 +870,6 @@
  "Este recurso só existe para empresas no Brasil. Quem é dono pode mudar o país da empresa em Central › Empresas.": "This feature is only available for companies in Brazil. The owner can change the company’s country in Central › Companies.",
  "Fuso horário inválido.": "Invalid time zone.",
  "País inválido.": "Invalid country.",
- "Esta consulta só existe para empresas no Brasil.": "This lookup is only available for companies in Brazil."
+ "Esta consulta só existe para empresas no Brasil.": "This lookup is only available for companies in Brazil.",
+ "Moeda inválida.": "Invalid currency."
 }

@@ -9,6 +9,7 @@
 // - Aceitar de novo não cria outro contrato (devolve o mesmo).
 // - O contrato continua sendo `fin_contracts`: o Financeiro de hoje segue
 //   funcionando, agora com número, origem e itens.
+import { opcoesDeMoeda } from './moeda.mjs';
 import { db, uid, localDate } from './db.mjs';
 import { redeDb } from './rede.mjs';
 const hoje = () => localDate().split('-').reverse().join('/');
@@ -413,7 +414,7 @@ export function aceitarProposta(propostaId, { canal = 'manual', quem = '', obser
       clienteId: p.contact_id,
       entidade: { tipo: 'contrato', id: contrato.id },
       tipo: 'contrato.criado',
-      resumo: `Contrato ${numero} criado: ${(total / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })} em ${parcelas}x`,
+      resumo: `Contrato ${numero} criado: ${(total / 100).toLocaleString('pt-BR', opcoesDeMoeda())} em ${parcelas}x`,
       depois: { numero, total_cents: total, parcelas, itens: itens.length },
       autor,
     });

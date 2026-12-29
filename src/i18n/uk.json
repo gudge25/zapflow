@@ -6692,5 +6692,6 @@
  "Todas as {{count}} unidades_few": "Усі {{count}} підрозділи",
  "Todas as {{count}} unidades_many": "Усі {{count}} підрозділів",
  "Fuso horário": "Часовий пояс",
- "Fuso horário salvo": "Часовий пояс збережено"
+ "Fuso horário salvo": "Часовий пояс збережено",
+ "Muda só o símbolo: os valores não são convertidos.": "Змінює лише символ: суми не перераховуються."
 }

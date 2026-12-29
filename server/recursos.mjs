@@ -11,6 +11,7 @@
 // - Dinheiro: vendido × recebido × custo previsto × custo real = margem real.
 // - Parcela por etapa: "cobrar quando a etapa X concluir": a parcela fica planejada e é liberada
 //   (vencimento = conclusão + N dias) quando a etapa termina.
+import { opcoesDeMoeda } from './moeda.mjs';
 import { db, uid, localDate, naUnidade, unidadeAtualId, aoAbrirUnidade } from './db.mjs';
 import { registrarEvento, autorDaRequisicao, aoRegistrarEvento, ligar } from './rastro.mjs';
 import { recordStockMovement, createPurchaseOrder, aoMudarCompra, expandConsumptionTree, roundQty } from './catalog-v3.mjs';
@@ -62,7 +63,7 @@ aoAbrirUnidade(() => {
 });
 
 const erro = (status, msg) => Object.assign(new Error(msg), { statusCode: status });
-const reais = (c) => (Number(c || 0) / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const reais = (c) => (Number(c || 0) / 100).toLocaleString('pt-BR', opcoesDeMoeda());
 const dataBr = (iso) => (iso ? String(iso).slice(0, 10).split('-').reverse().join('/') : '');
 const centavos = (reaisValor) => Math.round(Number(reaisValor || 0) * 100);
 const fmtQtd = (q) => String(roundQty(q)).replace('.', ',');

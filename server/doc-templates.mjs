@@ -1,4 +1,5 @@
 import { execFile } from 'node:child_process';
+import { simbolo } from './moeda.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import zlib from 'node:zlib';
@@ -532,8 +533,8 @@ export function registerDocTemplateRoutes(app, { callBYOK }) {
             `Cliente: ${contact.name} | WhatsApp: ${contact.phone} | Etapa: ${contact.stage} | Nicho: ${contact.niche}`,
             dossier.summary ? `Dossiê: ${dossier.summary}` : '',
             dossier.pain ? `Dor: ${dossier.pain}` : '',
-            product ? `Produto: ${product.name} (R$ ${product.price}) — ${product.description || ''}` : '',
-            orders.length ? `Pedidos: ${orders.map((o) => `${o.item_name} (R$ ${o.total_amount})`).join('; ')}` : '',
+            product ? `Produto: ${product.name} (${simbolo()} ${product.price}) — ${product.description || ''}` : '',
+            orders.length ? `Pedidos: ${orders.map((o) => `${o.item_name} (${simbolo()} ${o.total_amount})`).join('; ')}` : '',
             recentMsgs.length ? `Mensagens:\n${recentMsgs.map((m) => `[${m.sender}] ${m.body}`).join('\n')}` : '',
             instructions ? `Diretriz: ${instructions}` : '',
           ]
