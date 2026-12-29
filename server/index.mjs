@@ -1,4 +1,5 @@
 import { comprimirMiddleware } from './comprimir.mjs';
+import { idiomaDasMensagensMiddleware } from './i18n.mjs';
 import express from 'express';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -118,6 +119,8 @@ app.set('strict routing', true);
 // Proxy em outro endereço: TRUST_PROXY=<ip ou número de saltos>.
 const TRUST_PROXY = process.env.TRUST_PROXY || 'loopback, linklocal, uniquelocal';
 app.set('trust proxy', /^\d+$/.test(TRUST_PROXY) ? Number(TRUST_PROXY) : TRUST_PROXY === 'true' ? true : TRUST_PROXY);
+// Antes de tudo: o "error" das respostas sai no idioma da tela de quem pediu (X-ZapFlow-Lang).
+app.use(idiomaDasMensagensMiddleware);
 // Primeiro filtro: em qual unidade esta requisição roda (banco, configurações, tudo).
 app.use(escolherUnidadeMiddleware);
 app.use(securityHeadersMiddleware);
