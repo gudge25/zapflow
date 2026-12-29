@@ -19,6 +19,10 @@ try {
   assert.equal(rede.empresaAtual.pais, 'BR', 'empresa existente é do Brasil');
   for (const id of BR) assert.ok((await provedoresDasConexoes()).includes(id), `${id} aparece no Brasil`);
 
+  // Número Z-API criado enquanto a empresa estava no Brasil.
+  const zapi = await api('/api/whatsapp/numeros', { method: 'POST', body: { nome: 'Z-API antigo', provedor: 'zapi', cor: '#16a34a', config: { instancia: 'i1', token: 't1' } } });
+  assert.equal(zapi.status, 200, zapi.text);
+
   const invalido = await api(`/api/rede/empresas/${empresaId}`, { method: 'PATCH', body: { pais: 'XX' } });
   assert.equal(invalido.status, 400);
 
@@ -36,6 +40,9 @@ try {
     ['POST', '/api/system/connections/checkout/asaas', { fields: {} }],
     ['POST', '/api/system/connections/whatsapp/zapi', { fields: {} }],
     ['POST', '/api/whatsapp/numeros', { nome: 'Z', provedor: 'zapi' }],
+    ['PATCH', `/api/whatsapp/numeros/${zapi.json.numero.id}`, { nome: 'Outro nome' }],
+    ['POST', '/api/system/connections/checkout/asaas/activate', {}],
+    ['POST', '/api/system/connections/whatsapp/uazapi/test', {}],
   ];
   for (const [method, p, body] of bloqueios) {
     const r = await api(p, { method, body });

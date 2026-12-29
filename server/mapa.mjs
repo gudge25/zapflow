@@ -12,6 +12,7 @@
 //   3. DDD do telefone → região do DDD (a capital, se o DDD tem uma)
 // Base de municípios e estados: server/dados (ver FONTES.md).
 import fs from 'node:fs';
+import { ehBrasil, paisDaUnidade } from './pais.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { db, naUnidade } from './db.mjs';
@@ -112,9 +113,11 @@ const dossieDe = (c) => {
 /** O endereço que o contato tem hoje (coluna CEP, ficha do cliente e cidade). */
 export function enderecoDoContato(c) {
   const d = dossieDe(c);
-  const cep = String(c.cep || d.cep || '').replace(/\D/g, '');
   const rua = String(d.address || '').trim();
   const cidade = String(c.city || '').trim();
+  // Fora do Brasil: código postal e estado/região como foram digitados (sem CEP de 8 dígitos nem UF).
+  if (!ehBrasil()) return { cep: String(c.cep || d.cep || '').trim().slice(0, 16), rua, cidade, uf: String(d.state || '').trim().slice(0, 60) };
+  const cep = String(c.cep || d.cep || '').replace(/\D/g, '');
   const uf = String(d.state || '').trim().toUpperCase().slice(0, 2);
   return { cep: cep.length === 8 ? cep : '', rua, cidade, uf };
 }
@@ -157,6 +160,7 @@ export async function geocodificar(e) {
   const salvo = db.prepare('SELECT resultado FROM geo_endereco WHERE chave = ?').get(chave);
   if (salvo) return salvo.resultado ? JSON.parse(salvo.resultado) : null;
   if (process.env.NODE_ENV === 'test') return null;
+  if (!ehBrasil()) return gravarEndereco(chave, await geocodificarForaDoBrasil(e));
   let rua = '', nomeCidade = e.cidade.replace(/\s*[/-]\s*[A-Za-z]{2}$/, ''), uf = e.uf, cepLat = NaN, cepLng = NaN;
   if (e.cep) {
     const b = await pegarJson(`https://brasilapi.com.br/api/cep/v2/${e.cep}`);
@@ -189,8 +193,22 @@ export async function geocodificar(e) {
   }
   if (!resultado && Number.isFinite(cepLat) && Number.isFinite(cepLng) && (cepLat || cepLng) && perto({ lat: cepLat, lng: cepLng })) resultado = { lat: cepLat, lng: cepLng, precisao: 'cep' };
   if (resultado) resultado = { ...resultado, cidade: cidade?.nome || nomeCidade || null, uf: cidade?.uf || uf || null };
+  return gravarEndereco(chave, resultado);
+}
+
+function gravarEndereco(chave, resultado) {
   db.prepare('INSERT OR REPLACE INTO geo_endereco (chave, resultado, consultado_em) VALUES (?, ?, ?)').run(chave, resultado ? JSON.stringify(resultado) : null, new Date().toISOString());
   return resultado;
+}
+
+/** Empresa fora do Brasil: sem CEP, UF nem lista de municípios; o OSM procura o endereço como está. */
+async function geocodificarForaDoBrasil(e) {
+  const partes = [e.rua, [e.cep, e.cidade].filter(Boolean).join(' '), e.uf].map((x) => String(x || '').trim()).filter(Boolean);
+  if (!partes.length) return null;
+  const p = await osm({ q: partes.join(', ') });
+  if (!p) return null;
+  const numero = /\d/.test(e.rua || '');
+  return { ...p, precisao: e.rua ? (numero ? 'endereco' : 'rua') : 'cidade', cidade: e.cidade || null, uf: e.uf || null };
 }
 
 function gravarGeo(id, chave, g) {
@@ -262,6 +280,8 @@ export function localizar(c) {
     const vale = c.geo_precisao === 'manual' || c.geo_chave === chaveDoEndereco(enderecoDoContato(c));
     if (vale) return { lat: c.geo_lat, lng: c.geo_lng, uf: c.geo_uf || null, cidade: c.geo_cidade || null, precisao: c.geo_precisao };
   }
+  // Fora do Brasil não há CEP, UF, DDD nem lista de municípios: só vale a coordenada geocodificada.
+  if (!ehBrasil()) return null;
   const d = c.dossier_json ? dossieDe(c) : {};
   const cep = String(c.cep || d.cep || '').replace(/\D/g, '');
   const ufCep = ufDoCep(cep);
@@ -282,6 +302,7 @@ export function localizar(c) {
 /** Ponto da unidade: coordenada cadastrada, senão a cidade, senão o CEP, senão o estado. */
 export function pontoDaUnidade(u) {
   if (Number.isFinite(u.lat) && Number.isFinite(u.lng) && (u.lat || u.lng)) return { lat: u.lat, lng: u.lng, precisao: 'exata' };
+  if ((u.id ? paisDaUnidade(u.id) : ehBrasil() ? 'BR' : 'OUTRO') !== 'BR') return null;
   const cidade = acharCidade(u.cidade, u.uf || ufDoCep(u.cep));
   if (cidade) return { lat: cidade.lat, lng: cidade.lng, precisao: 'cidade' };
   const uf = u.uf || ufDoCep(u.cep);
@@ -363,7 +384,7 @@ export function mapaDaUnidade(visivel = null) {
 
 export function unidadeFormatada(u) {
   const empresa = redeDb.prepare('SELECT id, nome, cor FROM rede_empresas WHERE id = ?').get(u.empresa_id) || {};
-  const ponto = pontoDaUnidade({ lat: u.lat, lng: u.lng, cidade: u.cidade, uf: u.uf, cep: u.cep });
+  const ponto = pontoDaUnidade({ id: u.id, lat: u.lat, lng: u.lng, cidade: u.cidade, uf: u.uf, cep: u.cep });
   return { id: u.id, nome: u.nome, principal: Boolean(u.principal), cidade: u.cidade || '', uf: u.uf || '', raioKm: Number(u.raio_km || 0), empresaId: empresa.id, empresa: empresa.nome, cor: empresa.cor || '#16a34a', ponto };
 }
 

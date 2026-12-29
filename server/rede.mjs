@@ -243,7 +243,7 @@ export function escolherUnidadeMiddleware(req, res, next) {
   let origem = 'padrao';
   if (explicita) {
     const u = obterUnidade(explicita);
-    if (!u || u.status !== 'ativa') return res.status(404).json({ error: 'Unidade não encontrada ou arquivada.' });
+    if (!u || u.status !== 'ativa') return res.status(404).json({ error: 'Unidade não encontrada ou arquivada.', code: 'UNIDADE_ARQUIVADA' });
     unidadeId = u.id;
     origem = 'explicita';
   } else if (doCookie) {

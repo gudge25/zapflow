@@ -530,7 +530,7 @@ export function AgendaModule({
                   type="button"
                   disabled={!slot.available}
                   className={`ag-slot-btn mono ${slot.available ? 'is-free' : 'is-busy'}`}
-                  title={slot.available ? tr('Agendar às {{hora}}', { hora: slot.time }) : tr('Ocupado: {{titulo}}', { titulo: (slot.conflictSource === 'google' && slot.conflictTitle ? tr(slot.conflictTitle) : slot.conflictTitle) || tr('Compromisso') })}
+                  title={slot.available ? tr('Agendar às {{hora}}', { hora: slot.time }) : tr('Ocupado: {{titulo}}', { titulo: (slot.conflictTitle === 'Ocupado no Google Calendar' ? tr('Ocupado no Google Calendar') : slot.conflictTitle) || tr('Compromisso') })}
                   onClick={() => {
                     setFormDate(slot.start);
                     setDrawerMode('create');

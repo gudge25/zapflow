@@ -1070,11 +1070,11 @@ app.post('/api/consult/action', (req, res) => {
 });
 
 app.post('/api/custom-tools/:id/test', async (req, res) => {
-  const tool =
-    db.prepare('SELECT * FROM custom_tools WHERE id = ?').get(req.params.id) ||
-    PUBLIC_API_CATALOG.find((c) => c.id === req.params.id);
+  const propria = db.prepare('SELECT * FROM custom_tools WHERE id = ?').get(req.params.id);
+  const tool = propria || PUBLIC_API_CATALOG.find((c) => c.id === req.params.id);
   if (!tool) return res.status(404).json({ ok: false, error: 'Ferramenta não encontrada.' });
-  if (!ehBrasil() && apiSoBrasil(tool)) return res.status(403).json({ ok: false, error: MENSAGEM_SO_BRASIL, code: 'SO_BRASIL' });
+  // Só o catálogo brasileiro fica fora; ferramenta que a própria empresa cadastrou é dela.
+  if (!propria && !ehBrasil() && apiSoBrasil(tool)) return res.status(403).json({ ok: false, error: MENSAGEM_SO_BRASIL, code: 'SO_BRASIL' });
 
   const raw = req.body?.input;
   const hasTyped = raw !== undefined && raw !== null && String(raw).trim() !== '';

@@ -17,13 +17,20 @@ function avisar(p: Pais) {
 export function carregarPais(recarregar = false): Promise<Pais> {
   if (pedido && !recarregar) return pedido;
   pedido = fetch('/api/rede')
-    .then((r) => (r.ok ? r.json() : null))
+    .then((r) => {
+      if (!r.ok) throw new Error(String(r.status));
+      return r.json();
+    })
     .then((j) => {
       const p: Pais = j?.empresaAtual?.pais === 'OUTRO' ? 'OUTRO' : 'BR';
       avisar(p);
       return p;
     })
-    .catch(() => atual);
+    .catch(() => {
+      // Falhou (servidor reiniciando, rede): a próxima tela pergunta de novo.
+      pedido = null;
+      return atual;
+    });
   return pedido;
 }
 

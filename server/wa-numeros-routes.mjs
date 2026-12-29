@@ -39,7 +39,9 @@ export function registerNumerosRoutes(app) {
   });
 
   app.patch('/api/whatsapp/numeros/:id', (req, res) => {
-    if (!ehBrasil() && provedorSoBrasil('whatsapp', req.body?.provedor)) return res.status(403).json({ ok: false, error: MENSAGEM_SO_BRASIL, code: 'SO_BRASIL' });
+    // Sem trocar o provedor, vale o que já está salvo: número Z-API/UAZAPI não é editado fora do Brasil.
+    const prov = req.body?.provedor !== undefined ? req.body.provedor : lerNumero(req.params.id)?.provedor;
+    if (!ehBrasil() && provedorSoBrasil('whatsapp', prov)) return res.status(403).json({ ok: false, error: MENSAGEM_SO_BRASIL, code: 'SO_BRASIL' });
     const r = editarNumero(req.params.id, req.body || {});
     if (r.erro) return falhou(res, r);
     res.json({ ok: true, numero: formatarNumero(r.numero, { comToken: veToken(req) }) });

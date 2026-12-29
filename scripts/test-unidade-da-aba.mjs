@@ -54,6 +54,7 @@ const falso = (respostas = []) => {
 for (const recusa of [
   { status: 403, corpo: { error: 'Você não tem acesso a esta unidade.', code: 'UNIDADE_SEM_ACESSO' } },
   { status: 404, corpo: { error: 'Unidade não encontrada ou arquivada.' } },
+  { status: 404, corpo: { error: 'Unit not found or archived.', code: 'UNIDADE_ARQUIVADA' } },
 ]) {
   const g = guardado();
   aba.guardarUnidadeDaAba('uni_velha', g);

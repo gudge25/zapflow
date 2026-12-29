@@ -66,7 +66,7 @@ export const MENSAGEM_SO_BRASIL = 'Este recurso só existe para empresas no Bras
 /** Bloqueia as rotas brasileiras quando a empresa da unidade não está no Brasil. */
 export function soNoBrasilMiddleware(req, res, next) {
   const rota = ROTAS_SO_BRASIL.some(([m, re]) => m === req.method && re.test(req.path));
-  const conexao = req.method === 'POST' && req.path.match(/^\/api\/system\/connections\/([^/]+)\/([^/]+)$/);
+  const conexao = req.method === 'POST' && req.path.match(/^\/api\/system\/connections\/([^/]+)\/([^/]+)(?:\/(?:activate|test))?$/);
   if (!rota && !(conexao && provedorSoBrasil(conexao[1], conexao[2]))) return next();
   if (ehBrasil()) return next();
   return res.status(403).json({ ok: false, error: MENSAGEM_SO_BRASIL, code: 'SO_BRASIL' });

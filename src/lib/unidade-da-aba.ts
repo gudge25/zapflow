@@ -49,7 +49,8 @@ export function ehPedidoDaApi(url: string, origem: string): boolean {
 /** A unidade guardada deixou de valer (arquivada, ou outra pessoa entrou nesta aba). */
 export function unidadeRecusada(status: number, corpo: { code?: string; error?: string } | null): boolean {
   if (status === 403 && corpo?.code === 'UNIDADE_SEM_ACESSO') return true;
-  return status === 404 && /Unidade não encontrada ou arquivada/.test(String(corpo?.error || ''));
+  // O código vale em qualquer idioma (a mensagem é traduzida); o texto fica para servidores antigos.
+  return status === 404 && (corpo?.code === 'UNIDADE_ARQUIVADA' || /Unidade não encontrada ou arquivada/.test(String(corpo?.error || '')));
 }
 
 /**
