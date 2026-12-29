@@ -155,13 +155,13 @@ import type { OpsSubTab } from './components/OperationsRoom';
 // Andar da rede: a operação de todas as unidades (placar, fila, território) e o cadastro dela.
 type RedeSecao = 'placar' | 'fila' | 'territorio' | 'empresas' | 'pessoas' | 'cargos' | 'auditoria';
 const TITULO_REDE: Record<RedeSecao, [string, string]> = {
-  placar: ['Placar das unidades', 'Cada unidade numa linha: quem está esperando, quanto fechou, a meta e se o WhatsApp está de pé. As que pedem atenção ficam em cima.'],
-  fila: ['Fila da rede', 'Todas as conversas esperando resposta, de todas as unidades, da mais antiga para a mais nova.'],
-  territorio: ['Território', 'Onde estão os clientes de cada unidade e a área que cada uma atende.'],
-  empresas: ['Empresas e unidades', 'Abriu uma loja em outro lugar? Cadastre aqui. Cada unidade tem o próprio banco: clientes, conversas e financeiro de uma nunca aparecem na outra. Com duas ou mais, você ganha a Central multiempresa.'],
-  pessoas: ['Pessoas', 'Quem entra no sistema, em quais unidades e com qual cargo.'],
-  cargos: ['Cargos', 'O que cada cargo pode ver e fazer. Toda pessoa da equipe tem um.'],
-  auditoria: ['Auditoria', 'Tudo que a equipe fez, em ordem. Nada aqui pode ser alterado nem apagado.'],
+  placar: [tr('Placar das unidades'), tr('Cada unidade numa linha: quem está esperando, quanto fechou, a meta e se o WhatsApp está de pé. As que pedem atenção ficam em cima.')],
+  fila: [tr('Fila da rede'), tr('Todas as conversas esperando resposta, de todas as unidades, da mais antiga para a mais nova.')],
+  territorio: [tr('Território'), tr('Onde estão os clientes de cada unidade e a área que cada uma atende.')],
+  empresas: [tr('Empresas e unidades'), tr('Abriu uma loja em outro lugar? Cadastre aqui. Cada unidade tem o próprio banco: clientes, conversas e financeiro de uma nunca aparecem na outra. Com duas ou mais, você ganha a Central multiempresa.')],
+  pessoas: [tr('Pessoas'), tr('Quem entra no sistema, em quais unidades e com qual cargo.')],
+  cargos: [tr('Cargos'), 'O que cada cargo pode ver e fazer. Toda pessoa da equipe tem um.'],
+  auditoria: [tr('Auditoria'), 'Tudo que a equipe fez, em ordem. Nada aqui pode ser alterado nem apagado.'],
 };
 const PedagioModule = lazyNamed(() => import('./components/PedagioModule'), 'PedagioModule');
 const ConnectionsHub = lazyNamed(() => import('./components/ConnectionsHub'), 'ConnectionsHub');
@@ -174,6 +174,8 @@ import {
   SparkCurve,
   WeekPillBars,
 } from './components/BentoWidgets';
+import { LanguageSwitcher } from './components/LanguageSwitcher';
+import { tr, dateLocale } from './i18n';
 
 type NavTab = 'mesa' | 'equipe' | 'dashboard' | 'gestao' | 'contratos' | 'inbox' | 'kanban' | 'proposals' | 'customers' | 'processos' | 'tracking' | 'cash' | 'workflow' | 'agents' | 'operations' | 'catalog' | 'meetings' | 'connections' | 'pedagio' | 'rede' | 'chat';
 type AgentsSubTab = 'consulta' | 'mapa' | 'biblioteca' | 'conectadas' | 'agentes' | 'skills';
@@ -228,42 +230,42 @@ function loadNavState(): {
 }
 
 const OP_STAGES: { id: OrderItem['op_stage']; label: string }[] = [
-  { id: 'recebido', label: 'Pedido recebido' },
-  { id: 'preparo', label: 'Em preparo / execução' },
-  { id: 'entrega', label: 'Em entrega / envio' },
-  { id: 'concluido', label: 'Entregue / Concluído' },
+  { id: 'recebido', label: tr('Pedido recebido') },
+  { id: 'preparo', label: tr('Em preparo / execução') },
+  { id: 'entrega', label: tr('Em entrega / envio') },
+  { id: 'concluido', label: tr('Entregue / Concluído') },
 ];
 
 const STAGES: { id: Contact['stage']; label: string }[] = [
-  { id: 'novo', label: 'Novo' },
-  { id: 'qualificacao', label: 'Em análise' },
-  { id: 'proposta', label: 'Proposta' },
-  { id: 'reuniao', label: 'Reunião' },
-  { id: 'fechado', label: 'Fechado' },
+  { id: 'novo', label: tr('Novo') },
+  { id: 'qualificacao', label: tr('Em análise') },
+  { id: 'proposta', label: tr('Proposta') },
+  { id: 'reuniao', label: tr('Reunião') },
+  { id: 'fechado', label: tr('Fechado') },
 ];
 
 const SCREEN_META: Record<NavTab, { overline: string; title: string; subtitle: string }> = {
-  mesa: { overline: 'Meu dia', title: 'Minha mesa', subtitle: '' },
-  equipe: { overline: 'Equipe', title: 'Calendário e mural', subtitle: '' },
-  dashboard: { overline: 'Visão Geral', title: 'Painel da unidade', subtitle: '' },
-  inbox: { overline: 'Atendimento', title: 'Conversas', subtitle: '' },
-  kanban: { overline: 'Pipeline', title: 'Funil', subtitle: '' },
-  proposals: { overline: 'Comercial', title: 'Propostas', subtitle: '' },
-  customers: { overline: 'Carteira', title: 'Clientes', subtitle: '' },
-  processos: { overline: 'Operação', title: 'Processos', subtitle: '' },
-  gestao: { overline: 'Gestão', title: 'Central de gestão', subtitle: '' },
-  contratos: { overline: 'Comercial', title: 'Contratos', subtitle: '' },
-  tracking: { overline: 'Aquisição', title: 'Rastreamento', subtitle: '' },
-  cash: { overline: 'Financeiro', title: 'Financeiro', subtitle: '' },
-  workflow: { overline: 'Automação', title: 'Fluxograma', subtitle: '' },
-  agents: { overline: 'Sistema', title: 'Consulta', subtitle: '' },
-  operations: { overline: 'Unidade', title: 'Sala ao vivo', subtitle: '' },
-  catalog: { overline: 'Ofertas', title: 'Catálogo', subtitle: '' },
-  meetings: { overline: 'Compromissos', title: 'Agenda', subtitle: '' },
-  connections: { overline: 'Sistema', title: 'Configurações', subtitle: '' },
-  pedagio: { overline: 'Comunidade', title: 'Obrigado', subtitle: '' },
-  rede: { overline: 'Equipe', title: 'Equipe', subtitle: '' },
-  chat: { overline: 'Equipe', title: 'Chat da equipe', subtitle: '' },
+  mesa: { overline: tr('Meu dia'), title: tr('Minha mesa'), subtitle: '' },
+  equipe: { overline: tr('Equipe'), title: tr('Calendário e mural'), subtitle: '' },
+  dashboard: { overline: tr('Visão Geral'), title: tr('Painel da unidade'), subtitle: '' },
+  inbox: { overline: tr('Atendimento'), title: tr('Conversas'), subtitle: '' },
+  kanban: { overline: 'Pipeline', title: tr('Funil'), subtitle: '' },
+  proposals: { overline: tr('Comercial'), title: tr('Propostas'), subtitle: '' },
+  customers: { overline: tr('Carteira'), title: tr('Clientes'), subtitle: '' },
+  processos: { overline: tr('Operação'), title: tr('Processos'), subtitle: '' },
+  gestao: { overline: tr('Gestão'), title: tr('Central de gestão'), subtitle: '' },
+  contratos: { overline: tr('Comercial'), title: tr('Contratos'), subtitle: '' },
+  tracking: { overline: tr('Aquisição'), title: tr('Rastreamento'), subtitle: '' },
+  cash: { overline: tr('Financeiro'), title: tr('Financeiro'), subtitle: '' },
+  workflow: { overline: tr('Automação'), title: tr('Fluxograma'), subtitle: '' },
+  agents: { overline: tr('Sistema'), title: tr('Consulta'), subtitle: '' },
+  operations: { overline: tr('Unidade'), title: tr('Sala ao vivo'), subtitle: '' },
+  catalog: { overline: tr('Ofertas'), title: tr('Catálogo'), subtitle: '' },
+  meetings: { overline: tr('Compromissos'), title: tr('Agenda'), subtitle: '' },
+  connections: { overline: tr('Sistema'), title: tr('Configurações'), subtitle: '' },
+  pedagio: { overline: tr('Comunidade'), title: tr('Obrigado'), subtitle: '' },
+  rede: { overline: tr('Equipe'), title: tr('Equipe'), subtitle: '' },
+  chat: { overline: tr('Equipe'), title: tr('Chat da equipe'), subtitle: '' },
 };
 
 /** Foto mandada pelo cliente chega borrada: ninguém é pego de surpresa por imagem imprópria na tela. */
@@ -271,9 +273,9 @@ function ImagemRecebida({ src, alt, borrada }: { src: string; alt: string; borra
   const [visivel, setVisivel] = useState(!borrada);
   if (!visivel) {
     return (
-      <button type="button" className="chat-img-oculta" onClick={() => setVisivel(true)} aria-label="Mostrar imagem recebida">
+      <button type="button" className="chat-img-oculta" onClick={() => setVisivel(true)} aria-label={tr('Mostrar imagem recebida')}>
         <img className="chat-img" src={src} alt="" aria-hidden="true" />
-        <span>Ver imagem</span>
+        <span>{tr('Ver imagem')}</span>
       </button>
     );
   }
@@ -366,12 +368,12 @@ export default function App() {
   const [showGithubImport, setShowGithubImport] = useState(false);
 
   const [newProdName, setNewProdName] = useState('');
-  const [newProdCat, setNewProdCat] = useState('Serviço');
+  const [newProdCat, setNewProdCat] = useState(tr('Serviço'));
   const [newProdPrice, setNewProdPrice] = useState('990');
   const [newProdStock, setNewProdStock] = useState('-1');
   const [newProdDesc, setNewProdDesc] = useState('');
 
-  const [meetTitle, setMeetTitle] = useState('Reunião de alinhamento');
+  const [meetTitle, setMeetTitle] = useState(tr('Reunião de alinhamento'));
   const [meetDate, setMeetDate] = useState(() => new Date(Date.now() + 86400000).toISOString().slice(0, 16));
   const [meetContactId, setMeetContactId] = useState('');
 
@@ -488,11 +490,11 @@ export default function App() {
 
   // Atalhos rápidos configuráveis pelo usuário no rodapé da Sidebar
   const ALL_QUICK_ACTIONS = [
-    { id: 'order', label: 'Novo pedido' },
-    { id: 'contact', label: 'Novo contato' },
-    { id: 'meeting', label: 'Nova reunião' },
-    { id: 'pix', label: 'Pix & Caixa' },
-    { id: 'api', label: 'Conectar API' },
+    { id: 'order', label: tr('Novo pedido') },
+    { id: 'contact', label: tr('Novo contato') },
+    { id: 'meeting', label: tr('Nova reunião') },
+    { id: 'pix', label: tr('Pix & Caixa') },
+    { id: 'api', label: tr('Conectar API') },
   ];
   const [quickActionIds, setQuickActionIds] = useState<string[]>(() => {
     try {
@@ -549,24 +551,24 @@ export default function App() {
         if (s?.valor) selic = `${s.valor}% a.a.`;
       } catch {}
       setMarketPulse({ usd, selic, loading: false });
-      showToast('Indicadores financeiros atualizados ao vivo');
+      showToast(tr('Indicadores financeiros atualizados ao vivo'));
     } catch {
       setMarketPulse({ loading: false });
     }
   };
 
   const apiTargetLabel = (cat: string) => {
-    if (cat.includes('Financeiro')) return 'Atua no Financeiro';
-    if (cat.includes('Jurídico')) return 'Atua nas Conversas';
-    if (cat.includes('Endereços') || cat.includes('Agenda')) return 'Atua na Agenda & Pedidos';
-    if (cat.includes('Produtos') || cat.includes('Veículos')) return 'Atua no Catálogo';
-    return 'Atua nos Agentes IA';
+    if (cat.includes('Financeiro')) return tr('Atua no Financeiro');
+    if (cat.includes('Jurídico')) return tr('Atua nas Conversas');
+    if (cat.includes('Endereços') || cat.includes('Agenda')) return tr('Atua na Agenda & Pedidos');
+    if (cat.includes('Produtos') || cat.includes('Veículos')) return tr('Atua no Catálogo');
+    return tr('Atua nos Agentes IA');
   };
 
   const startMicRecording = async () => {
     if (!selectedContactId) return;
     if (!navigator.mediaDevices?.getUserMedia) {
-      showToast('O microfone só funciona com HTTPS. Acesse o ZapFlow por um domínio com HTTPS (ou pelo próprio computador em 127.0.0.1).');
+      showToast(tr('O microfone só funciona com HTTPS. Acesse o ZapFlow por um domínio com HTTPS (ou pelo próprio computador em 127.0.0.1).'));
       return;
     }
     try {
@@ -582,7 +584,7 @@ export default function App() {
       setRecSeconds(0);
       recTimerRef.current = window.setInterval(() => setRecSeconds((s) => s + 1), 1000);
     } catch {
-      showToast('Permita o uso do microfone no navegador para gravar sua voz');
+      showToast(tr('Permita o uso do microfone no navegador para gravar sua voz'));
     }
   };
 
@@ -613,7 +615,7 @@ export default function App() {
         const out = await r.json();
         if (out.ok) {
           await loadMessages(selectedContactId);
-          showToast('Seu áudio foi enviado na conversa!');
+          showToast(tr('Seu áudio foi enviado na conversa!'));
         }
       } finally {
         setUploadingMedia(false);
@@ -640,7 +642,7 @@ export default function App() {
       if (out.ok) {
         setComposerText('');
         await loadMessages(selectedContactId);
-        showToast(out.vision?.ok ? 'Foto analisada pela Visão IA!' : 'Foto enviada na conversa');
+        showToast(out.vision?.ok ? tr('Foto analisada pela Visão IA!') : tr('Foto enviada na conversa'));
       }
     } finally {
       setUploadingMedia(false);
@@ -877,8 +879,8 @@ export default function App() {
       mostrarDestaque({
         id: 'pc-cadastrar',
         alvo: 'nova-unidade',
-        titulo: 'Clique em Unidade',
-        texto: 'Para uma filial desta empresa. Se for uma empresa diferente, use Nova empresa, ali em cima.',
+        titulo: tr('Clique em Unidade'),
+        texto: tr('Para uma filial desta empresa. Se for uma empresa diferente, use Nova empresa, ali em cima.'),
         aoClicar: 'espera',
       });
       return;
@@ -887,16 +889,16 @@ export default function App() {
       mostrarDestaque({
         id: 'pc-depois',
         alvo: 'pessoas-e-cargos',
-        titulo: 'Para cadastrar a outra unidade',
-        texto: 'É aqui, em Abrir outra unidade. Com duas, a Central liga sozinha.',
+        titulo: tr('Para cadastrar a outra unidade'),
+        texto: tr('É aqui, em Abrir outra unidade. Com duas, a Central liga sozinha.'),
       });
       return;
     }
     mostrarDestaque({
       id: 'pc-conexoes',
       alvo: 'configuracoes',
-      titulo: 'O WhatsApp se conecta aqui',
-      texto: 'Em Configurações, na aba Conexões. IA e Pix também ficam lá.',
+      titulo: tr('O WhatsApp se conecta aqui'),
+      texto: tr('Em Configurações, na aba Conexões. IA e Pix também ficam lá.'),
       aoClicar: 'espera',
     });
   };
@@ -913,8 +915,8 @@ export default function App() {
     mostrarDestaque({
       id: 'pc-numero',
       alvo: 'novo-numero',
-      titulo: 'Clique em Novo número',
-      texto: 'Escolha entre o QR Code, para testar rápido, ou a API oficial da Meta.',
+      titulo: tr('Clique em Novo número'),
+      texto: tr('Escolha entre o QR Code, para testar rápido, ou a API oficial da Meta.'),
     });
   }, [tab]);
   // A segunda unidade saiu durante os primeiros passos: a Central ligou, e o balão leva até ela.
@@ -923,8 +925,8 @@ export default function App() {
     mostrarDestaque({
       id: 'pc-central',
       alvo: 'central',
-      titulo: 'Pronto, a Central ligou',
-      texto: 'Ela junta as unidades num lugar só: placar, fila, mapa e equipe.',
+      titulo: tr('Pronto, a Central ligou'),
+      texto: tr('Ela junta as unidades num lugar só: placar, fila, mapa e equipe.'),
       acao: { rotulo: 'Abrir a Central', fazer: () => irPara('central') },
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -988,17 +990,17 @@ export default function App() {
         method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ skills }),
       });
       if (!response.headers.get('content-type')?.includes('application/json')) {
-        throw new Error(`O servidor respondeu fora do formato da API (HTTP ${response.status}). Reinicie o servidor do ZapFlow com npm start e atualize a página.`);
+        throw new Error(tr('O servidor respondeu fora do formato da API (HTTP {{v0}}). Reinicie o servidor do ZapFlow com npm start e atualize a página.', { v0: response.status }));
       }
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || `Erro HTTP ${response.status}`);
-      if (!result.ok || !Array.isArray(result.skills)) throw new Error('O servidor não confirmou as skills salvas. Reinicie o servidor do ZapFlow e tente novamente.');
+      if (!response.ok) throw new Error(result.error || tr('Erro HTTP {{v0}}', { v0: response.status }));
+      if (!result.ok || !Array.isArray(result.skills)) throw new Error(tr('O servidor não confirmou as skills salvas. Reinicie o servidor do ZapFlow e tente novamente.'));
       setData(previous => previous ? { ...previous, agents: previous.agents.map(item => item.id === agentId ? { ...item, skills: result.skills } : item) } : previous);
       showToast(`Skill ${enabled ? 'vinculada a' : 'removida de'} ${agent.name}`);
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Não foi possível conectar ao servidor.';
+      const message = error instanceof Error ? error.message : tr('Não foi possível conectar ao servidor.');
       setSkillSaveError(message);
-      showToast(`Falha ao salvar: ${message}`);
+      showToast(tr('Falha ao salvar: {{v0}}', { v0: message }));
     } finally {
       skillSavesInFlight.current.delete(agentId);
       setSavingSkillAgents([...skillSavesInFlight.current]);
@@ -1028,7 +1030,7 @@ export default function App() {
         setData(null);
         return;
       }
-      if (!res.ok) throw new Error(`o servidor respondeu ${res.status}`);
+      if (!res.ok) throw new Error(tr('o servidor respondeu {{v0}}', { v0: res.status }));
       json = await res.json();
     } catch (err) {
       // Sem isso, a primeira carga que falha deixa a tela presa em "Abrindo o caderno de operações..."
@@ -1237,20 +1239,20 @@ export default function App() {
   async function mudarAtendimento(contactId: string, acao: 'assumir' | 'liberar' | 'transferir' | 'setor' | 'finalizar' | 'reabrir', userId?: string, setorId?: string | null) {
     const r = await fetch(`/api/conversas/${contactId}/atendimento`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ acao, userId, setorId }) });
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) return showToast(j.error || 'Não foi possível mudar o atendimento.');
+    if (!r.ok) return showToast(j.error || tr('Não foi possível mudar o atendimento.'));
     const setorNome = atendimento.setores.find((x) => x.id === setorId)?.nome;
     showToast(
       acao === 'assumir'
-        ? 'Conversa com você.'
+        ? tr('Conversa com você.')
         : acao === 'liberar'
-          ? 'Conversa devolvida para a fila.'
+          ? tr('Conversa devolvida para a fila.')
           : acao === 'setor'
-            ? setorNome ? `Conversa na fila de ${setorNome}.` : 'Conversa sem setor.'
+            ? setorNome ? tr('Conversa na fila de {{v0}}.', { v0: setorNome }) : tr('Conversa sem setor.')
             : acao === 'finalizar'
-              ? 'Atendimento finalizado. Se o cliente voltar a escrever, ele reabre.'
+              ? tr('Atendimento finalizado. Se o cliente voltar a escrever, ele reabre.')
               : acao === 'reabrir'
-                ? 'Atendimento reaberto.'
-                : `Conversa transferida para ${j.atendenteNome}.`
+                ? tr('Atendimento reaberto.')
+                : tr('Conversa transferida para {{v0}}.', { v0: j.atendenteNome })
     );
     // Finalizar pode ter mandado a mensagem de encerramento: ela aparece na conversa.
     await Promise.all([loadBootstrap(), recarregarCentral(), acao === 'finalizar' ? loadMessages(contactId) : null]);
@@ -1265,14 +1267,14 @@ export default function App() {
     minhasAntes.current = agora;
     if (!antes || !central?.distribuicao?.ligada) return;
     const novas = minhas.filter((m) => !antes.has(m.id));
-    if (novas.length === 1) showToast(`Conversa nova para você: ${novas[0].nome}`);
-    else if (novas.length > 1) showToast(`${novas.length} conversas novas para você.`);
+    if (novas.length === 1) showToast(tr('Conversa nova para você: {{v0}}', { v0: novas[0].nome }));
+    else if (novas.length > 1) showToast(tr('{{v0}} conversas novas para você.', { v0: novas.length }));
     if (novas.length) void loadBootstrap();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [central]);
   async function mudarDisponivel(disponivel: boolean) {
     await fetch('/api/conversas/presenca', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ disponivel }) });
-    showToast(disponivel ? 'Você está disponível.' : 'Você está ausente.');
+    showToast(disponivel ? tr('Você está disponível.') : tr('Você está ausente.'));
     await recarregarCentral();
   }
 
@@ -1316,7 +1318,7 @@ export default function App() {
 
   const handleSendAudio = async () => {
     if (!selectedContact || !composerText.trim()) {
-      showToast('Digite o texto da mensagem para transformar em áudio');
+      showToast(tr('Digite o texto da mensagem para transformar em áudio'));
       return;
     }
     setSendingAudio(true);
@@ -1328,12 +1330,12 @@ export default function App() {
       });
       const out = await res.json();
       if (!res.ok || !out.ok) {
-        showToast(out.error || 'Falha ao gerar áudio');
+        showToast(out.error || tr('Falha ao gerar áudio'));
         return;
       }
       setComposerText('');
       await Promise.all([loadMessages(selectedContact.id), loadBootstrap()]);
-      showToast(`Áudio gerado (${out.provider}) e adicionado na conversa`);
+      showToast(tr('Áudio gerado ({{v0}}) e adicionado na conversa', { v0: out.provider }));
     } finally {
       setSendingAudio(false);
     }
@@ -1342,7 +1344,7 @@ export default function App() {
   const handleSendPix = async () => {
     if (!selectedContact) return;
     if (!pixKey.trim()) {
-      showToast('Cadastre sua chave Pix primeiro na aba Conexões');
+      showToast(tr('Cadastre sua chave Pix primeiro na aba Conexões'));
       setTab('connections');
       return;
     }
@@ -1356,14 +1358,14 @@ export default function App() {
     });
     const out = await res.json();
     if (!res.ok || !out.ok) {
-      showToast(out.error || 'Falha ao gerar Pix');
+      showToast(out.error || tr('Falha ao gerar Pix'));
       return;
     }
     setShowPixBar(false);
     setPixAmount('');
     setPixDesc('');
     await Promise.all([loadMessages(selectedContact.id), loadBootstrap()]);
-    showToast('Cobrança Pix gerada com QR Code');
+    showToast(tr('Cobrança Pix gerada com QR Code'));
   };
 
   // Texto enviado sai do campo (ou do rascunho, se a pessoa já trocou de conversa).
@@ -1394,12 +1396,12 @@ export default function App() {
           body: JSON.stringify({ texto: text }),
         });
         const out = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(out.error || `o servidor respondeu ${res.status}`);
+        if (!res.ok) throw new Error(out.error || tr('o servidor respondeu {{v0}}', { v0: res.status }));
         limparEnviado(para, text);
         await loadMessages(selectedContact.id);
-        showToast('Nota interna salva. O cliente não vê.');
+        showToast(tr('Nota interna salva. O cliente não vê.'));
       } catch (err) {
-        showToast(`Não deu para salvar a nota (${err instanceof Error ? err.message : 'erro de rede'}). O texto continua no campo.`);
+        showToast(tr('Não deu para salvar a nota ({{v0}}). O texto continua no campo.', { v0: err instanceof Error ? err.message : 'erro de rede' }));
       } finally {
         travaEnvioRef.current.soltar();
         setSending(false);
@@ -1413,15 +1415,15 @@ export default function App() {
         body: JSON.stringify({ text, mode: sendMode }),
       });
       const out = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(out.error || `o servidor respondeu ${res.status}`);
+      if (!res.ok) throw new Error(out.error || tr('o servidor respondeu {{v0}}', { v0: res.status }));
       // Só limpa depois de salvo, e só se a pessoa não começou a digitar outra coisa.
       limparEnviado(para, text);
       await Promise.all([loadMessages(selectedContact.id), loadBootstrap()]);
-      if (out.repetida) showToast('Essa mensagem já tinha saído agora há pouco.');
-      else if (out.simulated) showToast(`Respondido por ${out.aiReply?.agentName || 'Agente IA'}`);
-      else showToast(out.sentViaWhatsApp ? 'Mensagem enviada no WhatsApp' : 'Salvo na conversa (ligue o QR para envio real)');
+      if (out.repetida) showToast(tr('Essa mensagem já tinha saído agora há pouco.'));
+      else if (out.simulated) showToast(tr('Respondido por {{v0}}', { v0: out.aiReply?.agentName || 'Agente IA' }));
+      else showToast(out.sentViaWhatsApp ? tr('Mensagem enviada no WhatsApp') : tr('Salvo na conversa (ligue o QR para envio real)'));
     } catch (err) {
-      showToast(`Não foi possível enviar (${err instanceof Error ? err.message : 'erro de rede'}). O texto continua no campo.`);
+      showToast(tr('Não foi possível enviar ({{v0}}). O texto continua no campo.', { v0: err instanceof Error ? err.message : 'erro de rede' }));
     } finally {
       travaEnvioRef.current.soltar();
       setSending(false);
@@ -1432,11 +1434,11 @@ export default function App() {
     try {
       const res = await fetch(`/api/contacts/${contactId}/notas/${notaId}`, { method: 'DELETE' });
       const out = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(out.error || `o servidor respondeu ${res.status}`);
+      if (!res.ok) throw new Error(out.error || tr('o servidor respondeu {{v0}}', { v0: res.status }));
       setMessages((cur) => cur.filter((m) => m.id !== notaId));
-      showToast('Nota apagada');
+      showToast(tr('Nota apagada'));
     } catch (err) {
-      showToast(`Não deu para apagar: ${err instanceof Error ? err.message : 'erro'}`);
+      showToast(tr('Não deu para apagar: {{v0}}', { v0: err instanceof Error ? err.message : 'erro' }));
     }
   };
 
@@ -1449,7 +1451,7 @@ export default function App() {
     const prop = await res.json();
     if (prop.id) {
       await loadBootstrap();
-      showToast('Proposta montada e salva em Catálogo');
+      showToast(tr('Proposta montada e salva em Catálogo'));
     }
   };
 
@@ -1460,14 +1462,14 @@ export default function App() {
     try {
       const res = await fetch(`/api/contacts/${contactId}/followup/draft`, { method: 'POST' });
       const out = await res.json().catch(() => ({}));
-      if (!res.ok || !out.text) throw new Error(out.error || `o servidor respondeu ${res.status}`);
+      if (!res.ok || !out.text) throw new Error(out.error || tr('o servidor respondeu {{v0}}', { v0: res.status }));
       if (contactId !== openContactRef.current) return;
       setSendMode('human');
       setComposerText(String(out.text).replace(/\s*\n+\s*/g, ' '));
       requestAnimationFrame(() => composerRef.current?.focus());
-      showToast(out.source === 'ia' ? 'A IA escreveu o follow-up. Ajuste e envie.' : 'Follow-up do modelo no campo. Ajuste e envie.');
+      showToast(out.source === 'ia' ? tr('A IA escreveu o follow-up. Ajuste e envie.') : tr('Follow-up do modelo no campo. Ajuste e envie.'));
     } catch (err) {
-      showToast(`Não deu para montar o follow-up: ${err instanceof Error ? err.message : 'erro'}`);
+      showToast(tr('Não deu para montar o follow-up: {{v0}}', { v0: err instanceof Error ? err.message : 'erro' }));
     } finally {
       setDraftingFollowup(false);
     }
@@ -1490,18 +1492,18 @@ export default function App() {
         body: JSON.stringify({ board: 'commercial', entityId: contactId, toStage: stage }),
       });
       const out = await res.json().catch(() => ({ ok: false }));
-      if (!res.ok || !out.ok) throw new Error(out.error || 'Erro ao alterar etapa.');
+      if (!res.ok || !out.ok) throw new Error(out.error || tr('Erro ao alterar etapa.'));
       await loadBootstrap();
       emitZapFlowSync(['kanban', 'dashboard', 'finance']);
       if (out.paymentNotice) {
         showToast(out.paymentNotice);
       } else {
         const label = [...(data?.commercialStages || STAGES), ...(data?.funis || []).flatMap((f) => f.etapas)].find((s) => s.id === stage)?.label || stage;
-        showToast(`Lead movido para ${label}`);
+        showToast(tr('Lead movido para {{v0}}', { v0: label }));
       }
     } catch (err: any) {
       setData((prev) => (prev ? { ...prev, contacts: prevContacts } : prev));
-      showToast(`Erro ao mover etapa: ${err?.message || 'posição restaurada'}`);
+      showToast(tr('Erro ao mover etapa: {{v0}}', { v0: err?.message || tr('posição restaurada') }));
     }
   };
 
@@ -1521,18 +1523,18 @@ export default function App() {
     });
     await loadBootstrap();
     const label = data?.operationalStages.find((s) => s.id === op_stage)?.label || op_stage;
-    showToast(`Pedido movido para ${label}`);
+    showToast(tr('Pedido movido para {{v0}}', { v0: label }));
   };
 
   const copyText = async (txt: string, label: string) => {
     const ok = await copyToClipboard(txt);
-    showToast(ok ? `${label} copiado` : 'Não foi possível copiar');
+    showToast(ok ? tr('{{v0}} copiado', { v0: label }) : tr('Não foi possível copiar'));
   };
 
   if (!authChecked) {
     return (
       <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', color: 'var(--tinta-2)' }}>
-        Verificando sessão segura...
+        {tr('Verificando sessão segura...')}
       </div>
     );
   }
@@ -1570,20 +1572,20 @@ export default function App() {
       <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', color: 'var(--tinta-2)' }}>
         {loadError ? (
           <div role="alert" style={{ display: 'grid', gap: 12, justifyItems: 'center', textAlign: 'center' }}>
-            <span>Não foi possível carregar os dados ({loadError}).</span>
+            <span>{tr('Não foi possível carregar os dados (')}{loadError}).</span>
             <button className="btn btn-acao" type="button" onClick={() => { setLoadError(''); loadBootstrap(); }}>
-              Tentar de novo
+              {tr('Tentar de novo')}
             </button>
           </div>
         ) : (
-          'Abrindo o caderno de operações...'
+          tr('Abrindo o caderno de operações...')
         )}
       </div>
     );
   }
 
   if (entrada === null && !rede.carregado) {
-    return <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', color: 'var(--tinta-2)' }}>Abrindo…</div>;
+    return <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', color: 'var(--tinta-2)' }}>{tr('Abrindo…')}</div>;
   }
   if (entrada === 'escolher' && (multiDono || escolheUnidade)) {
     return <EscolhaEntrada nome={authUser.name || ''} onCentral={() => irPara('central')} onSair={handleLogout} />;
@@ -1629,7 +1631,7 @@ export default function App() {
     return matchesCategory && (!query || `${skill.name} ${skill.description} ${skill.category}`.toLowerCase().includes(query));
   });
   const meta = tab === 'agents' && (agentsSubTab === 'agentes' || agentsSubTab === 'skills')
-    ? { ...SCREEN_META[tab], title: 'Agentes' }
+    ? { ...SCREEN_META[tab], title: tr('Agentes') }
     : SCREEN_META[tab];
   const mcpSnippet = JSON.stringify(
     {
@@ -1650,7 +1652,7 @@ export default function App() {
 
   return (
     <div className={`app-shell ${entraNaTela ? 'entra' : ''} ${menuAberto ? 'menu-aberto' : ''} ${sidebarMini ? 'sidebar-mini' : ''} ${consultaStage ? 'consulta-stage' : ''} ${agentsStage ? 'agents-stage' : ''} ${operationsStage ? 'operations-stage' : ''}`}>
-      {telaEstreita && <button type="button" className="menu-fundo" aria-label="Fechar menu" tabIndex={-1} onClick={() => setMenuAberto(false)} />}
+      {telaEstreita && <button type="button" className="menu-fundo" aria-label={tr('Fechar menu')} tabIndex={-1} onClick={() => setMenuAberto(false)} />}
       <div
         className="sidebar-wrap"
         inert={telaEstreita && !menuAberto ? true : undefined}
@@ -1663,23 +1665,23 @@ export default function App() {
           className="sb-mid-toggle"
           type="button"
           onClick={() => setSidebarMini((v) => !v)}
-          aria-label={sidebarMini ? 'Expandir barra lateral' : 'Recolher barra lateral'}
-          title={sidebarMini ? 'Expandir barra lateral' : 'Recolher barra lateral'}
+          aria-label={sidebarMini ? tr('Expandir barra lateral') : tr('Recolher barra lateral')}
+          title={sidebarMini ? tr('Expandir barra lateral') : tr('Recolher barra lateral')}
         >
           {sidebarMini ? <ChevronRight size={15} /> : <ChevronLeft size={15} />}
         </button>
 
-        <aside className={`sidebar ${sidebarMini ? 'mini' : ''}`} aria-label="Navegação principal">
+        <aside className={`sidebar ${sidebarMini ? 'mini' : ''}`} aria-label={tr('Navegação principal')}>
           <div className="brand-bar">
             <div className="brand-left">
               <ZapFlowLogo
                 size={42}
-                title={sidebarMini ? 'Expandir menu' : 'ZapFlow OS'}
+                title={sidebarMini ? tr('Expandir menu') : 'ZapFlow OS'}
                 onClick={() => sidebarMini && setSidebarMini(false)}
               />
               {!sidebarMini && (
                 <div style={{ minWidth: 0 }}>
-                  <div className="brand-sub">{data.companyProfile?.companyName || 'Operação local'}</div>
+                  <div className="brand-sub">{data.companyProfile?.companyName || tr('Operação local')}</div>
                   <div className="brand-word">
                     ZapFlow
                   </div>
@@ -1689,45 +1691,45 @@ export default function App() {
           </div>
 
           {multiDono && (
-            <button type="button" className="sb-central" data-guia="central" onClick={() => irPara('central')} title="Voltar para a Central multiempresa">
+            <button type="button" className="sb-central" data-guia="central" onClick={() => irPara('central')} title={tr('Voltar para a Central multiempresa')}>
               <LayoutGrid size={15} aria-hidden />
               {!sidebarMini && <span>Central</span>}
-              {!sidebarMini && <small>{totalUnidades} unidades</small>}
+              {!sidebarMini && <small>{totalUnidades} {' '}{tr('unidades')}</small>}
             </button>
           )}
           <RedeSwitcher mini={sidebarMini} onGerenciar={() => (multiDono ? irPara('central') : abrirRede())} />
 
-          <nav className="nav-list" aria-label="Menu principal">
-            {!sidebarMini && <p className="sb-secao">Meu trabalho</p>}
+          <nav className="nav-list" aria-label={tr('Menu principal')}>
+            {!sidebarMini && <p className="sb-secao">{tr('Meu trabalho')}</p>}
             <button
               className={`nav-item ${tab === 'mesa' ? 'active' : ''}`}
               type="button"
-              title="Minha mesa: o meu dia"
+              title={tr('Minha mesa: o meu dia')}
               onClick={() => setTab('mesa')}
             >
               <span className="nav-item-left">
                 <Sun size={17} />
-                {!sidebarMini && 'Minha mesa'}
+                {!sidebarMini && tr('Minha mesa')}
               </span>
             </button>
             <button
               hidden={!podeAba('inbox')}
               className={`nav-item ${tab === 'inbox' ? 'active' : ''}`}
               type="button"
-              title="Conversas"
+              title={tr('Conversas')}
               onClick={() => setTab('inbox')}
             >
               <span className="nav-item-left">
                 <MessageSquare size={17} />
-                {!sidebarMini && 'Conversas'}
+                {!sidebarMini && tr('Conversas')}
               </span>
               {!sidebarMini &&
                 ((data.unifiedMetrics?.sidebar.inboxAwaiting ?? 0) > 0 ? (
-                  <span className="nav-badge-red" title="Conversas aguardando resposta">
+                  <span className="nav-badge-red" title={tr('Conversas aguardando resposta')}>
                     {data.unifiedMetrics?.sidebar.inboxAwaiting}
                   </span>
                 ) : (
-                  <span className="nav-count" title="Total de conversas">
+                  <span className="nav-count" title={tr('Total de conversas')}>
                     {data.unifiedMetrics?.sidebar.inboxTotal ?? data.contacts.length}
                   </span>
                 ))}
@@ -1739,17 +1741,17 @@ export default function App() {
               hidden={!podeAba('meetings')}
               className={`nav-item ${tab === 'meetings' ? 'active' : ''}`}
               type="button"
-              title="Agenda"
+              title={tr('Agenda')}
               onClick={() => setTab('meetings')}
             >
               <span className="nav-item-left">
                 <Calendar size={17} />
-                {!sidebarMini && 'Agenda'}
+                {!sidebarMini && tr('Agenda')}
               </span>
               {!sidebarMini && (
                 <span
                   className="nav-count"
-                  title="Reuniões agendadas (clique para nova)"
+                  title={tr('Reuniões agendadas (clique para nova)')}
                   onClick={(e) => {
                     e.stopPropagation();
                     setTab('meetings');
@@ -1764,15 +1766,15 @@ export default function App() {
               hidden={!podeAba('kanban')}
               className={`nav-item ${tab === 'kanban' ? 'active' : ''}`}
               type="button"
-              title="Funil & Pedidos"
+              title={tr('Funil & Pedidos')}
               onClick={() => setTab('kanban')}
             >
               <span className="nav-item-left">
                 <Layers size={17} />
-                {!sidebarMini && 'Funil & Pedidos'}
+                {!sidebarMini && tr('Funil & Pedidos')}
               </span>
               {!sidebarMini && (
-                <span className="nav-count" title="Negociações e pedidos ativos">
+                <span className="nav-count" title={tr('Negociações e pedidos ativos')}>
                   {data.unifiedMetrics?.sidebar.kanbanActive ?? (data.contacts.length + data.orders.length)}
                 </span>
               )}
@@ -1781,12 +1783,12 @@ export default function App() {
               hidden={!podeAba('proposals')}
               className={`nav-item ${tab === 'proposals' ? 'active' : ''}`}
               type="button"
-              title="Propostas"
+              title={tr('Propostas')}
               onClick={() => setTab('proposals')}
             >
               <span className="nav-item-left">
                 <FileText size={17} />
-                {!sidebarMini && 'Propostas'}
+                {!sidebarMini && tr('Propostas')}
               </span>
               {!sidebarMini && <span className="nav-count">{data.unifiedMetrics?.sidebar.proposals ?? data.proposals.length}</span>}
             </button>
@@ -1794,24 +1796,24 @@ export default function App() {
               hidden={!podeAba('contratos')}
               className={`nav-item ${tab === 'contratos' ? 'active' : ''}`}
               type="button"
-              title="Contratos"
+              title={tr('Contratos')}
               onClick={() => setTab('contratos')}
             >
               <span className="nav-item-left">
                 <FileSignature size={17} />
-                {!sidebarMini && 'Contratos'}
+                {!sidebarMini && tr('Contratos')}
               </span>
             </button>
             <button
               hidden={!podeAba('customers')}
               className={`nav-item ${tab === 'customers' ? 'active' : ''}`}
               type="button"
-              title="Clientes"
+              title={tr('Clientes')}
               onClick={() => setTab('customers')}
             >
               <span className="nav-item-left">
                 <UsersRound size={17} />
-                {!sidebarMini && 'Clientes'}
+                {!sidebarMini && tr('Clientes')}
               </span>
               {!sidebarMini && <span className="nav-count">{data.unifiedMetrics?.sidebar.customers ?? data.contacts.length}</span>}
             </button>
@@ -1819,39 +1821,39 @@ export default function App() {
               hidden={!podeAba('processos')}
               className={`nav-item ${tab === 'processos' ? 'active' : ''}`}
               type="button"
-              title="Processos"
+              title={tr('Processos')}
               onClick={() => setTab('processos')}
             >
               <span className="nav-item-left">
                 <ListChecks size={17} />
-                {!sidebarMini && 'Processos'}
+                {!sidebarMini && tr('Processos')}
               </span>
             </button>
             <button
               hidden={!podeAba('tracking')}
               className={`nav-item ${tab === 'tracking' ? 'active' : ''}`}
               type="button"
-              title="Rastreamento"
+              title={tr('Rastreamento')}
               onClick={() => setTab('tracking')}
             >
               <span className="nav-item-left">
                 <Radar size={17} />
-                {!sidebarMini && 'Rastreamento'}
+                {!sidebarMini && tr('Rastreamento')}
               </span>
             </button>
             <button
               hidden={!podeAba('cash')}
               className={`nav-item ${tab === 'cash' ? 'active' : ''}`}
               type="button"
-              title="Financeiro"
+              title={tr('Financeiro')}
               onClick={() => setTab('cash')}
             >
               <span className="nav-item-left">
                 <Wallet size={17} />
-                {!sidebarMini && 'Financeiro'}
+                {!sidebarMini && tr('Financeiro')}
               </span>
               {!sidebarMini && (data.unifiedMetrics?.sidebar.financeAlerts ?? data.dailyClose.lowStock.length) > 0 && (
-                <span className="nav-badge-red" title="Títulos vencidos e alertas de estoque">
+                <span className="nav-badge-red" title={tr('Títulos vencidos e alertas de estoque')}>
                   {data.unifiedMetrics?.sidebar.financeAlerts ?? data.dailyClose.lowStock.length}
                 </span>
               )}
@@ -1863,39 +1865,39 @@ export default function App() {
               hidden={!podeAba('catalog')}
               className={`nav-item ${tab === 'catalog' ? 'active' : ''}`}
               type="button"
-              title="Catálogo"
+              title={tr('Catálogo')}
               onClick={() => setTab('catalog')}
             >
               <span className="nav-item-left">
                 <Package size={17} />
-                {!sidebarMini && 'Catálogo'}
+                {!sidebarMini && tr('Catálogo')}
               </span>
               {!sidebarMini && <span className="nav-count">{data.unifiedMetrics?.sidebar.catalog ?? data.products.length}</span>}
             </button>
 
-            {!sidebarMini && <p className="sb-secao">Equipe</p>}
+            {!sidebarMini && <p className="sb-secao">{tr('Equipe')}</p>}
             <button
               className={`nav-item ${tab === 'equipe' ? 'active' : ''}`}
               type="button"
-              title="Calendário da equipe e mural de avisos"
+              title={tr('Calendário da equipe e mural de avisos')}
               onClick={() => setTab('equipe')}
             >
               <span className="nav-item-left">
                 <CalendarRange size={17} />
-                {!sidebarMini && 'Calendário e mural'}
+                {!sidebarMini && tr('Calendário e mural')}
               </span>
-              {!sidebarMini && equipePendentes > 0 && <span className="nav-badge-red" title="Avisos do mural e convites esperando você">{equipePendentes}</span>}
+              {!sidebarMini && equipePendentes > 0 && <span className="nav-badge-red" title={tr('Avisos do mural e convites esperando você')}>{equipePendentes}</span>}
               {sidebarMini && equipePendentes > 0 && <span className="nav-badge-dot">{equipePendentes}</span>}
             </button>
             <button
               className={`nav-item ${tab === 'chat' ? 'active' : ''}`}
               type="button"
-              title={chatNaoLidas ? `Chat da equipe: ${chatNaoLidas} não lidas` : 'Chat da equipe'}
+              title={chatNaoLidas ? tr('Chat da equipe: {{v0}} não lidas', { v0: chatNaoLidas }) : tr('Chat da equipe')}
               onClick={() => setTab('chat')}
             >
               <span className="nav-item-left">
                 <MessagesSquare size={17} />
-                {!sidebarMini && 'Chat da equipe'}
+                {!sidebarMini && tr('Chat da equipe')}
               </span>
               {!sidebarMini && chatNaoLidas > 0 && <span className="nav-badge-red">{chatNaoLidas > 99 ? '99+' : chatNaoLidas}</span>}
               {sidebarMini && chatNaoLidas > 0 && <span className="nav-badge-dot">{chatNaoLidas > 99 ? '99+' : chatNaoLidas}</span>}
@@ -1904,12 +1906,12 @@ export default function App() {
               hidden={!podeAba('gestao')}
               className={`nav-item ${tab === 'gestao' ? 'active' : ''}`}
               type="button"
-              title="Central de gestão"
+              title={tr('Central de gestão')}
               onClick={() => setTab('gestao')}
             >
               <span className="nav-item-left">
                 <Gauge size={17} />
-                {!sidebarMini && 'Gestão'}
+                {!sidebarMini && tr('Gestão')}
               </span>
             </button>
             <button
@@ -1921,20 +1923,20 @@ export default function App() {
             >
               <span className="nav-item-left">
                 <LayoutDashboard size={17} />
-                {!sidebarMini && 'Painel da unidade'}
+                {!sidebarMini && tr('Painel da unidade')}
               </span>
             </button>
           </nav>
 
           <div className="sb-divider" aria-hidden hidden={!temRail} />
 
-          <div className="sb-rail" aria-label="Unidade e ferramentas" hidden={!temRail}>
-            {!sidebarMini && <p className="sb-secao">Unidade e ferramentas</p>}
+          <div className="sb-rail" aria-label={tr('Unidade e ferramentas')} hidden={!temRail}>
+            {!sidebarMini && <p className="sb-secao">{tr('Unidade e ferramentas')}</p>}
             <button
               hidden={!podeAba('operations')}
               className={`sb-rail-item ${tab === 'operations' ? 'active' : ''}`}
               type="button"
-              title="Sala ao vivo: o mapa e a planta desta unidade"
+              title={tr('Sala ao vivo: o mapa e a planta desta unidade')}
               aria-expanded={!sidebarMini ? tab === 'operations' : undefined}
               onClick={() => {
                 if (!veSala) setOpsSubTab('ficha');
@@ -1943,15 +1945,15 @@ export default function App() {
               }}
             >
               <span className="sb-rail-ico"><Layers size={16} strokeWidth={1.75} /></span>
-              {!sidebarMini && <span className="sb-rail-label">Sala ao vivo</span>}
+              {!sidebarMini && <span className="sb-rail-label">{tr('Sala ao vivo')}</span>}
               {!sidebarMini && <ChevronDown size={14} className={`sb-rail-seta ${tab === 'operations' ? 'is-aberta' : ''}`} aria-hidden />}
             </button>
             {!sidebarMini && tab === 'operations' && podeAba('operations') && (
-              <div className="sb-sub" role="group" aria-label="Sala ao vivo">
+              <div className="sb-sub" role="group" aria-label={tr('Sala ao vivo')}>
                 {(
                   [
-                    { id: 'mapa', rotulo: 'Mapa da unidade', pode: veSala },
-                    { id: 'ficha', rotulo: 'Ficha da empresa', pode: veFicha },
+                    { id: 'mapa', rotulo: tr('Mapa da unidade'), pode: veSala },
+                    { id: 'ficha', rotulo: tr('Ficha da empresa'), pode: veFicha },
                   ] as { id: OpsSubTab; rotulo: string; pode: boolean }[]
                 )
                   .filter((i) => i.pode)
@@ -1979,20 +1981,20 @@ export default function App() {
               hidden={!podeAba('rede') || secoesRede.length === 0}
               className={`sb-rail-item ${tab === 'rede' ? 'active' : ''}`}
               type="button"
-              title="Equipe: pessoas, cargos e auditoria"
+              title={tr('Equipe: pessoas, cargos e auditoria')}
               data-guia="pessoas-e-cargos"
               aria-expanded={!sidebarMini ? tab === 'rede' : undefined}
               onClick={() => irNaRede(secoesRede.includes(redeSecao) ? redeSecao : secoesRede[0])}
             >
               <span className="sb-rail-ico"><Users size={16} strokeWidth={1.75} /></span>
-              {!sidebarMini && <span className="sb-rail-label">Pessoas e cargos</span>}
+              {!sidebarMini && <span className="sb-rail-label">{tr('Pessoas e cargos')}</span>}
               {!sidebarMini && <ChevronDown size={14} className={`sb-rail-seta ${tab === 'rede' ? 'is-aberta' : ''}`} aria-hidden />}
             </button>
             {!sidebarMini && tab === 'rede' && (
-              <div className="sb-sub" role="group" aria-label="Equipe">
+              <div className="sb-sub" role="group" aria-label={tr('Equipe')}>
                 {secoesRede.map((sec) => (
                   <button key={sec} type="button" className={`sb-sub-item ${redeSecao === sec ? 'active' : ''}`} aria-current={redeSecao === sec ? 'page' : undefined} onClick={() => irNaRede(sec)}>
-                    {{ placar: 'Placar', fila: 'Fila', territorio: 'Território', empresas: 'Abrir outra unidade', pessoas: 'Pessoas', cargos: 'Cargos', auditoria: 'Auditoria' }[sec]}
+                    {{ placar: 'Placar', fila: 'Fila', territorio: tr('Território'), empresas: tr('Abrir outra unidade'), pessoas: 'Pessoas', cargos: 'Cargos', auditoria: 'Auditoria' }[sec]}
                   </button>
                 ))}
               </div>
@@ -2002,7 +2004,7 @@ export default function App() {
               hidden={!podeNoCargo(eu, 'consulta')}
               className={`sb-rail-item ${tab === 'agents' && agentsSubTab === 'consulta' ? 'active' : ''}`}
               type="button"
-              title="Consulta"
+              title={tr('Consulta')}
               onClick={() => {
                 setTab('agents');
                 setAgentsSubTab('consulta');
@@ -2012,28 +2014,28 @@ export default function App() {
               <span className="sb-rail-ico">
                 <Bot size={16} strokeWidth={1.75} />
               </span>
-              {!sidebarMini && <span className="sb-rail-label">Consulta</span>}
+              {!sidebarMini && <span className="sb-rail-label">{tr('Consulta')}</span>}
             </button>
 
             <button
               hidden={!podeNoCargo(eu, 'agentes')}
               className={`sb-rail-item ${tab === 'agents' && (agentsSubTab === 'agentes' || agentsSubTab === 'skills') ? 'active' : ''}`}
               type="button"
-              title="Agentes"
+              title={tr('Agentes')}
               onClick={() => {
                 setTab('agents');
                 setAgentsSubTab('agentes');
               }}
             >
               <span className="sb-rail-ico"><Bot size={16} strokeWidth={1.75} /></span>
-              {!sidebarMini && <span className="sb-rail-label">Agentes</span>}
+              {!sidebarMini && <span className="sb-rail-label">{tr('Agentes')}</span>}
             </button>
 
             <button
               hidden={!podeAba('connections')}
               className={`sb-rail-item ${tab === 'connections' ? 'active' : ''}`}
               type="button"
-              title="Configurações (Conexões, API, Travas e Tema)"
+              title={tr('Configurações (Conexões, API, Travas e Tema)')}
               data-guia="configuracoes"
               onClick={() => {
                 setTab('connections');
@@ -2042,14 +2044,14 @@ export default function App() {
               <span className="sb-rail-ico">
                 <Wrench size={16} strokeWidth={1.75} />
               </span>
-              {!sidebarMini && <span className="sb-rail-label">Configurações</span>}
+              {!sidebarMini && <span className="sb-rail-label">{tr('Configurações')}</span>}
             </button>
 
             <button
               hidden={!podeAba('pedagio')}
               className={`sb-rail-item ${tab === 'pedagio' ? 'active' : ''}`}
               type="button"
-              title="Obrigado"
+              title={tr('Obrigado')}
               onClick={() => {
                 setTab('pedagio');
               }}
@@ -2057,20 +2059,20 @@ export default function App() {
               <span className="sb-rail-ico">
                 <Heart size={18} />
               </span>
-              {!sidebarMini && <span className="sb-rail-label">Obrigado</span>}
+              {!sidebarMini && <span className="sb-rail-label">{tr('Obrigado')}</span>}
             </button>
           </div>
 
           <div className="sb-divider" aria-hidden />
 
           {/* Só o "atualizar" sobrando não vale um bloco: o topo já tem o botão de atualizar. */}
-          <div className={`sb-tools ${sidebarMini ? 'mini' : ''}`} aria-label="Ferramentas" hidden={!podeAba('workflow') && !podeNoCargo(eu, 'agentes')}>
+          <div className={`sb-tools ${sidebarMini ? 'mini' : ''}`} aria-label={tr('Ferramentas')} hidden={!podeAba('workflow') && !podeNoCargo(eu, 'agentes')}>
             <button
               hidden={!podeAba('workflow')}
               className={`sb-tool ${tab === 'workflow' ? 'active' : ''}`}
               type="button"
-              title="Fluxograma"
-              aria-label="Fluxograma"
+              title={tr('Fluxograma')}
+              aria-label={tr('Fluxograma')}
               onClick={() => setTab('workflow')}
             >
               <GitBranch size={16} strokeWidth={1.75} />
@@ -2079,8 +2081,8 @@ export default function App() {
               hidden={!podeNoCargo(eu, 'agentes')}
               className={`sb-tool ${tab === 'agents' ? 'active' : ''}`}
               type="button"
-              title="Capacidades"
-              aria-label="Capacidades"
+              title={tr('Capacidades')}
+              aria-label={tr('Capacidades')}
               onClick={() => {
                 setTab('agents');
                 setAgentsSubTab('consulta');
@@ -2092,8 +2094,8 @@ export default function App() {
               className="sb-tool"
               type="button"
               onClick={loadBootstrap}
-              title="Atualizar"
-              aria-label="Atualizar dados"
+              title={tr('Atualizar')}
+              aria-label={tr('Atualizar dados')}
             >
               <RefreshCw size={15} strokeWidth={1.75} />
             </button>
@@ -2103,13 +2105,13 @@ export default function App() {
           {!sidebarMini ? (
             <div className="sb-footer">
               <div className="sb-footer-head">
-                <span>Atalhos</span>
+                <span>{tr('Atalhos')}</span>
                 <button
                   className="sb-footer-edit"
                   type="button"
                   onClick={() => togglePanel('sb-quick-cfg')}
                 >
-                  {isOpen('sb-quick-cfg') ? 'OK' : 'Editar'}
+                  {isOpen('sb-quick-cfg') ? 'OK' : tr('Editar')}
                 </button>
               </div>
 
@@ -2141,20 +2143,20 @@ export default function App() {
             <button
               className="sb-mini-cta"
               type="button"
-              title="Novo pedido"
-              aria-label="Novo pedido"
+              title={tr('Novo pedido')}
+              aria-label={tr('Novo pedido')}
               onClick={() => runQuickAction(quickActionIds[0] || 'order')}
             >
               <Plus size={18} strokeWidth={1.75} />
             </button>
           )}
           {/* Você: abre o perfil (foto, nome, e-mail, senha, avisos e tema). */}
-          <button type="button" className={`sb-voce ${sidebarMini ? 'is-mini' : ''}`} onClick={() => setPerfilAberto(true)} title="Meu perfil" aria-label="Abrir meu perfil">
+          <button type="button" className={`sb-voce ${sidebarMini ? 'is-mini' : ''}`} onClick={() => setPerfilAberto(true)} title={tr('Meu perfil')} aria-label={tr('Abrir meu perfil')}>
             <Avatar nome={eu.pessoa?.nome || authUser.name || authUser.email} foto={eu.pessoa?.foto ?? null} id={eu.pessoa?.id} tamanho={32} />
             {!sidebarMini && (
               <span className="sb-voce-txt">
                 <strong>{eu.pessoa?.nome || authUser.name}</strong>
-                <small>Meu perfil · foto, e-mail e senha</small>
+                <small>{tr('Meu perfil · foto, e-mail e senha')}</small>
               </span>
             )}
           </button>
@@ -2166,7 +2168,7 @@ export default function App() {
         <header className="moldura">
           <div className="topbar-left">
             {telaEstreita && (
-              <button type="button" className="topbar-menu-btn" onClick={() => setMenuAberto(true)} aria-label="Abrir menu" aria-expanded={menuAberto}>
+              <button type="button" className="topbar-menu-btn" onClick={() => setMenuAberto(true)} aria-label={tr('Abrir menu')} aria-expanded={menuAberto}>
                 <Menu size={18} />
                 {(data.unifiedMetrics?.sidebar.inboxAwaiting ?? 0) > 0 && (
                   <span className="topbar-menu-ponto">{data.unifiedMetrics?.sidebar.inboxAwaiting}</span>
@@ -2175,29 +2177,33 @@ export default function App() {
             )}
             <h1 className="titulo-tela">{meta.title}</h1>
             <span className="topbar-pill-date">
-              <Calendar size={12} /> {new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })}
+              <Calendar size={12} /> {new Date().toLocaleDateString(dateLocale(), { day: '2-digit', month: 'short' })}
             </span>
           </div>
 
-          <div className="topbar-theme-pill" role="group" aria-label="Alternar tema">
-            <button
-              className={`topbar-theme-btn ${theme === 'dark' ? 'on' : ''}`}
-              type="button"
-              onClick={() => theme !== 'dark' && toggleTheme()}
-              title="Tema escuro"
-              aria-label="Tema escuro"
-            >
-              <Moon size={14} />
-            </button>
-            <button
-              className={`topbar-theme-btn ${theme === 'light' ? 'on' : ''}`}
-              type="button"
-              onClick={() => theme !== 'light' && toggleTheme()}
-              title="Tema claro"
-              aria-label="Tema claro"
-            >
-              <Sun size={14} />
-            </button>
+
+          <div className="topbar-centro">
+            <LanguageSwitcher />
+            <div className="topbar-theme-pill" role="group" aria-label={tr('Alternar tema')}>
+              <button
+                className={`topbar-theme-btn ${theme === 'dark' ? 'on' : ''}`}
+                type="button"
+                onClick={() => theme !== 'dark' && toggleTheme()}
+                title={tr('Tema escuro')}
+                aria-label={tr('Tema escuro')}
+              >
+                <Moon size={14} />
+              </button>
+              <button
+                className={`topbar-theme-btn ${theme === 'light' ? 'on' : ''}`}
+                type="button"
+                onClick={() => theme !== 'light' && toggleTheme()}
+                title={tr('Tema claro')}
+                aria-label={tr('Tema claro')}
+              >
+                <Sun size={14} />
+              </button>
+            </div>
           </div>
 
           <div className="moldura-acoes">
@@ -2222,26 +2228,26 @@ export default function App() {
                 else if (tab === 'proposals') openProposalsExecutiveReport(data);
                 else comFechamentoDoDia(openDashboardExecutiveReport);
               }}
-              title="Relatório Executivo PDF (A4)"
-              aria-label="Relatório Executivo PDF"
+              title={tr('Relatório Executivo PDF (A4)')}
+              aria-label={tr('Relatório Executivo PDF')}
             >
               <Printer size={15} />
             </button>
-            <button className="topbar-circle-btn" type="button" onClick={() => setTab('agents')} title={`${data.customTools.length} APIs conectadas`} aria-label="APIs">
+            <button className="topbar-circle-btn" type="button" onClick={() => setTab('agents')} title={tr('{{v0}} APIs conectadas', { v0: data.customTools.length })} aria-label="APIs">
               <Globe size={16} />
             </button>
-            <button className="topbar-circle-btn" type="button" onClick={loadBootstrap} title="Atualizar" aria-label="Atualizar">
+            <button className="topbar-circle-btn" type="button" onClick={loadBootstrap} title={tr('Atualizar')} aria-label={tr('Atualizar')}>
               <RefreshCw size={15} />
             </button>
-            <button className="topbar-circle-btn" type="button" onClick={handleLogout} title={`Sair (${authUser.email})`} aria-label="Sair da conta">
+            <button className="topbar-circle-btn" type="button" onClick={handleLogout} title={tr('Sair ({{v0}})', { v0: authUser.email })} aria-label={tr('Sair da conta')}>
               <LogOut size={15} />
             </button>
             <button
               className="topbar-profile-btn"
               type="button"
               onClick={() => setPerfilAberto(true)}
-              title={`${eu.pessoa?.nome || authUser.name || 'Perfil'} · Meu perfil`}
-              aria-label="Abrir meu perfil"
+              title={tr('{{v0}} · Meu perfil', { v0: eu.pessoa?.nome || authUser.name || 'Perfil' })}
+              aria-label={tr('Abrir meu perfil')}
             >
               <Avatar nome={eu.pessoa?.nome || authUser.name || authUser.email} foto={eu.pessoa?.foto ?? null} id={eu.pessoa?.id} tamanho={30} />
             </button>
@@ -2254,7 +2260,7 @@ export default function App() {
                 setShowNewOrder(true);
               }}
             >
-              <Plus size={15} /> Novo pedido
+              <Plus size={15} /> {' '}{tr('Novo pedido')}
             </button>
           </div>
         </header>
@@ -2290,7 +2296,7 @@ export default function App() {
           <div className="miolo-flush">
             <div className={`prontuario-grid com-setores ${showContactPanel && !centralAberta ? '' : 'sem-ficha'} ${mobileConversationOpen ? 'mostra-conversa' : ''}`}>
               {/* COLUNA 1: Setores + lista de conversas */}
-              <section className="prontuario-lista com-setores" aria-label="Lista de conversas">
+              <section className="prontuario-lista com-setores" aria-label={tr('Lista de conversas')}>
                 <TrilhoDeSetores
                   central={central}
                   filtro={setorFiltro}
@@ -2317,12 +2323,12 @@ export default function App() {
                 <div className="lista-miolo">
                 <div className="inbox-list-head">
                   <div className="inbox-list-top">
-                    <div className="fila-abas" role="tablist" aria-label="Quais conversas mostrar">
+                    <div className="fila-abas" role="tablist" aria-label={tr('Quais conversas mostrar')}>
                       {(
                         [
-                          ['minhas', 'Minhas'],
-                          ['fila', 'Fila'],
-                          ['todas', 'Todas'],
+                          ['minhas', tr('Minhas')],
+                          ['fila', tr('Fila')],
+                          ['todas', tr('Todas')],
                         ] as const
                       ).filter(([id]) => id !== 'fila' || eu.dono || atendimento.veTodas || (eu.permissoes.especiais || []).includes('atender_fila')).map(([id, nome]) => (
                         <button key={id} type="button" role="tab" aria-selected={filaFiltro === id} className={`fila-aba ${filaFiltro === id ? 'on' : ''}`} onClick={() => setFilaFiltro(id)}>
@@ -2334,8 +2340,8 @@ export default function App() {
                       className="bento-arrow ar-trigger"
                       type="button"
                       onClick={() => setShowAutoReply(true)}
-                      title="Respostas automáticas"
-                      aria-label="Respostas automáticas"
+                      title={tr('Respostas automáticas')}
+                      aria-label={tr('Respostas automáticas')}
                       style={{ marginLeft: 'auto' }}
                     >
                       <Bot size={15} />
@@ -2344,8 +2350,8 @@ export default function App() {
                       className="bento-arrow"
                       type="button"
                       onClick={() => setShowNewContact((v) => !v)}
-                      title="Adicionar contato"
-                      aria-label="Adicionar contato"
+                      title={tr('Adicionar contato')}
+                      aria-label={tr('Adicionar contato')}
                     >
                       <Plus size={15} />
                     </button>
@@ -2353,7 +2359,7 @@ export default function App() {
                   <div style={{ position: 'relative' }}>
                     <input
                       className="input"
-                      placeholder="Buscar por nome ou telefone..."
+                      placeholder={tr('Buscar por nome ou telefone...')}
                       value={contactSearch}
                       onChange={(e) => setContactSearch(e.target.value)}
                       style={{ paddingLeft: 34, minHeight: 38, fontSize: 13 }}
@@ -2361,9 +2367,9 @@ export default function App() {
                     <Search size={14} style={{ position: 'absolute', left: 11, top: 12, color: 'var(--tinta-3)', pointerEvents: 'none' }} />
                   </div>
                   {atendimento.numeros.length > 1 && (
-                    <div className="fila-numeros" role="group" aria-label="Filtrar por número">
+                    <div className="fila-numeros" role="group" aria-label={tr('Filtrar por número')}>
                       <button type="button" className={`fila-numero ${!numeroFiltro ? 'on' : ''}`} aria-pressed={!numeroFiltro} onClick={() => setNumeroFiltro('')}>
-                        Todos os números
+                        {tr('Todos os números')}
                       </button>
                       {atendimento.numeros.map((n) => (
                         <button key={n.id} type="button" className={`fila-numero ${numeroFiltro === n.id ? 'on' : ''}`} aria-pressed={numeroFiltro === n.id} onClick={() => setNumeroFiltro(n.id)}>
@@ -2377,7 +2383,7 @@ export default function App() {
 
                 {showNewContact && (
                   <div style={{ padding: 12, borderBottom: '1px solid var(--linha)', display: 'flex', flexDirection: 'column', gap: 8 }}>
-                    <input className="input" placeholder="Nome do cliente" value={newContactName} onChange={(e) => setNewContactName(e.target.value)} />
+                    <input className="input" placeholder={tr('Nome do cliente')} value={newContactName} onChange={(e) => setNewContactName(e.target.value)} />
                     <input className="input mono" placeholder="5511999990000" value={newContactPhone} onChange={(e) => setNewContactPhone(e.target.value)} />
                     <button
                       className="btn btn-acao"
@@ -2395,11 +2401,11 @@ export default function App() {
                           setShowNewContact(false);
                           await loadBootstrap();
                           setSelectedContactId(created.id);
-                          showToast('Contato salvo');
+                          showToast(tr('Contato salvo'));
                         }
                       }}
                     >
-                      Salvar contato
+                      {tr('Salvar contato')}
                     </button>
                   </div>
                 )}
@@ -2425,7 +2431,7 @@ export default function App() {
                         <div className="fio-top">
                           <strong style={{ fontSize: 13.5, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.name}</strong>
                           <span className="selo" style={{ fontSize: 10.5, padding: '2px 7px', flexShrink: 0 }}>
-                            {todasEtapasComerciais.find((s) => s.id === c.stage)?.label || c.stage}
+                            {tr(todasEtapasComerciais.find((s) => s.id === c.stage)?.label || c.stage)}
                           </span>
                         </div>
                         <span className="fio-preview">
@@ -2437,7 +2443,7 @@ export default function App() {
                               <span className="fila-cor" style={{ background: atendimento.numeros.find((n) => n.id === c.wa_numero_id)?.cor || 'var(--tinta-3)' }} aria-hidden="true" />
                             )}
                             {c.wa_numero_id && atendimento.numeros.length > 1 ? atendimento.numeros.find((n) => n.id === c.wa_numero_id)?.nome : ''}
-                            {c.atendente_nome ? `${c.wa_numero_id && atendimento.numeros.length > 1 ? ' · ' : ''}${c.atendente_id === atendimento.eu ? 'com você' : `com ${c.atendente_nome}`}` : ''}
+                            {c.atendente_nome ? `${c.wa_numero_id && atendimento.numeros.length > 1 ? ' · ' : ''}${c.atendente_id === atendimento.eu ? tr('com você') : tr('com {{v0}}', { v0: c.atendente_nome })}` : ''}
                           </span>
                         )}
                       </div>
@@ -2449,11 +2455,11 @@ export default function App() {
               </section>
 
               {/* COLUNA 2: Mensagens (ou a Central de atendimento) */}
-              <section className="conversa-coluna" aria-label="Mensagens">
+              <section className="conversa-coluna" aria-label={tr('Mensagens')}>
                 {centralAberta ? (
                   <>
                     <button className="btn btn-quieto so-celular ca-voltar" type="button" onClick={() => setMobileConversationOpen(false)}>
-                      ← Conversas
+                      {tr('← Conversas')}
                     </button>
                     <PainelCentral
                       central={central}
@@ -2471,7 +2477,7 @@ export default function App() {
                     <div className="conversa-cabecalho">
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                         <button className="btn btn-quieto so-celular" type="button" onClick={() => setMobileConversationOpen(false)}>
-                          ← Conversas
+                          {tr('← Conversas')}
                         </button>
                         <button
                           className="btn btn-quieto"
@@ -2479,29 +2485,29 @@ export default function App() {
                           style={{ minHeight: 34, padding: '4px 10px', fontSize: 12.5 }}
                           onClick={() => handleMoveStage(selectedContact.id, 'fechado')}
                         >
-                          <Check size={14} /> Mover p/ Fechado
+                          <Check size={14} /> {' '}{tr('Mover p/ Fechado')}
                         </button>
                         <span className="selo selo-ok" style={{ fontSize: 11.5 }}>
-                          {todasEtapasComerciais.find((s) => s.id === selectedContact.stage)?.label || selectedContact.stage}
+                          {tr(todasEtapasComerciais.find((s) => s.id === selectedContact.stage)?.label || selectedContact.stage)}
                         </span>
                         <div className="atendimento-barra">
                           {!selectedContact.atendente_id ? (
                             <>
-                              <span className="selo">Na fila</span>
+                              <span className="selo">{tr('Na fila')}</span>
                               <button className="btn btn-acao" type="button" onClick={() => mudarAtendimento(selectedContact.id, 'assumir')}>
-                                Assumir
+                                {tr('Assumir')}
                               </button>
                             </>
                           ) : selectedContact.atendente_id === atendimento.eu ? (
                             <>
-                              <span className="selo selo-ok">Com você</span>
+                              <span className="selo selo-ok">{tr('Com você')}</span>
                               <select
                                 className="input atendimento-transferir"
-                                aria-label="Transferir conversa"
+                                aria-label={tr('Transferir conversa')}
                                 value=""
                                 onChange={(e) => e.target.value && mudarAtendimento(selectedContact.id, 'transferir', e.target.value)}
                               >
-                                <option value="">Transferir para…</option>
+                                <option value="">{tr('Transferir para…')}</option>
                                 {atendimento.atendentes
                                   .filter((a) => a.id !== atendimento.eu)
                                   .map((a) => (
@@ -2511,16 +2517,16 @@ export default function App() {
                                   ))}
                               </select>
                               <button className="btn btn-quieto" type="button" onClick={() => mudarAtendimento(selectedContact.id, 'liberar')}>
-                                Devolver à fila
+                                {tr('Devolver à fila')}
                               </button>
                             </>
                           ) : (
                             <>
-                              <span className="selo">Com {selectedContact.atendente_nome}</span>
+                              <span className="selo">{tr('Com')}{' '} {selectedContact.atendente_nome}</span>
 
                               {atendimento.veTodas && (
                                 <button className="btn btn-quieto" type="button" onClick={() => mudarAtendimento(selectedContact.id, 'assumir')}>
-                                  Assumir
+                                  {tr('Assumir')}
                                 </button>
                               )}
                             </>
@@ -2529,26 +2535,26 @@ export default function App() {
                         {(atendimento.setores.length > 0 || selectedContact.setor_id) && (
                           <select
                             className="input atendimento-transferir"
-                            aria-label="Setor da conversa"
+                            aria-label={tr('Setor da conversa')}
                             value={selectedContact.setor_id || ''}
                             onChange={(e) => mudarAtendimento(selectedContact.id, 'setor', undefined, e.target.value || null)}
                           >
-                            <option value="">Sem setor</option>
+                            <option value="">{tr('Sem setor')}</option>
                             {atendimento.setores.map((x) => (
                               <option key={x.id} value={x.id}>
-                                Setor: {x.nome}
+                                {tr('Setor:')}{' '} {x.nome}
                               </option>
                             ))}
                           </select>
                         )}
                         {selectedContact.finalizada_em && Date.parse(selectedContact.finalizada_em) >= Date.parse(selectedContact.last_message_at || '') ? (
-                          <button className="btn btn-quieto" type="button" title="Finalizada. Reabra para voltar à fila." onClick={() => mudarAtendimento(selectedContact.id, 'reabrir')}>
-                            Reabrir
+                          <button className="btn btn-quieto" type="button" title={tr('Finalizada. Reabra para voltar à fila.')} onClick={() => mudarAtendimento(selectedContact.id, 'reabrir')}>
+                            {tr('Reabrir')}
                           </button>
                         ) : (
                           (!selectedContact.atendente_id || selectedContact.atendente_id === atendimento.eu || atendimento.veTodas) && (
                             <button className="btn btn-quieto" type="button" onClick={() => mudarAtendimento(selectedContact.id, 'finalizar')}>
-                              <Check size={14} /> Finalizar
+                              <Check size={14} /> {' '}{tr('Finalizar')}
                             </button>
                           )
                         )}
@@ -2561,9 +2567,9 @@ export default function App() {
                               headers: { 'Content-Type': 'application/json' },
                               body: JSON.stringify({ paused: !paused }),
                             });
-                            if (!r.ok) return showToast('Não foi possível mudar a automação desta conversa.');
+                            if (!r.ok) return showToast(tr('Não foi possível mudar a automação desta conversa.'));
                             await loadBootstrap();
-                            showToast(paused ? 'Conversa devolvida para a IA.' : 'IA e respostas automáticas pausadas nesta conversa.');
+                            showToast(paused ? tr('Conversa devolvida para a IA.') : tr('IA e respostas automáticas pausadas nesta conversa.'));
                           };
                           return (
                             <button
@@ -2571,11 +2577,11 @@ export default function App() {
                               type="button"
                               style={{ minHeight: 34, padding: '4px 10px', fontSize: 12.5 }}
                               onClick={toggle}
-                              title={paused ? 'Atendente na conversa: a IA não responde até esse horário.' : 'Parar a IA e as respostas automáticas nesta conversa.'}
+                              title={paused ? tr('Atendente na conversa: a IA não responde até esse horário.') : tr('Parar a IA e as respostas automáticas nesta conversa.')}
                             >
                               {paused
-                                ? `IA pausada até ${new Date(until!).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} · Devolver para IA`
-                                : 'Pausar IA'}
+                                ? tr('IA pausada até {{v0}} · Devolver para IA', { v0: new Date(until!).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) })
+                                : tr('Pausar IA')}
                             </button>
                           );
                         })()}
@@ -2584,19 +2590,19 @@ export default function App() {
                         <button className="btn" type="button" style={{ minHeight: 34, padding: '4px 11px', fontSize: 12.5 }} onClick={() => setShowPixBar((v) => !v)}>
                           <CreditCard size={14} /> Pix
                         </button>
-                        <button className="btn" type="button" style={{ minHeight: 34, padding: '4px 11px', fontSize: 12.5 }} onClick={() => handleFollowup(selectedContact.id)} disabled={draftingFollowup} title="Monta uma mensagem de follow-up no campo abaixo para você revisar antes de enviar">
-                          <Sparkles size={14} /> {draftingFollowup ? 'Escrevendo…' : 'Follow-up'}
+                        <button className="btn" type="button" style={{ minHeight: 34, padding: '4px 11px', fontSize: 12.5 }} onClick={() => handleFollowup(selectedContact.id)} disabled={draftingFollowup} title={tr('Monta uma mensagem de follow-up no campo abaixo para você revisar antes de enviar')}>
+                          <Sparkles size={14} /> {draftingFollowup ? tr('Escrevendo…') : 'Follow-up'}
                         </button>
                         <button className="btn btn-acao" type="button" style={{ minHeight: 34, padding: '4px 13px', fontSize: 12.5 }} onClick={() => handleGenerateProposal(selectedContact.id, selectedContact.recommended_product_id)}>
-                          <FileText size={14} /> Proposta
+                          <FileText size={14} /> {' '}{tr('Proposta')}
                         </button>
                         <button
                           className="topbar-circle-btn"
                           type="button"
                           style={{ width: 34, height: 34 }}
                           onClick={() => setShowContactPanel((v) => !v)}
-                          title={showContactPanel ? 'Esconder dados do cliente' : 'Mostrar dados do cliente'}
-                          aria-label={showContactPanel ? 'Esconder dados do cliente' : 'Mostrar dados do cliente'}
+                          title={showContactPanel ? tr('Esconder dados do cliente') : tr('Mostrar dados do cliente')}
+                          aria-label={showContactPanel ? tr('Esconder dados do cliente') : tr('Mostrar dados do cliente')}
                         >
                           {showContactPanel ? <PanelRightClose size={15} /> : <PanelRightOpen size={15} />}
                         </button>
@@ -2606,7 +2612,7 @@ export default function App() {
                     {showPixBar && (
                       <div className="pix-drawer">
                         <div style={{ flex: '1 1 130px' }}>
-                          <label className="rotulo">Valor (R$)</label>
+                          <label className="rotulo">{tr('Valor (R$)')}</label>
                           <input
                             className="input mono"
                             type="number"
@@ -2616,16 +2622,16 @@ export default function App() {
                           />
                         </div>
                         <div style={{ flex: '2 1 200px' }}>
-                          <label className="rotulo">Descrição</label>
+                          <label className="rotulo">{tr('Descrição')}</label>
                           <input
                             className="input"
-                            placeholder={`Cobrança ${selectedContact.name}`}
+                            placeholder={tr('Cobrança {{v0}}', { v0: selectedContact.name })}
                             value={pixDesc}
                             onChange={(e) => setPixDesc(e.target.value)}
                           />
                         </div>
                         <button className="btn btn-acao" type="button" onClick={handleSendPix}>
-                          <QrCode size={15} /> Gerar Pix
+                          <QrCode size={15} /> {' '}{tr('Gerar Pix')}
                         </button>
                       </div>
                     )}
@@ -2647,10 +2653,10 @@ export default function App() {
                               <div className="nota-interna" role="note">
                                 <div className="nota-interna-head">
                                   <StickyNote size={13} aria-hidden />
-                                  <strong>Nota interna</strong>
-                                  <span>{m.agent_name || 'Equipe'} · {hhmm}</span>
+                                  <strong>{tr('Nota interna')}</strong>
+                                  <span>{m.agent_name || tr('Equipe')} · {hhmm}</span>
                                   {minha && (
-                                    <button type="button" className="nota-interna-apagar" onClick={() => apagarNota(m.contact_id, m.id)} aria-label="Apagar nota" title="Apagar nota">
+                                    <button type="button" className="nota-interna-apagar" onClick={() => apagarNota(m.contact_id, m.id)} aria-label={tr('Apagar nota')} title={tr('Apagar nota')}>
                                       <Trash2 size={13} />
                                     </button>
                                   )}
@@ -2671,7 +2677,7 @@ export default function App() {
                                     {auto && <EtiquetaAutomatica />}
                                     {m.sender === 'ai' && !auto && <EtiquetaIa />}
                                     <span className="balao-autor">
-                                      {isClient ? selectedContact.name : auto ? '' : m.agent_name || 'Empresa'}
+                                      {isClient ? selectedContact.name : auto ? '' : m.agent_name || tr('Empresa')}
                                     </span>
                                   </div>
                                 )}
@@ -2679,7 +2685,7 @@ export default function App() {
                                 {m.meta?.imageUrl ? (
                                   <div>
                                     {m.meta.caption && <div style={{ marginBottom: 4 }}>{m.meta.caption}</div>}
-                                    <ImagemRecebida src={m.meta.imageUrl} alt={m.meta.caption || 'Foto enviada'} borrada={isClient} />
+                                    <ImagemRecebida src={m.meta.imageUrl} alt={m.meta.caption || tr('Foto enviada')} borrada={isClient} />
                                   </div>
                                 ) : (m.meta as any)?.fileUrl ? (
                                   <div>
@@ -2687,7 +2693,7 @@ export default function App() {
                                       {m.body}
                                     </a>
                                     {(m.meta as any).unverified && (
-                                      <div className="arquivo-aviso">⚠️ Formato não confirmado. Só abra se conhecer quem mandou.</div>
+                                      <div className="arquivo-aviso">{tr('⚠️ Formato não confirmado. Só abra se conhecer quem mandou.')}</div>
                                     )}
                                   </div>
                                 ) : m.meta?.audioUrl ? (
@@ -2698,15 +2704,15 @@ export default function App() {
                                   />
                                 ) : m.meta?.pix ? (
                                   <div>
-                                    <strong>Cobrança Pix · R$ {Number(m.meta.pix.amount || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</strong>
+                                    <strong>{tr('Cobrança Pix · R$')}{' '} {Number(m.meta.pix.amount || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</strong>
                                     <div style={{ fontSize: 12.5, color: 'var(--tinta-2)' }}>{m.meta.pix.description}</div>
                                     <div className="pix-card">
-                                      <img src={m.meta.pix.qrDataUrl} alt="QR Code Pix" width={96} height={96} style={{ display: 'block', borderRadius: 8 }} />
+                                      <img src={m.meta.pix.qrDataUrl} alt={tr('QR Code Pix')} width={96} height={96} style={{ display: 'block', borderRadius: 8 }} />
                                       <div style={{ flex: 1, minWidth: 150, display: 'flex', flexDirection: 'column', gap: 6 }}>
-                                        <span className="rotulo" style={{ marginBottom: 0 }}>Pix Copia e Cola</span>
+                                        <span className="rotulo" style={{ marginBottom: 0 }}>{tr('Pix Copia e Cola')}</span>
                                         <div className="codigo-bloco" style={{ maxHeight: 54, fontSize: 11 }}>{m.meta.pix.brCode}</div>
-                                        <button className="btn" type="button" style={{ minHeight: 32, fontSize: 12 }} onClick={() => copyText(m.meta!.pix!.brCode, 'Código Pix')}>
-                                          <Copy size={13} /> Copiar código Pix
+                                        <button className="btn" type="button" style={{ minHeight: 32, fontSize: 12 }} onClick={() => copyText(m.meta!.pix!.brCode, tr('Código Pix'))}>
+                                          <Copy size={13} /> {' '}{tr('Copiar código Pix')}
                                         </button>
                                       </div>
                                     </div>
@@ -2715,16 +2721,16 @@ export default function App() {
                                   <TextoWhatsapp texto={m.body} />
                                 )}
                                 <span className="msg-foot">
-                                  {(m.meta as any)?.encaminhadaPara && <span className="msg-encaminhada">foi para {(m.meta as any).encaminhadaPara}</span>}
-                                  {(m.meta as any)?.transferida && (m.meta as any)?.daUnidade && <span className="msg-encaminhada">de {(m.meta as any).daUnidade}</span>}
+                                  {(m.meta as any)?.encaminhadaPara && <span className="msg-encaminhada">{tr('foi para')}{' '} {(m.meta as any).encaminhadaPara}</span>}
+                                  {(m.meta as any)?.transferida && (m.meta as any)?.daUnidade && <span className="msg-encaminhada">{tr('de')}{' '} {(m.meta as any).daUnidade}</span>}
                                   {hhmm}
                                   {!isClient &&
                                     ((m.meta as any)?.sent ?? (m.meta as any)?.sentViaWhatsApp) === false ? (
-                                    <span className="msg-nao-enviada" title={(m.meta as any)?.reason || 'Não enviada pelo WhatsApp.'}>
-                                      <AlertTriangle size={13} aria-hidden="true" /> não enviada
+                                    <span className="msg-nao-enviada" title={(m.meta as any)?.reason || tr('Não enviada pelo WhatsApp.')}>
+                                      <AlertTriangle size={13} aria-hidden="true" /> {' '}{tr('não enviada')}
                                     </span>
                                   ) : (
-                                    !isClient && (auto ? <Check size={14} aria-label="enviada" /> : <CheckCheck size={14} className="wa-check" aria-label="enviada" />)
+                                    !isClient && (auto ? <Check size={14} aria-label={tr('enviada')} /> : <CheckCheck size={14} className="wa-check" aria-label={tr('enviada')} />)
                                   )}
                                 </span>
                               </div>
@@ -2752,17 +2758,17 @@ export default function App() {
                         <div className="rec-bar">
                           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                             <span className="rec-dot" />
-                            <strong style={{ fontSize: 13.5 }}>Gravando sua voz</strong>
+                            <strong style={{ fontSize: 13.5 }}>{tr('Gravando sua voz')}</strong>
                             <span className="mono" style={{ fontSize: 13, color: '#ef4444', fontWeight: 700 }}>
                               {Math.floor(recSeconds / 60)}:{String(recSeconds % 60).padStart(2, '0')}
                             </span>
                           </div>
                           <div style={{ display: 'flex', gap: 8 }}>
                             <button className="btn" type="button" style={{ minHeight: 34, padding: '4px 12px' }} onClick={() => stopMicRecording(false)}>
-                              <X size={14} /> Cancelar
+                              <X size={14} /> {' '}{tr('Cancelar')}
                             </button>
                             <button className="btn btn-acao" type="button" style={{ minHeight: 34, padding: '4px 14px' }} onClick={() => stopMicRecording(true)}>
-                              <Square size={13} /> Enviar áudio
+                              <Square size={13} /> {' '}{tr('Enviar áudio')}
                             </button>
                           </div>
                         </div>
@@ -2775,8 +2781,8 @@ export default function App() {
                             type="button"
                             disabled={uploadingMedia}
                             onClick={() => imageInputRef.current?.click()}
-                            title="Enviar foto (ou cole print com Ctrl+V) para a IA reconhecer"
-                            aria-label="Enviar foto"
+                            title={tr('Enviar foto (ou cole print com Ctrl+V) para a IA reconhecer')}
+                            aria-label={tr('Enviar foto')}
                           >
                             <ImagePlus size={18} />
                           </button>
@@ -2784,12 +2790,12 @@ export default function App() {
                             ref={composerRef}
                             placeholder={
                               uploadingMedia
-                                ? 'Processando mídia...'
+                                ? tr('Processando mídia...')
                                 : sendMode === 'nota'
-                                  ? 'Nota interna: só a equipe vê, o cliente não recebe'
+                                  ? tr('Nota interna: só a equipe vê, o cliente não recebe')
                                   : sendMode === 'simulate_client'
-                                  ? 'Teste: escreva como se fosse o cliente (não vai para o WhatsApp)'
-                                  : 'Escreva no WhatsApp, envie foto ou grave sua voz...'
+                                  ? tr('Teste: escreva como se fosse o cliente (não vai para o WhatsApp)')
+                                  : tr('Escreva no WhatsApp, envie foto ou grave sua voz...')
                             }
                             value={composerText}
                             onChange={(e) => setComposerText(e.target.value)}
@@ -2812,8 +2818,8 @@ export default function App() {
                             type="button"
                             disabled={uploadingMedia}
                             onClick={startMicRecording}
-                            title="Gravar com o seu próprio microfone"
-                            aria-label="Gravar sua voz"
+                            title={tr('Gravar com o seu próprio microfone')}
+                            aria-label={tr('Gravar sua voz')}
                           >
                             <Mic size={17} />
                           </button>
@@ -2823,17 +2829,17 @@ export default function App() {
                             type="button"
                             disabled={sendingAudio}
                             onClick={handleSendAudio}
-                            title="Gerar nota de voz com a voz IA selecionada"
+                            title={tr('Gerar nota de voz com a voz IA selecionada')}
                           >
-                            <Sparkles size={13} /> <span className="composer-ai-audio-label">{sendingAudio ? 'Gerando...' : 'Áudio IA'}</span>
+                            <Sparkles size={13} /> <span className="composer-ai-audio-label">{sendingAudio ? tr('Gerando...') : tr('Áudio IA')}</span>
                           </button>
                           <button
                             className="composer-send-btn"
                             type="button"
                             disabled={sending}
                             onClick={handleSendMessage}
-                            title={sendMode === 'nota' ? 'Salvar nota interna' : 'Enviar mensagem'}
-                            aria-label={sendMode === 'nota' ? 'Salvar nota interna' : 'Enviar mensagem'}
+                            title={sendMode === 'nota' ? tr('Salvar nota interna') : tr('Enviar mensagem')}
+                            aria-label={sendMode === 'nota' ? tr('Salvar nota interna') : tr('Enviar mensagem')}
                           >
                             <Send size={16} />
                           </button>
@@ -2847,27 +2853,27 @@ export default function App() {
                             className={`composer-mode-pill ${sendMode === 'simulate_client' ? 'on' : ''}`}
                             onClick={() => setSendMode('simulate_client')}
                           >
-                            Simular cliente
+                            {tr('Simular cliente')}
                           </button>
                           <button
                             type="button"
                             className={`composer-mode-pill ${sendMode === 'human' ? 'on' : ''}`}
                             onClick={() => setSendMode('human')}
                           >
-                            WhatsApp real
+                            {tr('WhatsApp real')}
                           </button>
                           <button
                             type="button"
                             className={`composer-mode-pill nota ${sendMode === 'nota' ? 'on' : ''}`}
                             onClick={() => setSendMode('nota')}
-                            title="Recado para a equipe dentro da conversa. O cliente não vê."
+                            title={tr('Recado para a equipe dentro da conversa. O cliente não vê.')}
                           >
-                            <StickyNote size={11} aria-hidden /> Nota interna
+                            <StickyNote size={11} aria-hidden /> {' '}{tr('Nota interna')}
                           </button>
                         </div>
                         <select
                           className="composer-voice-sel"
-                          aria-label="Escolher voz IA"
+                          aria-label={tr('Escolher voz IA')}
                           value={voiceDefault}
                           onChange={async (e) => {
                             const nextVoice = e.target.value;
@@ -2877,7 +2883,7 @@ export default function App() {
                               headers: { 'Content-Type': 'application/json' },
                               body: JSON.stringify({ engine: voiceEngine, defaultVoice: nextVoice }),
                             });
-                            showToast('Voz IA atualizada');
+                            showToast(tr('Voz IA atualizada'));
                           }}
                         >
                           {(data.voiceStatus?.voices || []).map((v) => (
@@ -2889,14 +2895,14 @@ export default function App() {
                   </>
                 ) : (
                   <div style={{ margin: 'auto', padding: 24, color: 'var(--tinta-2)' }}>
-                    Escolha uma conversa à esquerda para abrir.
+                    {tr('Escolha uma conversa à esquerda para abrir.')}
                   </div>
                 )}
               </section>
 
               {/* COLUNA 3: Perfil do Contato (recolhível via botão no cabeçalho do chat) */}
               {showContactPanel && !centralAberta && (
-              <aside className="ficha-coluna" aria-label="Perfil do contato">
+              <aside className="ficha-coluna" aria-label={tr('Perfil do contato')}>
                 {selectedContact && (
                   <>
                     <div className="ficha-perfil-head">
@@ -2912,14 +2918,14 @@ export default function App() {
                     </div>
 
                     <div className="ficha-acoes-row">
-                      <button className="btn" type="button" style={{ padding: 0, minHeight: 36 }} title="Cobrar Pix" onClick={() => setShowPixBar((v) => !v)}>
+                      <button className="btn" type="button" style={{ padding: 0, minHeight: 36 }} title={tr('Cobrar Pix')} onClick={() => setShowPixBar((v) => !v)}>
                         <QrCode size={15} />
                       </button>
-                      <button className="btn" type="button" style={{ padding: 0, minHeight: 36 }} title="Agendar Meet" onClick={() => { setTab('meetings'); setMeetContactId(selectedContact.id); setShowNewMeetForm(true); }}>
+                      <button className="btn" type="button" style={{ padding: 0, minHeight: 36 }} title={tr('Agendar Meet')} onClick={() => { setTab('meetings'); setMeetContactId(selectedContact.id); setShowNewMeetForm(true); }}>
                         <Video size={15} />
                       </button>
                       <button className="btn btn-acao" type="button" style={{ minHeight: 36, fontSize: 12.5, padding: '4px 10px' }} onClick={() => handleGenerateProposal(selectedContact.id, selectedContact.recommended_product_id)}>
-                        Gerar proposta
+                        {tr('Gerar proposta')}
                       </button>
                     </div>
 
@@ -2930,20 +2936,20 @@ export default function App() {
                           Status
                         </span>
                         <span className="selo selo-ok" style={{ fontSize: 11 }}>
-                          {todasEtapasComerciais.find((s) => s.id === selectedContact.stage)?.label || selectedContact.stage}
+                          {tr(todasEtapasComerciais.find((s) => s.id === selectedContact.stage)?.label || selectedContact.stage)}
                         </span>
                       </div>
                       <div className="ficha-stat-row">
                         <span className="ficha-stat-left">
                           <span className="ficha-stat-ico" style={{ background: 'var(--pastel-azul-soft)', color: 'var(--pastel-azul-ink)' }}><Wallet size={13} /></span>
-                          Negócio
+                          {tr('Negócio')}
                         </span>
                         <strong className="mono">R$ {(selectedContact.deal_value || 0).toLocaleString('pt-BR')}</strong>
                       </div>
                       <div className="ficha-stat-row">
                         <span className="ficha-stat-left">
                           <span className="ficha-stat-ico" style={{ background: 'var(--pastel-coral-soft)', color: 'var(--pastel-coral-ink)' }}><AlertTriangle size={13} /></span>
-                          Urgência
+                          {tr('Urgência')}
                         </span>
                         <span style={{ fontSize: 12, fontWeight: 700, textAlign: 'right', maxWidth: 130, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                           {selectedContact.dossier?.urgency || 'Normal'}
@@ -2956,7 +2962,7 @@ export default function App() {
                         <button className="gaveta-cabeca" type="button" style={{ padding: '12px 14px' }} onClick={() => togglePanel('ficha-etapa')}>
                           <span className="gaveta-esquerda">
                             <Layers size={15} />
-                            <strong style={{ fontSize: 13 }}>Alterar etapa</strong>
+                            <strong style={{ fontSize: 13 }}>{tr('Alterar etapa')}</strong>
                           </span>
                           <ChevronRight size={15} className="gaveta-seta" />
                         </button>
@@ -2968,7 +2974,7 @@ export default function App() {
                               onChange={(e) => handleMoveStage(selectedContact.id, e.target.value as Contact['stage'])}
                             >
                               {etapasDoContato(selectedContact).map((s) => (
-                                <option key={s.id} value={s.id}>{s.label}</option>
+                                <option key={s.id} value={s.id}>{tr(s.label)}</option>
                               ))}
                             </select>
                           </div>
@@ -2979,21 +2985,21 @@ export default function App() {
                         <button className="gaveta-cabeca" type="button" style={{ padding: '12px 14px' }} onClick={() => togglePanel('ficha-leitura')}>
                           <span className="gaveta-esquerda">
                             <Sparkles size={15} />
-                            <strong style={{ fontSize: 13 }}>Leitura da IA</strong>
+                            <strong style={{ fontSize: 13 }}>{tr('Leitura da IA')}</strong>
                           </span>
                           <ChevronRight size={15} className="gaveta-seta" />
                         </button>
                         {isOpen('ficha-leitura') && (
                           <div className="gaveta-corpo">
                             <div style={{ fontSize: 12.5, color: 'var(--tinta-2)' }}>
-                              <strong style={{ color: 'var(--tinta-1)' }}>Dor:</strong> {selectedContact.dossier?.pain || 'Em levantamento.'}
+                              <strong style={{ color: 'var(--tinta-1)' }}>{tr('Dor:')}</strong> {selectedContact.dossier?.pain || tr('Em levantamento.')}
                             </div>
                             <div style={{ fontSize: 12.5, color: 'var(--tinta-2)' }}>
-                              <strong style={{ color: 'var(--tinta-1)' }}>Orçamento:</strong> {selectedContact.dossier?.budget || 'A confirmar.'}
+                              <strong style={{ color: 'var(--tinta-1)' }}>{tr('Orçamento:')}</strong> {selectedContact.dossier?.budget || tr('A confirmar.')}
                             </div>
                             {selectedContact.dossier?.nextStep && (
                               <div className="selo selo-ok" style={{ borderRadius: 10, padding: '7px 10px', lineHeight: 1.4 }}>
-                                <span><strong>Próximo:</strong> {selectedContact.dossier.nextStep}</span>
+                                <span><strong>{tr('Próximo:')}</strong> {selectedContact.dossier.nextStep}</span>
                               </div>
                             )}
                           </div>
@@ -3004,7 +3010,7 @@ export default function App() {
                         <button className="gaveta-cabeca" type="button" style={{ padding: '12px 14px' }} onClick={() => togglePanel('ficha-oferta')}>
                           <span className="gaveta-esquerda">
                             <Package size={15} />
-                            <strong style={{ fontSize: 13 }}>Oferta sugerida</strong>
+                            <strong style={{ fontSize: 13 }}>{tr('Oferta sugerida')}</strong>
                           </span>
                           <ChevronRight size={15} className="gaveta-seta" />
                         </button>
@@ -3020,11 +3026,11 @@ export default function App() {
                                   </span>
                                   <p style={{ fontSize: 12.5, color: 'var(--tinta-2)' }}>{prod.description}</p>
                                   <button className="btn btn-acao" type="button" onClick={() => handleGenerateProposal(selectedContact.id, prod.id)}>
-                                    <FileText size={14} /> Montar proposta
+                                    <FileText size={14} /> {' '}{tr('Montar proposta')}
                                   </button>
                                 </div>
                               ) : (
-                                <p style={{ color: 'var(--tinta-2)', fontSize: 12.5 }}>Cadastre um item em Catálogo.</p>
+                                <p style={{ color: 'var(--tinta-2)', fontSize: 12.5 }}>{tr('Cadastre um item em Catálogo.')}</p>
                               );
                             })()}
                           </div>
@@ -3101,7 +3107,7 @@ export default function App() {
                   body: JSON.stringify({ nodes, edges }),
                 });
                 await loadBootstrap();
-                showToast('Fluxograma salvo');
+                showToast(tr('Fluxograma salvo'));
               }}
             />
           </div>
@@ -3112,7 +3118,7 @@ export default function App() {
           const catalog = data.apiCatalog || [];
           const playbooks = data.nichePlaybooks || [];
           const nicheOptions = [
-            { id: 'todos', label: 'Todos os nichos' },
+            { id: 'todos', label: tr('Todos os nichos') },
             ...playbooks.map((p) => ({ id: p.id, label: p.name })),
           ];
           const categories = ['Todas', ...Array.from(new Set(catalog.map((item) => item.category)))];
@@ -3146,11 +3152,11 @@ export default function App() {
               style={{ display: 'flex', flexDirection: 'column', gap: agentsSubTab === 'consulta' ? 10 : 14 }}
             >
               <div className="toolbar-linha" style={agentsSubTab === 'consulta' ? { padding: '0 4px' } : undefined}>
-                <div className="segmentado" role="tablist" aria-label={agentsSubTab === 'agentes' || agentsSubTab === 'skills' ? 'Agentes e skills' : 'Consulta e capacidades'}>
+                <div className="segmentado" role="tablist" aria-label={agentsSubTab === 'agentes' || agentsSubTab === 'skills' ? tr('Agentes e skills') : tr('Consulta e capacidades')}>
                   {agentsSubTab === 'agentes' || agentsSubTab === 'skills' ? (
                     <>
                       <button type="button" className={agentsSubTab === 'agentes' ? 'active' : ''} onClick={() => setAgentsSubTab('agentes')}>
-                        Agentes ({data.agents.length})
+                        {tr('Agentes (')}{data.agents.length})
                       </button>
                       <button type="button" className={agentsSubTab === 'skills' ? 'active' : ''} onClick={() => setAgentsSubTab('skills')}>
                         Skills ({allAgentSkills.length})
@@ -3163,28 +3169,28 @@ export default function App() {
                     className={agentsSubTab === 'consulta' ? 'active' : ''}
                     onClick={() => setAgentsSubTab('consulta')}
                   >
-                    Consulta
+                    {tr('Consulta')}
                   </button>
                   <button
                     type="button"
                     className={agentsSubTab === 'biblioteca' ? 'active' : ''}
                     onClick={() => setAgentsSubTab('biblioteca')}
                   >
-                    Biblioteca ({catalog.length})
+                    {tr('Biblioteca (')}{catalog.length})
                   </button>
                   <button
                     type="button"
                     className={agentsSubTab === 'conectadas' ? 'active' : ''}
                     onClick={() => setAgentsSubTab('conectadas')}
                   >
-                    Conectadas ({catalogConnectedCount})
+                    {tr('Conectadas (')}{catalogConnectedCount})
                   </button>
                   <button
                     type="button"
                     className={agentsSubTab === 'mapa' ? 'active' : ''}
                     onClick={() => setAgentsSubTab('mapa')}
                   >
-                    Nichos
+                    {tr('Nichos')}
                   </button>
                     </>
                   )}
@@ -3192,17 +3198,17 @@ export default function App() {
 
                 {agentsSubTab === 'conectadas' && (
                   <button className="btn btn-acao" type="button" onClick={() => setShowNewToolForm((v) => !v)}>
-                    <Plus size={15} /> {showNewToolForm ? 'Fechar' : 'Conectar API custom'}
+                    <Plus size={15} /> {showNewToolForm ? tr('Fechar') : tr('Conectar API custom')}
                   </button>
                 )}
                 {agentsSubTab === 'agentes' && (
                   <button className="btn btn-acao" type="button" onClick={() => { setEditingAgentId(null); setNewAgentName(''); setNewAgentRole('sdr'); setNewAgentNiche('geral'); setNewAgentPrompt(''); setShowNewAgentForm((v) => !v); }}>
-                    <Plus size={15} /> {showNewAgentForm ? 'Fechar' : 'Novo agente'}
+                    <Plus size={15} /> {showNewAgentForm ? tr('Fechar') : tr('Novo agente')}
                   </button>
                 )}
                 {agentsSubTab === 'skills' && (
                   <button className="btn btn-acao" type="button" onClick={() => { setGithubSkillError(''); setGithubSkillPreview(null); setShowGithubImport((v) => !v); }}>
-                    <Github size={15} /> {showGithubImport ? 'Fechar importação' : 'Importar do GitHub'}
+                    <Github size={15} /> {showGithubImport ? tr('Fechar importação') : tr('Importar do GitHub')}
                   </button>
                 )}
               </div>
@@ -3236,25 +3242,25 @@ export default function App() {
                     <div className="skills-hero-copy">
                       <h2>Skills</h2>
                       <p>
-                      Biblioteca da equipe
+                      {tr('Biblioteca da equipe')}
                       </p>
                     </div>
-                    <div className="skills-hero-count"><strong>{allAgentSkills.length}</strong><span>skills disponíveis</span></div>
+                    <div className="skills-hero-count"><strong>{allAgentSkills.length}</strong><span>{tr('skills disponíveis')}</span></div>
                   </section>
                   <div className="skill-tools">
-                    <input className="input" style={{ flex: '1 1 240px' }} value={skillSearch} onChange={(e) => setSkillSearch(e.target.value)} placeholder="Buscar por nome, categoria ou descrição" aria-label="Buscar skills" />
-                    <select className="select" style={{ flex: '0 1 220px' }} value={skillCategoryFilter} onChange={(e) => setSkillCategoryFilter(e.target.value)} aria-label="Filtrar por categoria">
+                    <input className="input" style={{ flex: '1 1 240px' }} value={skillSearch} onChange={(e) => setSkillSearch(e.target.value)} placeholder={tr('Buscar por nome, categoria ou descrição')} aria-label={tr('Buscar skills')} />
+                    <select className="select" style={{ flex: '0 1 220px' }} value={skillCategoryFilter} onChange={(e) => setSkillCategoryFilter(e.target.value)} aria-label={tr('Filtrar por categoria')}>
                       {skillCategories.map((category) => <option key={category}>{category}</option>)}
                     </select>
-                    <select className="select" style={{ flex: '0 1 230px' }} value={skillsAgentFilter} onChange={(e) => setSkillsAgentFilter(e.target.value)} aria-label="Filtrar agente">
-                      <option value="todos">Atribuições de todos os agentes</option>
+                    <select className="select" style={{ flex: '0 1 230px' }} value={skillsAgentFilter} onChange={(e) => setSkillsAgentFilter(e.target.value)} aria-label={tr('Filtrar agente')}>
+                      <option value="todos">{tr('Atribuições de todos os agentes')}</option>
                       {data.agents.map((agent) => <option key={agent.id} value={agent.id}>{agent.name}</option>)}
                     </select>
                   </div>
                   {showGithubImport && (
                     <section className="folha" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                      <div className="folha-titulo"><Github size={17} /> Importar uma Skill do GitHub</div>
-                      <p style={{ margin: 0, color: 'var(--tinta-2)', fontSize: 13 }}>Cole o link GitHub de um arquivo `SKILL.md` (formato `/blob/branch/.../SKILL.md`). A skill será pré-visualizada antes de entrar na biblioteca.</p>
+                      <div className="folha-titulo"><Github size={17} /> {' '}{tr('Importar uma Skill do GitHub')}</div>
+                      <p style={{ margin: 0, color: 'var(--tinta-2)', fontSize: 13 }}>{tr('Cole o link GitHub de um arquivo `SKILL.md` (formato `/blob/branch/.../SKILL.md`). A skill será pré-visualizada antes de entrar na biblioteca.')}</p>
                       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                         <input className="input mono" style={{ flex: '1 1 360px' }} value={githubSkillUrl} onChange={(e) => { setGithubSkillUrl(e.target.value); setGithubSkillPreview(null); setGithubSkillError(''); }} placeholder="https://github.com/owner/repo/blob/main/skills/.../SKILL.md" />
                         <button className="btn" type="button" disabled={githubSkillBusy || !githubSkillUrl.trim()} onClick={async () => {
@@ -3262,34 +3268,34 @@ export default function App() {
                           try {
                             const response = await fetch('/api/agent-skills/preview-github', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: githubSkillUrl }) });
                             const result = await response.json();
-                            if (!response.ok) throw new Error(result.error || 'Não foi possível ler o arquivo.');
+                            if (!response.ok) throw new Error(result.error || tr('Não foi possível ler o arquivo.'));
                             setGithubSkillPreview(result);
                           } catch (error) { setGithubSkillError(error instanceof Error ? error.message : 'Falha ao consultar GitHub.'); }
                           finally { setGithubSkillBusy(false); }
-                        }}>{githubSkillBusy ? 'Lendo…' : 'Pré-visualizar'}</button>
+                        }}>{githubSkillBusy ? tr('Lendo…') : tr('Pré-visualizar')}</button>
                       </div>
                       {githubSkillError && <p role="alert" style={{ margin: 0, color: 'var(--perigo, #b42318)' }}>{githubSkillError}</p>}
                       {githubSkillPreview && (
                         <div className="codigo-bloco" style={{ display: 'grid', gap: 8, maxHeight: 280, overflow: 'auto' }}>
                           <strong>{githubSkillPreview.name}</strong>
-                          <span>{githubSkillPreview.description || 'Sem descrição no frontmatter.'}</span>
+                          <span>{githubSkillPreview.description || tr('Sem descrição no frontmatter.')}</span>
                           <span className="mono">{githubSkillPreview.sourceUrl}</span>
-                          <pre style={{ margin: 0, whiteSpace: 'pre-wrap', font: 'inherit' }}>{githubSkillPreview.instructions.slice(0, 5000)}{githubSkillPreview.instructions.length > 5000 ? '\n… prévia limitada a 5.000 caracteres' : ''}</pre>
+                          <pre style={{ margin: 0, whiteSpace: 'pre-wrap', font: 'inherit' }}>{githubSkillPreview.instructions.slice(0, 5000)}{githubSkillPreview.instructions.length > 5000 ? '\n' + tr('… prévia limitada a 5.000 caracteres') : ''}</pre>
                           <button className="btn btn-acao" type="button" disabled={githubSkillBusy} onClick={async () => {
                             setGithubSkillBusy(true); setGithubSkillError('');
                             try {
                               const response = await fetch('/api/agent-skills/import-github', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: githubSkillUrl }) });
                               const result = await response.json();
-                              if (!response.ok) throw new Error(result.error || 'Não foi possível importar.');
-                              await loadBootstrap(); setGithubSkillPreview(null); setGithubSkillUrl(''); setShowGithubImport(false); showToast('Skill importada do GitHub');
-                            } catch (error) { setGithubSkillError(error instanceof Error ? error.message : 'Falha ao importar skill.'); }
+                              if (!response.ok) throw new Error(result.error || tr('Não foi possível importar.'));
+                              await loadBootstrap(); setGithubSkillPreview(null); setGithubSkillUrl(''); setShowGithubImport(false); showToast(tr('Skill importada do GitHub'));
+                            } catch (error) { setGithubSkillError(error instanceof Error ? error.message : tr('Falha ao importar skill.')); }
                             finally { setGithubSkillBusy(false); }
-                          }}>Adicionar à biblioteca</button>
+                          }}>{tr('Adicionar à biblioteca')}</button>
                         </div>
                       )}
                     </section>
                   )}
-                  {!data.agents.length && <div className="folha">Crie um agente para associar skills.</div>}
+                  {!data.agents.length && <div className="folha">{tr('Crie um agente para associar skills.')}</div>}
                   <div className="skill-card-grid">
                     {visibleAgentSkills.map((skill) => (
                       <section className="skill-card" key={skill.id}>
@@ -3298,8 +3304,8 @@ export default function App() {
                             <div className="skill-card-badges">
                               <span className="skill-category">{skill.category}</span>
                               {isNewSkill(skill) && (
-                                <span className="skill-new-badge" title="Skill recém-adicionada">
-                                  <Sparkles size={11} /> Novo
+                                <span className="skill-new-badge" title={tr('Skill recém-adicionada')}>
+                                  <Sparkles size={11} /> {' '}{tr('Novo')}
                                 </span>
                               )}
                             </div>
@@ -3307,10 +3313,10 @@ export default function App() {
                             <p className="skill-card-description">{skill.description}</p>
                           </div>
                           {skill.sourceUrl && (skill as AgentSkillItem).podeMexer !== false && (
-                            <button className="btn btn-perigo" type="button" title="Remover skill importada" aria-label={`Remover ${skill.name}`} onClick={async () => {
-                              if (!window.confirm(`Remover a skill “${skill.name}” da biblioteca e dos agentes associados?`)) return;
+                            <button className="btn btn-perigo" type="button" title={tr('Remover skill importada')} aria-label={tr('Remover {{v0}}', { v0: skill.name })} onClick={async () => {
+                              if (!window.confirm(tr('Remover a skill “{{v0}}” da biblioteca e dos agentes associados?', { v0: skill.name }))) return;
                               const response = await fetch(`/api/agent-skills/imported/${encodeURIComponent(skill.id)}`, { method: 'DELETE' });
-                              if (response.ok) { await loadBootstrap(); showToast('Skill removida da biblioteca'); }
+                              if (response.ok) { await loadBootstrap(); showToast(tr('Skill removida da biblioteca')); }
                             }}><Trash2 size={14} /></button>
                           )}
                         </div>
@@ -3318,7 +3324,7 @@ export default function App() {
                           const currentSkills = agent.skills || [];
                           const assigned = currentSkills.includes(skill.id);
                           return (
-                            <label key={agent.id} className={`skill-agent-chip ${assigned ? 'assigned' : ''} ${agent.podeMexer === false ? 'is-travado' : ''}`} title={agent.podeMexer === false ? 'Agente de outra pessoa: só ela (ou quem gerencia os agentes) muda' : undefined}>
+                            <label key={agent.id} className={`skill-agent-chip ${assigned ? 'assigned' : ''} ${agent.podeMexer === false ? 'is-travado' : ''}`} title={agent.podeMexer === false ? tr('Agente de outra pessoa: só ela (ou quem gerencia os agentes) muda') : undefined}>
                               <input
                                 type="checkbox"
                                 checked={assigned}
@@ -3331,7 +3337,7 @@ export default function App() {
                         })}
                       </section>
                     ))}
-                    {!visibleAgentSkills.length && <section className="folha" style={{ gridColumn: '1 / -1' }}>Nenhuma skill corresponde aos filtros.</section>}
+                    {!visibleAgentSkills.length && <section className="folha" style={{ gridColumn: '1 / -1' }}>{tr('Nenhuma skill corresponde aos filtros.')}</section>}
                   </div>
                 </>
               )}
@@ -3353,21 +3359,21 @@ export default function App() {
                 <>
                   {data.gereAgentes === false && (
                     <p className="aviso-travado" role="note">
-                      <LockKeyhole size={14} aria-hidden /> As ferramentas chamam APIs com as chaves da empresa: só quem gerencia os agentes liga, testa ou apaga. Você pode usar as que já estão ligadas nos seus agentes.
+                      <LockKeyhole size={14} aria-hidden /> {' '}{tr('As ferramentas chamam APIs com as chaves da empresa: só quem gerencia os agentes liga, testa ou apaga. Você pode usar as que já estão ligadas nos seus agentes.')}
                     </p>
                   )}
                   <div className="toolbar-linha">
                     <div style={{ position: 'relative', flex: '1 1 280px', maxWidth: 420 }}>
                       <input
                         className="input"
-                        placeholder="Buscar por uso no CRM (frete, CNPJ, funil, ROAS...)"
+                        placeholder={tr('Buscar por uso no CRM (frete, CNPJ, funil, ROAS...)')}
                         value={apiSearch}
                         onChange={(e) => setApiSearch(e.target.value)}
                         style={{ paddingLeft: 36 }}
                       />
                       <Search size={15} style={{ position: 'absolute', left: 12, top: 14, color: 'var(--tinta-3)', pointerEvents: 'none' }} />
                     </div>
-                    <span className="selo selo-ok">{filteredCatalog.length} capacidades neste filtro</span>
+                    <span className="selo selo-ok">{filteredCatalog.length} {' '}{tr('capacidades neste filtro')}</span>
                     <button
                       className="btn btn-acao"
                       type="button"
@@ -3377,16 +3383,16 @@ export default function App() {
                         await loadBootstrap();
                         showToast(
                           out.ok
-                            ? `Biblioteca ligada: +${out.added} · ${out.connected}/${out.catalog} no ar`
-                            : out.error || 'Falha ao conectar catálogo'
+                            ? tr('Biblioteca ligada: +{{v0}} · {{v1}}/{{v2}} no ar', { v0: out.added, v1: out.connected, v2: out.catalog })
+                            : out.error || tr('Falha ao conectar catálogo')
                         );
                       }}
                     >
-                      <Plus size={14} /> Conectar todas
+                      <Plus size={14} /> {' '}{tr('Conectar todas')}
                     </button>
                   </div>
 
-                  <div className="chip-bar" role="group" aria-label="Filtrar por nicho">
+                  <div className="chip-bar" role="group" aria-label={tr('Filtrar por nicho')}>
                     {nicheOptions.map((n) => (
                       <button
                         key={n.id}
@@ -3404,18 +3410,18 @@ export default function App() {
                       <span className="gaveta-esquerda">
                         <span className="gaveta-icone"><Layers size={15} /></span>
                         <div>
-                          <strong style={{ fontSize: 14, display: 'block' }}>Filtrar por categoria</strong>
-                          <span style={{ fontSize: 12, color: 'var(--tinta-3)' }}>Ativa: {apiCategory}</span>
+                          <strong style={{ fontSize: 14, display: 'block' }}>{tr('Filtrar por categoria')}</strong>
+                          <span style={{ fontSize: 12, color: 'var(--tinta-3)' }}>{tr('Ativa:')}{' '} {apiCategory}</span>
                         </div>
                       </span>
                       <span className="gaveta-direita">
-                        <span className="selo">{categories.length - 1} categorias</span>
+                        <span className="selo">{categories.length - 1} {' '}{tr('categorias')}</span>
                         <ChevronRight size={16} className="gaveta-seta" />
                       </span>
                     </button>
                     {isOpen('api-cats') && (
                       <div className="gaveta-corpo">
-                        <div className="chip-bar" role="group" aria-label="Filtrar categoria de API">
+                        <div className="chip-bar" role="group" aria-label={tr('Filtrar categoria de API')}>
                           {categories.map((cat) => (
                             <button
                               key={cat}
@@ -3435,13 +3441,13 @@ export default function App() {
                     <section className="folha" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                       <div className="folha-titulo">
                         <span>
-                          Teste ao vivo: {apiTestOutput.name}{' '}
+                          {tr('Teste ao vivo:')}{' '} {apiTestOutput.name}{' '}
                           <span className={`selo ${apiTestOutput.ok ? 'selo-ok' : 'selo-alerta'} mono`}>
-                            {apiTestOutput.ok ? `HTTP ${apiTestOutput.status} · ${apiTestOutput.ms}ms` : 'Falha'}
+                            {apiTestOutput.ok ? `HTTP ${apiTestOutput.status} · ${apiTestOutput.ms}ms` : tr('Falha')}
                           </span>
                         </span>
                         <button className="btn btn-quieto" type="button" onClick={() => setApiTestOutput(null)}>
-                          Fechar
+                          {tr('Fechar')}
                         </button>
                       </div>
                       <div className="codigo-bloco" style={{ maxHeight: 200 }}>{apiTestOutput.preview}</div>
@@ -3464,12 +3470,12 @@ export default function App() {
                                 <span className="selo selo-info mono">{item.method}</span>
                                 <span className={`selo ${seloCat}`}>{item.category}</span>
                                 {item.healthStatus === 'verified' ? (
-                                  <span className="selo selo-ok" title={item.lastCheckedMs ? `Verificada em ${item.lastCheckedMs}ms` : 'Verificada com dados reais'}>
-                                    verificada
+                                  <span className="selo selo-ok" title={item.lastCheckedMs ? tr('Verificada em {{v0}}ms', { v0: item.lastCheckedMs }) : tr('Verificada com dados reais')}>
+                                    {tr('verificada')}
                                   </span>
                                 ) : item.stable === false || (item.healthStatus && item.healthStatus !== 'unverified') ? (
-                                  <span className="selo selo-alerta" title={item.validationNote || 'Instabilidade externa'}>
-                                    {item.healthStatus === 'rate_limited' ? 'limite externo' : 'atenção externa'}
+                                  <span className="selo selo-alerta" title={item.validationNote || tr('Instabilidade externa')}>
+                                    {item.healthStatus === 'rate_limited' ? tr('limite externo') : tr('atenção externa')}
                                   </span>
                                 ) : null}
                               </div>
@@ -3478,7 +3484,7 @@ export default function App() {
                             <span className="mono" style={{ fontSize: 11, color: 'var(--tinta-3)' }}>#{idx + 1}</span>
                           </div>
                           <span style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--ok)' }}>
-                            ↳ Usa em: {(item.moduleLabels || [apiTargetLabel(item.category)]).join(' · ')}
+                            {tr('↳ Usa em:')}{' '} {(item.moduleLabels || [apiTargetLabel(item.category)]).join(' · ')}
                           </span>
                           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 4 }}>
                             {(item.nicheLabels || []).map((n) => (
@@ -3511,7 +3517,7 @@ export default function App() {
                                     ok: Boolean(out.ok),
                                     status: out.status,
                                     ms: out.ms,
-                                    preview: out.preview || out.error || 'Sem retorno',
+                                    preview: out.preview || out.error || tr('Sem retorno'),
                                   });
                                   showToast(
                                     out.ok
@@ -3523,7 +3529,7 @@ export default function App() {
                                 }
                               }}
                             >
-                              <Globe size={14} /> {isTesting ? 'Testando...' : 'Testar ao vivo'}
+                              <Globe size={14} /> {isTesting ? tr('Testando...') : tr('Testar ao vivo')}
                             </button>
 
                             <button
@@ -3545,16 +3551,16 @@ export default function App() {
                                   }),
                                 });
                                 await loadBootstrap();
-                                showToast(`${item.name} conectada aos seus agentes!`);
+                                showToast(tr('{{v0}} conectada aos seus agentes!', { v0: item.name }));
                               }}
                             >
                               {alreadyConnected ? (
                                 <>
-                                  <Check size={14} /> Conectada
+                                  <Check size={14} /> {' '}{tr('Conectada')}
                                 </>
                               ) : (
                                 <>
-                                  <Plus size={14} /> Conectar
+                                  <Plus size={14} /> {' '}{tr('Conectar')}
                                 </>
                               )}
                             </button>
@@ -3571,14 +3577,14 @@ export default function App() {
                 <>
                   {showNewToolForm && (
                     <section className="folha" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                      <div className="folha-titulo">Conectar API ou Webhook próprio</div>
+                      <div className="folha-titulo">{tr('Conectar API ou Webhook próprio')}</div>
                       <div className="grade-3">
                         <div>
-                          <label className="rotulo">Nome da ferramenta</label>
-                          <input className="input" placeholder="Ex: Consultar ERP / Frete / Agenda" value={toolName} onChange={(e) => setToolName(e.target.value)} />
+                          <label className="rotulo">{tr('Nome da ferramenta')}</label>
+                          <input className="input" placeholder={tr('Ex: Consultar ERP / Frete / Agenda')} value={toolName} onChange={(e) => setToolName(e.target.value)} />
                         </div>
                         <div>
-                          <label className="rotulo">Método</label>
+                          <label className="rotulo">{tr('Método')}</label>
                           <select className="select mono" value={toolMethod} onChange={(e) => setToolMethod(e.target.value)}>
                             <option value="GET">GET</option>
                             <option value="POST">POST</option>
@@ -3586,14 +3592,14 @@ export default function App() {
                           </select>
                         </div>
                         <div>
-                          <label className="rotulo">Endpoint (use {'{{input}}'})</label>
+                          <label className="rotulo">{tr('Endpoint (use')}{' '} {'{{input}}'})</label>
                           <input className="input mono" placeholder="https://api.seusistema.com/{{input}}" value={toolUrl} onChange={(e) => setToolUrl(e.target.value)} />
                         </div>
                       </div>
                       <div style={{ display: 'flex', gap: 10, alignItems: 'flex-end', flexWrap: 'wrap' }}>
                         <div style={{ flex: '1 1 280px' }}>
-                          <label className="rotulo">Quando o agente deve usar</label>
-                          <input className="input" placeholder="Ex: Quando o cliente informar CEP, CNPJ ou número do pedido" value={toolDesc} onChange={(e) => setToolDesc(e.target.value)} />
+                          <label className="rotulo">{tr('Quando o agente deve usar')}</label>
+                          <input className="input" placeholder={tr('Ex: Quando o cliente informar CEP, CNPJ ou número do pedido')} value={toolDesc} onChange={(e) => setToolDesc(e.target.value)} />
                         </div>
                         <button
                           className="btn btn-acao"
@@ -3610,10 +3616,10 @@ export default function App() {
                             setToolDesc('');
                             setShowNewToolForm(false);
                             await loadBootstrap();
-                            showToast('API conectada aos agentes');
+                            showToast(tr('API conectada aos agentes'));
                           }}
                         >
-                          <Plus size={15} /> Salvar API
+                          <Plus size={15} /> {' '}{tr('Salvar API')}
                         </button>
                       </div>
                     </section>
@@ -3623,7 +3629,7 @@ export default function App() {
                     {data.customTools.length === 0 ? (
                       <section className="folha" style={{ gridColumn: '1 / -1' }}>
                         <p style={{ color: 'var(--tinta-2)' }}>
-                          Nenhuma API conectada ainda. Vá em "Biblioteca de APIs" para conectar com 1 clique ou clique em "Conectar API custom".
+                          {tr('Nenhuma API conectada ainda. Vá em "Biblioteca de APIs" para conectar com 1 clique ou clique em "Conectar API custom".')}
                         </p>
                       </section>
                     ) : (
@@ -3646,7 +3652,7 @@ export default function App() {
                                   <input
                                     className="input mono"
                                     style={{ flex: '1 1 160px' }}
-                                    placeholder={t.sample_input ? `Ex: ${t.sample_input}` : 'Parâmetro ({{input}})'}
+                                    placeholder={t.sample_input ? tr('Ex: {{v0}}', { v0: t.sample_input }) : tr('Parâmetro') + ' ({{input}})'}
                                     value={toolTestInput}
                                     onChange={(e) => setToolTestInput(e.target.value)}
                                   />
@@ -3669,12 +3675,12 @@ export default function App() {
                                       );
                                     }}
                                   >
-                                    <Globe size={14} /> Testar
+                                    <Globe size={14} /> {' '}{tr('Testar')}
                                   </button>
                                   <button
                                     className="btn btn-perigo"
                                     type="button"
-                                    aria-label={`Remover ${t.name}`}
+                                    aria-label={tr('Remover {{v0}}', { v0: t.name })}
                                     onClick={async () => {
                                       await fetch(`/api/custom-tools/${t.id}`, { method: 'DELETE' });
                                       await loadBootstrap();
@@ -3699,30 +3705,30 @@ export default function App() {
                 <>
                   {showNewAgentForm && (
                     <section className="folha" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                      <div className="folha-titulo">{editingAgentId ? 'Editar agente' : 'Criar agente'}</div>
+                      <div className="folha-titulo">{editingAgentId ? tr('Editar agente') : tr('Criar agente')}</div>
                       <div className="grade-2">
                         <div>
-                          <label className="rotulo">Nome</label>
-                          <input className="input" placeholder="Ex: Sofia · Atendimento e Orçamentos" value={newAgentName} onChange={(e) => setNewAgentName(e.target.value)} />
+                          <label className="rotulo">{tr('Nome')}</label>
+                          <input className="input" placeholder={tr('Ex: Sofia · Atendimento e Orçamentos')} value={newAgentName} onChange={(e) => setNewAgentName(e.target.value)} />
                         </div>
                         <div>
-                          <label className="rotulo">Papel</label>
+                          <label className="rotulo">{tr('Papel')}</label>
                           <select className="select" value={newAgentRole} onChange={(e) => setNewAgentRole(e.target.value)}>
-                            <option value="sdr">Atendimento / Triagem</option>
-                            <option value="closer">Oferta & Proposta</option>
-                            <option value="marketing">Marketing & Campanhas</option>
+                            <option value="sdr">{tr('Atendimento / Triagem')}</option>
+                            <option value="closer">{tr('Oferta & Proposta')}</option>
+                            <option value="marketing">{tr('Marketing & Campanhas')}</option>
                             <option value="followup">Follow-up</option>
-                            <option value="support">Suporte / Pós-venda</option>
+                            <option value="support">{tr('Suporte / Pós-venda')}</option>
                           </select>
                         </div>
                         <div>
-                          <label className="rotulo">Nicho</label>
-                          <input className="input" placeholder="geral, saúde, jurídico…" value={newAgentNiche} onChange={(e) => setNewAgentNiche(e.target.value)} />
+                          <label className="rotulo">{tr('Nicho')}</label>
+                          <input className="input" placeholder={tr('geral, saúde, jurídico…')} value={newAgentNiche} onChange={(e) => setNewAgentNiche(e.target.value)} />
                         </div>
                       </div>
                       <div>
-                        <label className="rotulo">Instruções do agente</label>
-                        <textarea className="textarea" placeholder="Como este agente conversa, qualifica, consulta APIs e fecha..." value={newAgentPrompt} onChange={(e) => setNewAgentPrompt(e.target.value)} />
+                        <label className="rotulo">{tr('Instruções do agente')}</label>
+                        <textarea className="textarea" placeholder={tr('Como este agente conversa, qualifica, consulta APIs e fecha...')} value={newAgentPrompt} onChange={(e) => setNewAgentPrompt(e.target.value)} />
                       </div>
                       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                         <button className="btn btn-acao" type="button" disabled={!newAgentName.trim() || !newAgentPrompt.trim()} onClick={async () => {
@@ -3733,52 +3739,52 @@ export default function App() {
                             body: JSON.stringify({ name: newAgentName, role: newAgentRole, niche: newAgentNiche, system_prompt: newAgentPrompt, ...(!editing ? { skills: recommendedSkills } : {}) }),
                           });
                           const result = await response.json();
-                          if (!response.ok) return showToast(result.error || 'Não foi possível salvar o agente');
+                          if (!response.ok) return showToast(result.error || tr('Não foi possível salvar o agente'));
                           setNewAgentName(''); setNewAgentPrompt(''); setNewAgentNiche('geral'); setEditingAgentId(null); setShowNewAgentForm(false);
-                          await loadBootstrap(); showToast(editing ? 'Agente atualizado' : `Agente criado com ${recommendedSkills.length} skills recomendadas`);
+                          await loadBootstrap(); showToast(editing ? tr('Agente atualizado') : tr('Agente criado com {{v0}} skills recomendadas', { v0: recommendedSkills.length }));
                         }}>
-                          <Check size={15} /> {editingAgentId ? 'Salvar alterações' : 'Criar agente'}
+                          <Check size={15} /> {editingAgentId ? tr('Salvar alterações') : tr('Criar agente')}
                         </button>
-                        <button className="btn" type="button" onClick={() => { setShowNewAgentForm(false); setEditingAgentId(null); }}>Cancelar</button>
+                        <button className="btn" type="button" onClick={() => { setShowNewAgentForm(false); setEditingAgentId(null); }}>{tr('Cancelar')}</button>
                       </div>
                     </section>
                   )}
 
                   <section className="agent-board-heading">
-                    <div><span className="agent-board-kicker">SUA OPERAÇÃO · WHATSAPP</span><h2>Workspace<span className="agent-title-dot">.</span></h2></div>
+                    <div><span className="agent-board-kicker">{tr('SUA OPERAÇÃO · WHATSAPP')}</span><h2>Workspace<span className="agent-title-dot">.</span></h2></div>
                     <div className="agent-overview-strip">
-                    <div className="agent-overview-primary"><strong>{data.agents.length}</strong><span>Agentes</span></div>
-                    <div className="agent-overview-tile"><strong>{data.agents.filter(agent => agent.active).length}</strong><span>Ativos</span></div>
+                    <div className="agent-overview-primary"><strong>{data.agents.length}</strong><span>{tr('Agentes')}</span></div>
+                    <div className="agent-overview-tile"><strong>{data.agents.filter(agent => agent.active).length}</strong><span>{tr('Ativos')}</span></div>
                     <div className="agent-overview-tile"><strong>{allAgentSkills.length}</strong><span>Skills</span></div>
                     </div>
                   </section>
                   <div className="agent-workbench">
                   <div className="agent-workbench-main">
-                  <div className="agent-reference-section-title"><h3>Fichas da equipe</h3><span>{data.agents.length.toString().padStart(2, '0')} agentes</span><span className="agent-reference-pill">WhatsApp</span></div>
+                  <div className="agent-reference-section-title"><h3>{tr('Fichas da equipe')}</h3><span>{data.agents.length.toString().padStart(2, '0')} {' '}{tr('agentes')}</span><span className="agent-reference-pill">WhatsApp</span></div>
                   <div className="agent-folder-grid">
                     {data.agents.map((agent, idx) => (
                       <article className="agent-folder" key={agent.id}>
-                        <button className="agent-folder-open" type="button" onClick={() => setSelectedAgentId(agent.id)} aria-label={`Abrir ficha de ${agent.name}`}>
-                          <span className="agent-folder-top"><span className="agent-folder-avatar">{renderAgentAvatar(agent.name, idx)}</span><span className={`agent-card-status ${agent.active ? 'is-active' : ''}`}>{agent.active ? 'Ativo' : 'Pausado'}</span><ArrowUpRight size={17} /></span>
+                        <button className="agent-folder-open" type="button" onClick={() => setSelectedAgentId(agent.id)} aria-label={tr('Abrir ficha de {{v0}}', { v0: agent.name })}>
+                          <span className="agent-folder-top"><span className="agent-folder-avatar">{renderAgentAvatar(agent.name, idx)}</span><span className={`agent-card-status ${agent.active ? 'is-active' : ''}`}>{agent.active ? tr('Ativo') : tr('Pausado')}</span><ArrowUpRight size={17} /></span>
                           <span className="agent-folder-name">{agent.name.split(' · ')[0]}</span>
-                          <span className="agent-folder-role">{agent.role} <i /> {agent.niche || 'geral'}</span>
+                          <span className="agent-folder-role">{agent.role} <i /> {agent.niche || tr('geral')}</span>
                           <span className="agent-folder-prompt">{agent.system_prompt}</span>
-                          <span className="agent-folder-footer"><span>{(agent.skills || []).length} skills vinculadas</span><span className={`agent-dono ${agent.meu ? 'is-meu' : ''}`}>{agent.meu ? 'Seu' : agent.criado_por_nome ? `De ${agent.criado_por_nome.split(' ')[0]}` : 'Da unidade'}</span></span>
+                          <span className="agent-folder-footer"><span>{(agent.skills || []).length} {' '}{tr('skills vinculadas')}</span><span className={`agent-dono ${agent.meu ? 'is-meu' : ''}`}>{agent.meu ? tr('Seu') : agent.criado_por_nome ? tr('De {{v0}}', { v0: agent.criado_por_nome.split(' ')[0] }) : tr('Da unidade')}</span></span>
                         </button>
                         {agent.podeMexer !== false && <div className="agent-folder-actions">
-                          <button className="btn" type="button" onClick={() => { setEditingAgentId(agent.id); setNewAgentName(agent.name); setNewAgentRole(agent.role); setNewAgentNiche(agent.niche); setNewAgentPrompt(agent.system_prompt); setShowNewAgentForm(true); window.scrollTo({ top: 0, behavior: 'smooth' }); }}><Pencil size={14} /> Editar</button>
+                          <button className="btn" type="button" onClick={() => { setEditingAgentId(agent.id); setNewAgentName(agent.name); setNewAgentRole(agent.role); setNewAgentNiche(agent.niche); setNewAgentPrompt(agent.system_prompt); setShowNewAgentForm(true); window.scrollTo({ top: 0, behavior: 'smooth' }); }}><Pencil size={14} /> {' '}{tr('Editar')}</button>
                           <button className="btn btn-perigo" type="button" onClick={async () => {
-                            if (!window.confirm(`Excluir o agente “${agent.name}”? Essa ação não pode ser desfeita.`)) return;
+                            if (!window.confirm(tr('Excluir o agente “{{v0}}”? Essa ação não pode ser desfeita.', { v0: agent.name }))) return;
                             await fetch(`/api/agents/${agent.id}`, { method: 'DELETE' });
                             if (selectedAgentId === agent.id) setSelectedAgentId(null);
-                            await loadBootstrap(); showToast('Agente removido');
-                          }}><Trash2 size={14} /> Excluir</button>
+                            await loadBootstrap(); showToast(tr('Agente removido'));
+                          }}><Trash2 size={14} /> {' '}{tr('Excluir')}</button>
                         </div>}
                       </article>
                     ))}
-                    {!data.agents.length && <section className="agent-empty-state"><Bot size={25} /><h3>Sua equipe começa aqui</h3><p>Crie o primeiro agente e configure as Skills que orientam as conversas.</p><button className="btn btn-acao" type="button" onClick={() => setShowNewAgentForm(true)}><Plus size={15} /> Criar agente</button></section>}
+                    {!data.agents.length && <section className="agent-empty-state"><Bot size={25} /><h3>{tr('Sua equipe começa aqui')}</h3><p>{tr('Crie o primeiro agente e configure as Skills que orientam as conversas.')}</p><button className="btn btn-acao" type="button" onClick={() => setShowNewAgentForm(true)}><Plus size={15} /> {' '}{tr('Criar agente')}</button></section>}
                   </div>
-                  <div className="agent-reference-section-title"><h3>Da sua biblioteca</h3><button className="agent-text-link" type="button" onClick={() => setAgentsSubTab('skills')}>Ver todas as skills <ArrowUpRight size={14} /></button></div>
+                  <div className="agent-reference-section-title"><h3>{tr('Da sua biblioteca')}</h3><button className="agent-text-link" type="button" onClick={() => setAgentsSubTab('skills')}>{tr('Ver todas as skills')}{' '} <ArrowUpRight size={14} /></button></div>
                   <div className="agent-library-preview">
                     {allAgentSkills.slice(0, 3).map((skill, index) => (
                       <button
@@ -3800,11 +3806,11 @@ export default function App() {
                   </div>
                   </div>
                   <aside className="agent-team-summary">
-                    <div className="agent-summary-heading"><span>Resumo da equipe</span><Bot size={19} /></div>
-                    <div className="agent-summary-number"><strong>{data.agents.filter(agent => agent.active).length.toString().padStart(2, '0')}</strong><span>agentes ativos<br />na sua operação</span></div>
-                    <div className="agent-summary-section"><span>Distribuição de skills</span>{data.agents.map((agent, index) => <button key={agent.id} type="button" onClick={() => setSelectedAgentId(agent.id)}>{renderAgentAvatar(agent.name, index)}<span>{agent.name.split(' · ')[0]}<small>{(agent.skills || []).length ? `${(agent.skills || []).length} habilidades vinculadas` : 'Sem skills vinculadas'}</small></span><ArrowUpRight size={14} /></button>)}</div>
-                    <div className="agent-summary-note"><span>Biblioteca</span><strong>{allAgentSkills.length} habilidades disponíveis</strong><p>Abra uma ficha para definir as instruções que cada agente usa no atendimento.</p></div>
-                    <button className="agent-summary-library" type="button" onClick={() => { setSkillSearch(''); setAgentsSubTab('skills'); }}>Explorar skills <ArrowUpRight size={17} /></button>
+                    <div className="agent-summary-heading"><span>{tr('Resumo da equipe')}</span><Bot size={19} /></div>
+                    <div className="agent-summary-number"><strong>{data.agents.filter(agent => agent.active).length.toString().padStart(2, '0')}</strong><span>{tr('agentes ativos')}<br />{tr('na sua operação')}</span></div>
+                    <div className="agent-summary-section"><span>{tr('Distribuição de skills')}</span>{data.agents.map((agent, index) => <button key={agent.id} type="button" onClick={() => setSelectedAgentId(agent.id)}>{renderAgentAvatar(agent.name, index)}<span>{agent.name.split(' · ')[0]}<small>{(agent.skills || []).length ? tr('{{v0}} habilidades vinculadas', { v0: (agent.skills || []).length }) : tr('Sem skills vinculadas')}</small></span><ArrowUpRight size={14} /></button>)}</div>
+                    <div className="agent-summary-note"><span>{tr('Biblioteca')}</span><strong>{allAgentSkills.length} {' '}{tr('habilidades disponíveis')}</strong><p>{tr('Abra uma ficha para definir as instruções que cada agente usa no atendimento.')}</p></div>
+                    <button className="agent-summary-library" type="button" onClick={() => { setSkillSearch(''); setAgentsSubTab('skills'); }}>{tr('Explorar skills')}{' '} <ArrowUpRight size={17} /></button>
                   </aside>
                   </div>
                   {selectedAgentId && (() => {
@@ -3813,23 +3819,23 @@ export default function App() {
                     const assignedSkills = agent.skills || [];
                     return (
                       <div className="agent-detail-backdrop" onClick={() => setSelectedAgentId(null)}>
-                        <aside className="agent-detail-panel" onClick={(event) => event.stopPropagation()} role="dialog" aria-modal="true" aria-label={`Ficha do agente ${agent.name}`} onKeyDown={(event) => { if (event.key === 'Escape') setSelectedAgentId(null); }}>
+                        <aside className="agent-detail-panel" onClick={(event) => event.stopPropagation()} role="dialog" aria-modal="true" aria-label={tr('Ficha do agente {{v0}}', { v0: agent.name })} onKeyDown={(event) => { if (event.key === 'Escape') setSelectedAgentId(null); }}>
                           <header className="agent-detail-head">
-                            <button className="agent-detail-close" type="button" autoFocus onClick={() => setSelectedAgentId(null)} aria-label="Fechar ficha"><X size={19} /></button>
+                            <button className="agent-detail-close" type="button" autoFocus onClick={() => setSelectedAgentId(null)} aria-label={tr('Fechar ficha')}><X size={19} /></button>
                             <div className="agent-detail-avatar">{renderAgentAvatar(agent.name, data.agents.findIndex((item) => item.id === agent.id))}</div>
-                            <span className="agent-detail-overline">Perfil</span>
+                            <span className="agent-detail-overline">{tr('Perfil')}</span>
                             <h2>{agent.name}</h2>
-                            <div className="agent-detail-badges"><span>{agent.role}</span><span>{agent.niche || 'geral'}</span><span className="agent-active-badge">{agent.active ? 'Ativo' : 'Pausado'}</span></div>
+                            <div className="agent-detail-badges"><span>{agent.role}</span><span>{agent.niche || tr('geral')}</span><span className="agent-active-badge">{agent.active ? tr('Ativo') : tr('Pausado')}</span></div>
                           </header>
                           <div className="agent-detail-scroll">
                             {skillSaveError && <div className="skill-save-error" role="alert">{skillSaveError}</div>}
-                            <div className="agent-profile-metrics"><div><span>Skills</span><strong>{assignedSkills.length}</strong><small>Vinculadas ao perfil</small></div><div><span>Especialidade</span><strong>{agent.niche || 'Geral'}</strong><small>Contexto de atendimento</small></div><div><span>Status</span><strong>{agent.active ? 'Ativo' : 'Pausado'}</strong><small>Configuração atual</small></div></div>
-                            <section className="agent-detail-section"><div className="agent-detail-section-title"><span>Resumo</span><button className="btn" type="button" onClick={() => { setEditingAgentId(agent.id); setNewAgentName(agent.name); setNewAgentRole(agent.role); setNewAgentNiche(agent.niche); setNewAgentPrompt(agent.system_prompt); setShowNewAgentForm(true); setSelectedAgentId(null); window.scrollTo({ top: 0, behavior: 'smooth' }); }}><Pencil size={14} /> Editar perfil</button></div><p className="agent-detail-prompt">{agent.system_prompt}</p></section>
-                            <section className="agent-detail-section"><div className="agent-detail-section-title"><span>Skills da ficha</span><span className="agent-detail-count">{assignedSkills.length} selecionadas</span></div><p className="agent-detail-hint">Ligue uma Skill para incluí-la nas instruções deste agente no WhatsApp.</p><div className="agent-detail-skills">{allAgentSkills.map((skill) => {
+                            <div className="agent-profile-metrics"><div><span>Skills</span><strong>{assignedSkills.length}</strong><small>{tr('Vinculadas ao perfil')}</small></div><div><span>{tr('Especialidade')}</span><strong>{agent.niche || tr('Geral')}</strong><small>{tr('Contexto de atendimento')}</small></div><div><span>Status</span><strong>{agent.active ? tr('Ativo') : tr('Pausado')}</strong><small>{tr('Configuração atual')}</small></div></div>
+                            <section className="agent-detail-section"><div className="agent-detail-section-title"><span>{tr('Resumo')}</span><button className="btn" type="button" onClick={() => { setEditingAgentId(agent.id); setNewAgentName(agent.name); setNewAgentRole(agent.role); setNewAgentNiche(agent.niche); setNewAgentPrompt(agent.system_prompt); setShowNewAgentForm(true); setSelectedAgentId(null); window.scrollTo({ top: 0, behavior: 'smooth' }); }}><Pencil size={14} /> {' '}{tr('Editar perfil')}</button></div><p className="agent-detail-prompt">{agent.system_prompt}</p></section>
+                            <section className="agent-detail-section"><div className="agent-detail-section-title"><span>{tr('Skills da ficha')}</span><span className="agent-detail-count">{assignedSkills.length} {' '}{tr('selecionadas')}</span></div><p className="agent-detail-hint">{tr('Ligue uma Skill para incluí-la nas instruções deste agente no WhatsApp.')}</p><div className="agent-detail-skills">{allAgentSkills.map((skill) => {
                               const assigned = assignedSkills.includes(skill.id);
                               return <label className={`agent-detail-skill ${assigned ? 'on' : ''}`} key={skill.id}><input type="checkbox" checked={assigned} disabled={savingSkillAgents.includes(agent.id)} onChange={() => saveAgentSkill(agent.id, skill.id, !assigned)} /><span className="agent-detail-skill-mark">{savingSkillAgents.includes(agent.id) ? '…' : assigned ? '✓' : '+'}</span><span><strong>{skill.name}</strong><small>{skill.category}</small></span></label>;
                             })}</div></section>
-                            <div className="agent-detail-actions"><button className="btn btn-acao" type="button" onClick={() => { setSkillsAgentFilter(agent.id); setAgentsSubTab('skills'); setSelectedAgentId(null); }}>Abrir biblioteca de Skills</button>{agent.podeMexer !== false && <button className="btn btn-perigo" type="button" onClick={async () => { if (!window.confirm(`Excluir o agente “${agent.name}”? Essa ação não pode ser desfeita.`)) return; await fetch(`/api/agents/${agent.id}`, { method: 'DELETE' }); setSelectedAgentId(null); await loadBootstrap(); showToast('Agente removido'); }}><Trash2 size={15} /> Excluir agente</button>}</div>
+                            <div className="agent-detail-actions"><button className="btn btn-acao" type="button" onClick={() => { setSkillsAgentFilter(agent.id); setAgentsSubTab('skills'); setSelectedAgentId(null); }}>{tr('Abrir biblioteca de Skills')}</button>{agent.podeMexer !== false && <button className="btn btn-perigo" type="button" onClick={async () => { if (!window.confirm(tr('Excluir o agente “{{v0}}”? Essa ação não pode ser desfeita.', { v0: agent.name }))) return; await fetch(`/api/agents/${agent.id}`, { method: 'DELETE' }); setSelectedAgentId(null); await loadBootstrap(); showToast(tr('Agente removido')); }}><Trash2 size={15} /> {' '}{tr('Excluir agente')}</button>}</div>
                           </div>
                         </aside>
                       </div>

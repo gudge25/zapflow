@@ -1986,3 +1986,10 @@ html[data-theme='dark'] .dq-acao { background: #f4f4f5; color: #12141c; }
 .mapa-cartao-ficha { display: inline-flex; align-items: center; justify-content: center; gap: 7px; margin-top: 10px; height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--tinta-1); color: var(--fundo); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: transform 0.15s var(--mov-curva), opacity 0.15s; }
 .mapa-cartao-ficha:hover { opacity: 0.9; }
 .mapa-cartao-ficha:active { transform: scale(0.98); }
+
+/* Seletor de idioma */
+.lang-switch { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid rgba(127, 127, 127, 0.35); border-radius: 999px; }
+.lang-switch button { border: 0; background: transparent; color: inherit; font: inherit; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; cursor: pointer; opacity: 0.65; }
+.lang-switch button[aria-pressed='true'] { background: rgba(127, 127, 127, 0.25); opacity: 1; }
+.lang-switch.is-floating { position: fixed; right: 14px; bottom: 14px; z-index: 1000; background: var(--surface, #fff); color: var(--text, #111); }
+.topbar-centro { display: flex; align-items: center; justify-content: center; gap: 8px; }

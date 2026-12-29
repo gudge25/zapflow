@@ -1,5 +1,6 @@
 import React, { Fragment } from 'react';
 import { Bot, Sparkles } from 'lucide-react';
+import { tr, dateLocale } from '../i18n';
 
 /**
  * Peças da conversa no formato do WhatsApp (vindas do Garimpo): fundo bege/escuro,
@@ -39,11 +40,11 @@ const dia = (d: Date) => d.toLocaleDateString('pt-BR', { timeZone: FUSO });
 export function rotuloDia(d: Date) {
   const hoje = new Date();
   const ontem = new Date(Date.now() - 86_400_000);
-  if (dia(d) === dia(hoje)) return 'Hoje';
-  if (dia(d) === dia(ontem)) return 'Ontem';
+  if (dia(d) === dia(hoje)) return tr('Hoje');
+  if (dia(d) === dia(ontem)) return tr('Ontem');
   const dias = (hoje.getTime() - d.getTime()) / 86_400_000;
-  if (dias < 7) return d.toLocaleDateString('pt-BR', { weekday: 'long', timeZone: FUSO });
-  return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: FUSO });
+  if (dias < 7) return d.toLocaleDateString(dateLocale(), { weekday: 'long', timeZone: FUSO });
+  return d.toLocaleDateString(dateLocale(), { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: FUSO });
 }
 
 export const mesmoDia = (a: Date, b: Date) => dia(a) === dia(b);
@@ -62,7 +63,7 @@ export function Selo({ children, forte = false }: { children: React.ReactNode; f
 export function EtiquetaAutomatica() {
   return (
     <span className="wa-etiqueta wa-etiqueta-auto">
-      <Bot size={12} /> Resposta automática
+      <Bot size={12} /> {' '}{tr('Resposta automática')}
     </span>
   );
 }
@@ -70,7 +71,7 @@ export function EtiquetaAutomatica() {
 export function EtiquetaIa() {
   return (
     <span className="wa-etiqueta wa-etiqueta-ia">
-      <Sparkles size={12} /> IA
+      <Sparkles size={12} /> {' '}{tr('IA')}
     </span>
   );
 }

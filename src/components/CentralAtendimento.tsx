@@ -18,6 +18,7 @@ import {
   Wallet,
   X,
 } from 'lucide-react';
+import { tr } from '../i18n';
 
 // Central de atendimento das Conversas (inspirada no Pulso): setores, fila de cada
 // um, quem espera há mais tempo e quem da equipe está online.
@@ -120,7 +121,7 @@ function Rostos({ pessoas, max = 4 }: { pessoas: Pessoa[]; max?: number }) {
         {ordem.length > max && <span className="ca-rosto is-mais">+{ordem.length - max}</span>}
       </span>
       <span>
-        {online} de {pessoas.length} online
+        {tr('{{v0}} de {{v1}} online', { v0: online, v1: pessoas.length })}
       </span>
     </div>
   );
@@ -144,24 +145,24 @@ export function TrilhoDeSetores({
 }) {
   const setores = central?.setores || [];
   return (
-    <nav className="ca-trilho" aria-label="Setores">
+    <nav className="ca-trilho" aria-label={tr('Setores')}>
       <button type="button" className={`ca-trilho-item ${filtro === 'all' ? 'on' : ''}`} onClick={() => (mudar('all'), abrirCentral())} aria-pressed={filtro === 'all' && centralAberta}>
         <span className={`ca-trilho-icone ${centralAberta ? 'is-central' : ''}`}>
           <LayoutGrid size={17} />
           {central && central.esperando > 0 && <b className="ca-badge">{central.esperando}</b>}
         </span>
-        <small>Central</small>
+        <small>{tr('Central')}</small>
       </button>
       {setores.map((s) => {
         const I = iconeDoSetor(s.nome, s.id === null);
         const chave = s.id ?? 'none';
         return (
-          <button key={chave} type="button" className={`ca-trilho-item ${filtro === chave ? 'on' : ''}`} onClick={() => mudar(chave)} aria-pressed={filtro === chave} title={s.nome}>
+          <button key={chave} type="button" className={`ca-trilho-item ${filtro === chave ? 'on' : ''}`} onClick={() => mudar(chave)} aria-pressed={filtro === chave} title={s.id ? s.nome : tr('Sem setor')}>
             <span className="ca-trilho-icone" style={{ '--cor': s.cor } as React.CSSProperties}>
               <I size={17} />
               {s.esperando > 0 && <b className="ca-badge">{s.esperando}</b>}
             </span>
-            <small>{s.nome}</small>
+            <small>{s.id ? s.nome : tr('Sem setor')}</small>
           </button>
         );
       })}
@@ -170,7 +171,7 @@ export function TrilhoDeSetores({
           <span className="ca-trilho-icone">
             <Settings2 size={16} />
           </span>
-          <small>Setores</small>
+          <small>{tr('Setores')}</small>
         </button>
       )}
     </nav>
@@ -189,39 +190,39 @@ export function PainelCentral({
   mudarDisponivel: (v: boolean) => void;
   abrirSetores: () => void;
 }) {
-  if (!central) return <div className="ca-painel ca-carregando">Carregando a central…</div>;
+  if (!central) return <div className="ca-painel ca-carregando">{tr('Carregando a central…')}</div>;
   const maior = minutosDesde(central.maiorEspera);
   const souOnline = central.eu.disponivel;
   return (
     <div className="ca-painel">
       <header className="ca-topo">
         <div>
-          <span className="ca-olho">Central de atendimento</span>
-          <h2>{central.esperando ? `${central.esperando} ${central.esperando === 1 ? 'cliente esperando' : 'clientes esperando'} resposta` : 'Ninguém esperando resposta 👌'}</h2>
+          <span className="ca-olho">{tr('Central de atendimento')}</span>
+          <h2>{central.esperando ? tr('{{v0}} {{v1}} resposta', { v0: central.esperando, v1: central.esperando === 1 ? tr('cliente esperando') : tr('clientes esperando') }) : tr('Ninguém esperando resposta 👌')}</h2>
           <p>
-            {central.emAtendimento} em atendimento · {central.naFila} na fila · {central.finalizadasHoje} finalizadas hoje
-            {maior !== null && central.esperando > 0 && <span className={tomDaEspera(maior)}> · maior espera {tempoDeEspera(maior)}</span>}
+            {central.emAtendimento} {' '}{tr('em atendimento ·')}{' '} {central.naFila} {' '}{tr('na fila ·')}{' '} {central.finalizadasHoje} {' '}{tr('finalizadas hoje')}
+            {maior !== null && central.esperando > 0 && <span className={tomDaEspera(maior)}> {' '}{tr('· maior espera')}{' '} {tempoDeEspera(maior)}</span>}
           </p>
           {central.distribuicao.ligada && (
-            <button type="button" className="ca-selo-auto" onClick={central.podeOrganizar ? abrirSetores : undefined} disabled={!central.podeOrganizar} title="As conversas novas vão sozinhas para quem está online e com menos conversas.">
-              <Shuffle size={13} /> Distribuição automática
-              {central.distribuicao.limite ? ` · até ${central.distribuicao.limite} por pessoa` : ''}
+            <button type="button" className="ca-selo-auto" onClick={central.podeOrganizar ? abrirSetores : undefined} disabled={!central.podeOrganizar} title={tr('As conversas novas vão sozinhas para quem está online e com menos conversas.')}>
+              <Shuffle size={13} /> {' '}{tr('Distribuição automática')}
+              {central.distribuicao.limite ? tr(' · até {{v0}} por pessoa', { v0: central.distribuicao.limite }) : ''}
             </button>
           )}
         </div>
         <div className="ca-topo-acoes">
           <button type="button" className={`ca-disponivel ${souOnline ? 'on' : ''}`} onClick={() => mudarDisponivel(!souOnline)} aria-pressed={souOnline}>
             <i aria-hidden="true" />
-            {souOnline ? 'Disponível' : 'Ausente'}
+            {souOnline ? tr('Disponível') : tr('Ausente')}
           </button>
           <Rostos pessoas={central.equipe} max={6} />
         </div>
       </header>
       {central.setores.length <= 1 && central.podeOrganizar && (
         <div className="ca-dica">
-          <span>Separe as conversas por setor (Vendas, Financeiro, Pós-venda…). Cada setor tem a própria fila e só quem atende nele pega dela.</span>
+          <span>{tr('Separe as conversas por setor (Vendas, Financeiro, Pós-venda…). Cada setor tem a própria fila e só quem atende nele pega dela.')}</span>
           <button type="button" className="btn btn-acao" onClick={abrirSetores}>
-            Criar setores
+            {tr('Criar setores')}
           </button>
         </div>
       )}
@@ -234,20 +235,20 @@ export function PainelCentral({
                 <span className="ca-cartao-icone">
                   <I size={17} />
                 </span>
-                <strong>{s.nome}</strong>
+                <strong>{s.id ? s.nome : tr('Sem setor')}</strong>
               </header>
               <div className="ca-numeros">
                 <div className={s.esperando ? 'is-quente' : ''}>
                   <b>{s.esperando}</b>
-                  <small>esperando</small>
+                  <small>{tr('esperando')}</small>
                 </div>
                 <div>
                   <b>{s.emAtendimento}</b>
-                  <small>em atendimento</small>
+                  <small>{tr('em atendimento')}</small>
                 </div>
                 <div>
                   <b>{s.naFila}</b>
-                  <small>na fila</small>
+                  <small>{tr('na fila')}</small>
                 </div>
               </div>
               <ul className="ca-lista">
@@ -265,12 +266,12 @@ export function PainelCentral({
                     );
                   })
                 ) : (
-                  <li className="ca-vazio">Ninguém esperando. 👌</li>
+                  <li className="ca-vazio">{tr('Ninguém esperando. 👌')}</li>
                 )}
               </ul>
               <footer>
                 <Rostos pessoas={s.membros} />
-                {s.todos && s.id !== null && <small className="ca-todos">qualquer pessoa</small>}
+                {s.todos && s.id !== null && <small className="ca-todos">{tr('qualquer pessoa')}</small>}
               </footer>
             </section>
           );
@@ -314,7 +315,7 @@ export function GerenciarSetores({
   async function mudarEnc(parte: Partial<{ ligada: boolean; texto: string }>, aviso: string) {
     const r = await fetch('/api/conversas/encerramento', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(parte) });
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) return onToast(j.error || 'Não foi possível salvar a mensagem de encerramento.');
+    if (!r.ok) return onToast(j.error || tr('Não foi possível salvar a mensagem de encerramento.'));
     setEnc(j.encerramento);
     setEncTexto(j.encerramento.texto);
     onToast(aviso);
@@ -328,10 +329,10 @@ export function GerenciarSetores({
   async function mudarDist(parte: Partial<Distribuicao>) {
     const r = await fetch('/api/conversas/distribuicao', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(parte) });
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) return onToast(j.error || 'Não foi possível mudar a distribuição.');
+    if (!r.ok) return onToast(j.error || tr('Não foi possível mudar a distribuição.'));
     setDist(j.distribuicao);
     if (parte.ligada !== undefined)
-      onToast(parte.ligada ? `Distribuição automática ligada${j.entregues ? `: ${j.entregues} conversa(s) da fila já entregues` : ''}.` : 'Distribuição automática desligada. As conversas novas ficam na fila.');
+      onToast(parte.ligada ? tr('Distribuição automática ligada{{v0}}.', { v0: j.entregues ? `: ${j.entregues} conversa(s) da fila já entregues` : '' }) : tr('Distribuição automática desligada. As conversas novas ficam na fila.'));
     mudou();
   }
   const carregar = useCallback(async () => {
@@ -355,16 +356,16 @@ export function GerenciarSetores({
       body: JSON.stringify({ nome: rasc.nome, cor: rasc.cor, membros: rasc.membros }),
     });
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) return onToast(j.error || 'Não foi possível salvar o setor.');
-    onToast(rasc.id ? 'Setor salvo.' : `Setor ${rasc.nome} criado.`);
+    if (!r.ok) return onToast(j.error || tr('Não foi possível salvar o setor.'));
+    onToast(rasc.id ? tr('Setor salvo.') : tr('Setor {{v0}} criado.', { v0: rasc.nome }));
     setRasc(null);
     await carregar();
     mudou();
   }
   async function apagar(s: SetorCru) {
     const r = await fetch(`/api/conversas/setores/${s.id}`, { method: 'DELETE' });
-    if (!r.ok) return onToast('Não foi possível apagar o setor.');
-    onToast(`Setor ${s.nome} apagado. As conversas dele foram para "Sem setor".`);
+    if (!r.ok) return onToast(tr('Não foi possível apagar o setor.'));
+    onToast(tr('Setor {{v0}} apagado. As conversas dele foram para "Sem setor".', { v0: s.nome }));
     await carregar();
     mudou();
   }
@@ -372,13 +373,13 @@ export function GerenciarSetores({
 
   return (
     <div className="ca-modal-fundo" onClick={fechar}>
-      <div className="ca-modal" role="dialog" aria-modal="true" aria-label="Setores do atendimento" onClick={(e) => e.stopPropagation()}>
+      <div className="ca-modal" role="dialog" aria-modal="true" aria-label={tr('Setores do atendimento')} onClick={(e) => e.stopPropagation()}>
         <header>
           <div>
-            <h3>Setores e distribuição</h3>
-            <p>Cada setor tem a própria fila. Sem ninguém marcado, qualquer pessoa da unidade atende.</p>
+            <h3>{tr('Setores e distribuição')}</h3>
+            <p>{tr('Cada setor tem a própria fila. Sem ninguém marcado, qualquer pessoa da unidade atende.')}</p>
           </div>
-          <button type="button" className="bento-arrow" onClick={fechar} aria-label="Fechar">
+          <button type="button" className="bento-arrow" onClick={fechar} aria-label={tr('Fechar')}>
             <X size={16} />
           </button>
         </header>
@@ -389,17 +390,17 @@ export function GerenciarSetores({
                 <Shuffle size={16} />
               </span>
               <div>
-                <strong>Distribuição automática</strong>
-                <small>Cada conversa nova vai sozinha para quem do setor está disponível e com menos conversas abertas. Ninguém online: fica na fila até alguém entrar.</small>
+                <strong>{tr('Distribuição automática')}</strong>
+                <small>{tr('Cada conversa nova vai sozinha para quem do setor está disponível e com menos conversas abertas. Ninguém online: fica na fila até alguém entrar.')}</small>
               </div>
-              <input type="checkbox" role="switch" className="ca-chave" checked={dist.ligada} onChange={(e) => mudarDist({ ligada: e.target.checked })} aria-label="Distribuição automática" />
+              <input type="checkbox" role="switch" className="ca-chave" checked={dist.ligada} onChange={(e) => mudarDist({ ligada: e.target.checked })} aria-label={tr('Distribuição automática')} />
             </label>
             {dist.ligada && (
               <div className="ca-dist-opcoes">
                 <label>
-                  <span>Máximo de conversas abertas por pessoa</span>
+                  <span>{tr('Máximo de conversas abertas por pessoa')}</span>
                   <select className="input" value={dist.limite} onChange={(e) => mudarDist({ limite: Number(e.target.value) })}>
-                    <option value={0}>Sem limite</option>
+                    <option value={0}>{tr('Sem limite')}</option>
                     {[3, 5, 8, 10, 15, 20].map((n) => (
                       <option key={n} value={n}>
                         {n}
@@ -409,7 +410,7 @@ export function GerenciarSetores({
                 </label>
                 <label className="ca-dist-check">
                   <input type="checkbox" checked={dist.voltaParaQuem} onChange={(e) => mudarDist({ voltaParaQuem: e.target.checked })} />
-                  <span>Cliente que volta a escrever cai com quem já atendia ele (se estiver online)</span>
+                  <span>{tr('Cliente que volta a escrever cai com quem já atendia ele (se estiver online)')}</span>
                 </label>
               </div>
             )}
@@ -422,8 +423,8 @@ export function GerenciarSetores({
                 <MessageSquareText size={16} />
               </span>
               <div>
-                <strong>Mensagem de encerramento</strong>
-                <small>Ao clicar em Finalizar, o cliente recebe este recado pelo WhatsApp da conversa. Só na primeira vez que a conversa é finalizada.</small>
+                <strong>{tr('Mensagem de encerramento')}</strong>
+                <small>{tr('Ao clicar em Finalizar, o cliente recebe este recado pelo WhatsApp da conversa. Só na primeira vez que a conversa é finalizada.')}</small>
               </div>
               <input
                 type="checkbox"
@@ -431,18 +432,18 @@ export function GerenciarSetores({
                 className="ca-chave"
                 checked={enc.ligada}
                 onChange={(e) => mudarEnc({ ligada: e.target.checked }, e.target.checked ? 'Mensagem de encerramento ligada.' : 'Mensagem de encerramento desligada.')}
-                aria-label="Mensagem de encerramento"
+                aria-label={tr('Mensagem de encerramento')}
               />
             </label>
             {enc.ligada && (
               <div className="ca-dist-opcoes">
-                <textarea className="input ca-enc-texto" rows={3} maxLength={1000} value={encTexto} onChange={(e) => setEncTexto(e.target.value)} aria-label="Texto da mensagem de encerramento" />
+                <textarea className="input ca-enc-texto" rows={3} maxLength={1000} value={encTexto} onChange={(e) => setEncTexto(e.target.value)} aria-label={tr('Texto da mensagem de encerramento')} />
                 <div className="ca-enc-rodape">
                   <small>
-                    <code>{'{nome}'}</code> vira o primeiro nome do cliente e <code>{'{atendente}'}</code> o de quem atendeu.
+                    <code>{tr('{nome}')}</code> {' '}{tr('vira o primeiro nome do cliente e')}{' '} <code>{tr('{atendente}')}</code> {' '}{tr('o de quem atendeu.')}
                   </small>
                   <button type="button" className="btn" disabled={encTexto.trim() === enc.texto} onClick={() => mudarEnc({ texto: encTexto }, 'Mensagem de encerramento salva.')}>
-                    Salvar texto
+                    {tr('Salvar texto')}
                   </button>
                 </div>
               </div>
@@ -452,19 +453,19 @@ export function GerenciarSetores({
         {rasc ? (
           <div className="ca-form">
             <label className="rede-campo">
-              <span>Nome</span>
-              <input className="input" autoFocus value={rasc.nome} maxLength={40} placeholder="Ex.: Financeiro" onChange={(e) => setRasc({ ...rasc, nome: e.target.value })} />
+              <span>{tr('Nome')}</span>
+              <input className="input" autoFocus value={rasc.nome} maxLength={40} placeholder={tr('Ex.: Financeiro')} onChange={(e) => setRasc({ ...rasc, nome: e.target.value })} />
             </label>
             <div className="rede-campo">
-              <span>Cor</span>
+              <span>{tr('Cor')}</span>
               <div className="ca-cores">
                 {cores.map((c) => (
-                  <button key={c} type="button" className={rasc.cor === c ? 'on' : ''} style={{ background: c }} onClick={() => setRasc({ ...rasc, cor: c })} aria-label={`Cor ${c}`} aria-pressed={rasc.cor === c} />
+                  <button key={c} type="button" className={rasc.cor === c ? 'on' : ''} style={{ background: c }} onClick={() => setRasc({ ...rasc, cor: c })} aria-label={tr('Cor {{v0}}', { v0: c })} aria-pressed={rasc.cor === c} />
                 ))}
               </div>
             </div>
             <div className="rede-campo">
-              <span>Quem atende neste setor</span>
+              <span>{tr('Quem atende neste setor')}</span>
               <div className="ca-membros">
                 {atendentes.map((a) => {
                   const on = rasc.membros.includes(a.id);
@@ -477,14 +478,14 @@ export function GerenciarSetores({
                   );
                 })}
               </div>
-              <small className="ca-ajuda">{rasc.membros.length ? `${rasc.membros.length} pessoa(s). Só elas pegam a fila deste setor.` : 'Ninguém marcado: qualquer pessoa da unidade pega a fila.'}</small>
+              <small className="ca-ajuda">{rasc.membros.length ? tr('{{v0}} pessoa(s). Só elas pegam a fila deste setor.', { v0: rasc.membros.length }) : tr('Ninguém marcado: qualquer pessoa da unidade pega a fila.')}</small>
             </div>
             <div className="ca-form-acoes">
               <button type="button" className="btn btn-quieto" onClick={() => setRasc(null)}>
-                Cancelar
+                {tr('Cancelar')}
               </button>
               <button type="button" className="btn btn-acao" disabled={!rasc.nome.trim()} onClick={salvar}>
-                {rasc.id ? 'Salvar' : 'Criar setor'}
+                {rasc.id ? tr('Salvar') : tr('Criar setor')}
               </button>
             </div>
           </div>
@@ -501,18 +502,18 @@ export function GerenciarSetores({
                     </span>
                     <div>
                       <strong>{s.nome}</strong>
-                      <small>{nomes.length ? nomes.join(', ') : 'Qualquer pessoa da unidade'}</small>
+                      <small>{nomes.length ? nomes.join(', ') : tr('Qualquer pessoa da unidade')}</small>
                     </div>
                     <button type="button" className="btn btn-quieto" onClick={() => setRasc({ id: s.id, nome: s.nome, cor: s.cor, membros: s.membros })}>
-                      Editar
+                      {tr('Editar')}
                     </button>
-                    <button type="button" className="bento-arrow" aria-label={`Apagar ${s.nome}`} onClick={() => apagar(s)}>
+                    <button type="button" className="bento-arrow" aria-label={tr('Apagar {{v0}}', { v0: s.nome })} onClick={() => apagar(s)}>
                       <Trash2 size={14} />
                     </button>
                   </li>
                 );
               })}
-              {!setores.length && <li className="ca-vazio">Nenhum setor ainda. Todas as conversas ficam numa fila só.</li>}
+              {!setores.length && <li className="ca-vazio">{tr('Nenhum setor ainda. Todas as conversas ficam numa fila só.')}</li>}
             </ul>
             <div className="ca-form-acoes">
               {sugestoes.slice(0, 3).map((n) => (
@@ -521,7 +522,7 @@ export function GerenciarSetores({
                 </button>
               ))}
               <button type="button" className="btn btn-acao" onClick={() => setRasc({ nome: '', cor: cores[(setores.length + 1) % cores.length], membros: [] })}>
-                Novo setor
+                {tr('Novo setor')}
               </button>
             </div>
           </>
