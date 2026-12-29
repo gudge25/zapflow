@@ -10,7 +10,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { db, getSetting, setSetting, uid, aoAbrirUnidade, naUnidade, unidadeAtualId } from './db.mjs';
+import { db, getSetting, setSetting, uid, aoAbrirUnidade, naUnidade, unidadeAtualId, OPERATION_TZ } from './db.mjs';
 import { getWhatsAppStatus, sendWhatsAppText } from './baileys.mjs';
 import { getSessionUser } from './auth-security.mjs';
 
@@ -36,7 +36,7 @@ const DEFAULT_AUTOMATION = {
   workHoursStart: '08:00',
   workHoursEnd: '18:00',
   slotDurationMinutes: 30,
-  timezone: 'America/Sao_Paulo',
+  timezone: OPERATION_TZ,
 };
 
 const pendingStates = new Map();
@@ -546,7 +546,7 @@ function zonedWallTimeToMs(wall, tz) {
 }
 
 function configuredTimezone() {
-  return loadRawConfig().automation.timezone || 'America/Sao_Paulo';
+  return loadRawConfig().automation.timezone || OPERATION_TZ;
 }
 
 function normalizeStartEnd(scheduledAt, durationMinutes = 30) {
@@ -642,7 +642,7 @@ export async function getAvailability({ date, durationMinutes = 30, actor = 'own
     err.statusCode = 403;
     throw err;
   }
-  const tz = cfg.automation.timezone || 'America/Sao_Paulo';
+  const tz = cfg.automation.timezone || OPERATION_TZ;
   const day = String(date || formatInZone(Date.now(), tz)).slice(0, 10);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) {
     throw new Error('Data inválida para disponibilidade. Use YYYY-MM-DD.');
@@ -679,7 +679,7 @@ export async function getAvailability({ date, durationMinutes = 30, actor = 'own
         body: JSON.stringify({
           timeMin: dayStart.toISOString(),
           timeMax: dayEnd.toISOString(),
-          timeZone: cfg.automation.timezone || 'America/Sao_Paulo',
+          timeZone: cfg.automation.timezone || OPERATION_TZ,
           items: [{ id: cfg.selectedCalendarId || 'primary' }],
         }),
       });
@@ -893,8 +893,8 @@ export async function createMeeting(payload = {}, { actor = 'owner' } = {}) {
       const evBody = {
         summary: title,
         description: [payload.notes || '', `Cliente: ${contact.name} (${contact.phone})`, `Ref ZapFlow: ${id}`].filter(Boolean).join('\n'),
-        start: { dateTime: timing.startIso, timeZone: cfg.automation.timezone || 'America/Sao_Paulo' },
-        end: { dateTime: timing.endIso, timeZone: cfg.automation.timezone || 'America/Sao_Paulo' },
+        start: { dateTime: timing.startIso, timeZone: cfg.automation.timezone || OPERATION_TZ },
+        end: { dateTime: timing.endIso, timeZone: cfg.automation.timezone || OPERATION_TZ },
         attendees: attendees.map((a) => ({ email: a.email, ...(a.displayName ? { displayName: a.displayName } : {}) })),
         extendedProperties: { private: { zapflowMeetingId: id, contactId } },
       };
@@ -1069,8 +1069,8 @@ export async function updateMeeting(meetingId, patch = {}, { actor = 'owner' } =
       const gBody = {
         summary: nextTitle,
         description: [nextNotes, contact ? `Cliente: ${contact.name} (${contact.phone})` : '', `Ref ZapFlow: ${cur.id}`].filter(Boolean).join('\n'),
-        start: { dateTime: timing.startIso, timeZone: cfg.automation.timezone || 'America/Sao_Paulo' },
-        end: { dateTime: timing.endIso, timeZone: cfg.automation.timezone || 'America/Sao_Paulo' },
+        start: { dateTime: timing.startIso, timeZone: cfg.automation.timezone || OPERATION_TZ },
+        end: { dateTime: timing.endIso, timeZone: cfg.automation.timezone || OPERATION_TZ },
         attendees: nextAttendees.map((a) => ({ email: a.email, ...(a.displayName ? { displayName: a.displayName } : {}) })),
       };
       const qs = new URLSearchParams({

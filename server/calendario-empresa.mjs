@@ -4,7 +4,7 @@
 // - Unidade: feriados da cidade dela e recessos só dela.
 // O motor de prazos (calendario.mjs) pergunta aqui, pela unidade da requisição.
 // Mudou o calendário: as previsões dos processos abertos andam; as datas planejadas nunca mudam.
-import { getSetting, setSetting, unidadeAtualId, naUnidade } from './db.mjs';
+import { getSetting, setSetting, unidadeAtualId, naUnidade, operationTimezone } from './db.mjs';
 import { redeDb, idsDasUnidadesAtivas } from './rede.mjs';
 import { definirFonteDoCalendario, dataValida, somarCorridos, feriadosNacionais } from './calendario.mjs';
 import { podeDefinirPelaEmpresa } from './ajustes.mjs';
@@ -107,7 +107,7 @@ function aplicar(unidades) {
 function proximas(unidadeId, limite = 12) {
   const emp = lerEmpresa(empresaDaUnidade(unidadeId));
   const un = lerUnidade();
-  const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+  const hoje = new Date().toLocaleDateString('en-CA', { timeZone: operationTimezone() });
   const ate = somarCorridos(hoje, 400);
   const itens = [];
   if (emp.nacionais) {

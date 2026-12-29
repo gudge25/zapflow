@@ -1,11 +1,10 @@
 // Entrada única de mensagens do WhatsApp (Baileys/QR e API oficial/webhook).
 // Salva o contato e a mensagem, roda a resposta automática por regras
 // (palavra-chave, boas-vindas, fora do horário) e, se nada bater, a IA.
-import { db, getSetting, setSetting, uid, unidadeAtualId, naUnidade } from './db.mjs';
+import { db, getSetting, setSetting, uid, unidadeAtualId, naUnidade, operationTimezone } from './db.mjs';
 import { processIncomingMessage } from './ai.mjs';
 import { contatoPorTelefone } from './telefone.mjs';
 
-const FUSO = 'America/Sao_Paulo';
 
 // Busca rápida pelo id da mensagem no WhatsApp, para ignorar reentregas.
 db.exec("CREATE INDEX IF NOT EXISTS idx_messages_wa_id ON messages (json_extract(meta_json, '$.waId'))");
@@ -86,7 +85,7 @@ const norm = (s) =>
     .replace(/[̀-ͯ]/g, '');
 
 function nowParts() {
-  const f = new Intl.DateTimeFormat('en-US', { timeZone: FUSO, weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false });
+  const f = new Intl.DateTimeFormat('en-US', { timeZone: operationTimezone(), weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false });
   const p = Object.fromEntries(f.formatToParts(new Date()).map((x) => [x.type, x.value]));
   const dias = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
   return { day: dias[p.weekday], minutes: (Number(p.hour) % 24) * 60 + Number(p.minute) };

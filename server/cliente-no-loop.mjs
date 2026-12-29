@@ -9,7 +9,7 @@
 // - A equipe também pode registrar a resposta (ex.: o cliente aprovou por telefone), com o canal.
 // Nota e NPS: pedidos pelo WhatsApp (resposta de 0 a 10) ou link; ficam na cabine do cliente.
 // Status: um resumo honesto do processo (feito, agora, próximo, o que depende do cliente, entrega).
-import { db, uid, localDate, naUnidade } from './db.mjs';
+import { db, uid, localDate, naUnidade, operationTimezone } from './db.mjs';
 import { idsDasUnidadesAtivas } from './rede.mjs';
 import { registrarEvento, autorDaRequisicao, aoRegistrarEvento } from './rastro.mjs';
 import { lerProcesso, acaoNaEtapa } from './processos.mjs';
@@ -372,7 +372,7 @@ export async function enviarStatus(processoId, { texto = '' } = {}, req = null, 
 export async function rodarStatusSemanal({ forcar = false } = {}) {
   if (!lerAjuste('status.semanal')) return 0;
   const agora = new Date();
-  const dia = new Date(agora.toLocaleString('en-US', { timeZone: 'America/Sao_Paulo' }));
+  const dia = new Date(agora.toLocaleString('en-US', { timeZone: operationTimezone() }));
   if (!forcar && (dia.getDay() !== 1 || dia.getHours() < 9)) return 0;
   const inicioSemana = somarCorridos(localDate(), -((dia.getDay() + 6) % 7));
   let n = 0;

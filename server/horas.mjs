@@ -10,7 +10,7 @@
 // - Custo: minutos normais × custo/hora + extras × custo/hora × (1 + adicional). Entra no custo
 //   real do processo (recursos.mjs) e na carga da equipe (Central de gestão).
 // - Passou do limite de extras na semana: aviso para quem recebe os avisos da unidade.
-import { db, uid, localDate, naUnidade, unidadeAtualId, aoAbrirUnidade } from './db.mjs';
+import { db, uid, localDate, naUnidade, unidadeAtualId, aoAbrirUnidade, operationTimezone } from './db.mjs';
 import { redeDb, ehDono, idsDasUnidadesAtivas, unidadesPermitidas } from './rede.mjs';
 import { permissoesNaUnidade, pode, temEspecial } from './permissoes.mjs';
 import { lerAjuste } from './ajustes.mjs';
@@ -279,7 +279,7 @@ export function pararCronometro(userId, autor = {}) {
   const capado = min > MAX_CRONOMETRO_MIN;
   if (capado) min = MAX_CRONOMETRO_MIN;
   const data = localDate(ini);
-  const hora = (d) => d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' });
+  const hora = (d) => d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: operationTimezone() });
   // Passou da meia-noite: fica no dia em que começou, sem hora de fim (o dia não fecha).
   const fimMesmoDia = localDate(new Date(ini.getTime() + min * 60000)) === data;
   const r = naUnidade(c.unidade_id, () =>

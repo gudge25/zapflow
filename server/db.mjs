@@ -393,8 +393,15 @@ export function setSetting(key, value) {
 
 // Data "YYYY-MM-DD" no fuso da operação. O servidor costuma rodar em UTC, e
 // toISOString().slice(0, 10) vira o dia seguinte a partir das 21h de Brasília.
-// O fuso é o configurado em Conexões → Agenda (o mesmo da agenda); padrão: São Paulo.
-export const OPERATION_TZ = 'America/Sao_Paulo';
+// O fuso é o configurado em Conexões → Agenda (o mesmo da agenda); padrão: ZAPFLOW_TZ ou São Paulo.
+// Sem configuração salva, vale a variável ZAPFLOW_TZ da instalação (ex.: Europe/Kyiv).
+function fusoDaInstalacao(tz = process.env.ZAPFLOW_TZ) {
+  try {
+    if (tz) return new Intl.DateTimeFormat('en-US', { timeZone: tz }) && tz;
+  } catch {}
+  return 'America/Sao_Paulo';
+}
+export const OPERATION_TZ = fusoDaInstalacao();
 // O fuso fica guardado por 1 s por unidade: o financeiro chama localDate milhares de vezes por
 // requisição, e cada chamada lia a configuração do banco e criava um Intl novo.
 export function operationTimezone() {

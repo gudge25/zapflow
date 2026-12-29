@@ -23,7 +23,7 @@ import {
 } from './consult-brain.mjs';
 import { humanizeConsultPayload } from './humanize.mjs';
 import { matchUtterance } from './consult-utterances.mjs';
-import { db } from './db.mjs';
+import { db, OPERATION_TZ } from './db.mjs';
 import {
   CONSULT_METHOD,
   getKnowledge,
@@ -1290,7 +1290,7 @@ const ROUTES = [
     test: (l) => /\bfuso\b|\btimezone\b|\bhorario (em|de)\b|\bworldtime\b|\btimeapi\b/.test(l),
     input: (_l, q) => {
       const tz = (q.match(/([A-Za-z]+\/[A-Za-z_]+)/) || [])[1];
-      return tz || 'America/Sao_Paulo';
+      return tz || OPERATION_TZ;
     },
     format: (r) =>
       lines(

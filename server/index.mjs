@@ -6,7 +6,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { db, getSetting, localDate, setSetting, uid, fecharBoot, naUnidade, comUnidade, unidadeAtualId, versaoDosContatos } from './db.mjs';
+import { db, getSetting, localDate, setSetting, uid, fecharBoot, naUnidade, comUnidade, unidadeAtualId, versaoDosContatos, operationTimezone } from './db.mjs';
 import { escolherUnidadeMiddleware, manterUnidade, conferirAcessoAUnidade, ID_UNIDADE_PRINCIPAL, idsDasUnidadesAtivas, ehDono } from './rede.mjs';
 import { registerRedeRoutes } from './rede-routes.mjs';
 import { registerEquipeRoutes } from './equipe-routes.mjs';
@@ -448,6 +448,7 @@ app.get('/api/bootstrap', async (req, res) => {
   // O que o cargo não pode ver sai zerado (mesmo formato, sem dados).
   res.set('X-Contatos-Versao', versaoContatosAntes);
   res.json(filtrarBootstrap({
+    fuso: operationTimezone(),
     contacts,
     contatosVersao: versaoContatosAntes,
     agents,

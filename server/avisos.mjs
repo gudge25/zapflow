@@ -6,7 +6,7 @@
 // - Lido é por pessoa: um gestor ler não some do sino do outro.
 // - O que liga e desliga e quantos dias de trava contam são ajustes (empresa/unidade).
 // - A verificação roda ao abrir o sino (no máximo a cada minuto por unidade) e numa rodada a cada 30 minutos.
-import { db, uid, localDate, unidadeAtualId, naUnidade, aoAbrirUnidade } from './db.mjs';
+import { db, uid, localDate, unidadeAtualId, naUnidade, aoAbrirUnidade, operationTimezone } from './db.mjs';
 import { ehDono, idsDasUnidadesAtivas, redeDb } from './rede.mjs';
 import { permissoesNaUnidade, temEspecial } from './permissoes.mjs';
 import { lerAjuste } from './ajustes.mjs';
@@ -91,7 +91,7 @@ async function enviar(telefone, texto) {
 }
 
 function horaLocal() {
-  return Number(new Date().toLocaleTimeString('en-GB', { hour: '2-digit', hour12: false, timeZone: 'America/Sao_Paulo' }).slice(0, 2));
+  return Number(new Date().toLocaleTimeString('en-GB', { hour: '2-digit', hour12: false, timeZone: operationTimezone() }).slice(0, 2));
 }
 
 export async function avisarPorWhatsApp({ id, titulo, texto, responsavelId, unidade }) {

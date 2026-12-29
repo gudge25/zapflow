@@ -472,6 +472,7 @@ export interface WhatsAppStatus {
 }
 
 export interface BootstrapData {
+  fuso?: string;
   contacts: Contact[];
   agents: AgentItem[];
   importedAgentSkills?: AgentSkillItem[];

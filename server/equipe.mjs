@@ -10,7 +10,7 @@
 //
 // Fica no banco da rede porque cruza unidades. Um convite vira aviso no sino de quem foi chamado
 // (na unidade do evento), e o conflito de horário é mostrado antes de salvar.
-import { naUnidade, uid } from './db.mjs';
+import { naUnidade, uid, operationTimezone } from './db.mjs';
 import { ehDono, redeDb, unidadeDaRequisicao, unidadesPermitidas } from './rede.mjs';
 import { permissoesNaUnidade, temEspecial } from './permissoes.mjs';
 import { criarAviso } from './avisos.mjs';
@@ -212,7 +212,7 @@ export function criarEvento(user, corpo = {}) {
   const ins = redeDb.prepare('INSERT OR IGNORE INTO rede_evento_pessoas (evento_id, user_id, resposta, respondido_em) VALUES (?, ?, ?, ?)');
   for (const p of pessoas) ins.run(id, p, p === user.id || DE_GESTOR.has(e.tipo) ? 'vou' : 'pendente', p === user.id ? t : null);
   const ev = redeDb.prepare('SELECT * FROM rede_eventos WHERE id = ?').get(id);
-  const quando = new Date(e.inicio).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: e.diaInteiro ? undefined : 'short', timeZone: 'America/Sao_Paulo' });
+  const quando = new Date(e.inicio).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: e.diaInteiro ? undefined : 'short', timeZone: operationTimezone() });
   for (const p of pessoas) {
     if (p === user.id) continue;
     const u = unidadeDoAviso(ev, p);

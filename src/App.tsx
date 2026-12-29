@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { definirFuso } from './lib/fuso';
 import {
   Activity,
   AlertTriangle,
@@ -1046,6 +1047,7 @@ export default function App() {
       return;
     }
     setLoadError('');
+    definirFuso(json.fuso);
     setData(json);
     versaoContatosRef.current = json.contatosVersao || '';
     setAiProvider(json.aiConfig.provider || 'openai');

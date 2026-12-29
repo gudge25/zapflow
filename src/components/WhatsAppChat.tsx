@@ -1,4 +1,5 @@
 import React, { Fragment } from 'react';
+import { fusoDaOperacao } from '../lib/fuso';
 import { Bot, Sparkles } from 'lucide-react';
 import { tr, dateLocale } from '../i18n';
 
@@ -8,7 +9,6 @@ import { tr, dateLocale } from '../i18n';
  * *negrito*, _itálico_, ~riscado~, links e etiquetas de automática/IA.
  */
 
-const FUSO = 'America/Sao_Paulo';
 
 export function TextoWhatsapp({ texto }: { texto: string }) {
   const linhas = String(texto || '').split('\n');
@@ -35,7 +35,7 @@ export function TextoWhatsapp({ texto }: { texto: string }) {
   );
 }
 
-const dia = (d: Date) => d.toLocaleDateString('pt-BR', { timeZone: FUSO });
+const dia = (d: Date) => d.toLocaleDateString('pt-BR', { timeZone: fusoDaOperacao() });
 
 export function rotuloDia(d: Date) {
   const hoje = new Date();
@@ -43,8 +43,8 @@ export function rotuloDia(d: Date) {
   if (dia(d) === dia(hoje)) return tr('Hoje');
   if (dia(d) === dia(ontem)) return tr('Ontem');
   const dias = (hoje.getTime() - d.getTime()) / 86_400_000;
-  if (dias < 7) return d.toLocaleDateString(dateLocale(), { weekday: 'long', timeZone: FUSO });
-  return d.toLocaleDateString(dateLocale(), { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: FUSO });
+  if (dias < 7) return d.toLocaleDateString(dateLocale(), { weekday: 'long', timeZone: fusoDaOperacao() });
+  return d.toLocaleDateString(dateLocale(), { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: fusoDaOperacao() });
 }
 
 export const mesmoDia = (a: Date, b: Date) => dia(a) === dia(b);
@@ -53,7 +53,7 @@ export function hora(iso?: string) {
   if (!iso) return '';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso.slice(11, 16);
-  return d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: FUSO });
+  return d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: fusoDaOperacao() });
 }
 
 export function Selo({ children, forte = false }: { children: React.ReactNode; forte?: boolean }) {

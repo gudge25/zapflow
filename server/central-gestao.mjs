@@ -9,7 +9,7 @@
 // "Perguntar à Central": a pergunta em português vai para a IA com os números e as listas (com ids);
 // a resposta cita a origem como [[processo:ID]] ou [[cliente:ID]], que a tela vira link. Sem IA
 // configurada, responde por regras (atrasos, travas, margem, renovações, risco).
-import { db, localDate, naUnidade, unidadeAtualId } from './db.mjs';
+import { db, localDate, naUnidade, unidadeAtualId, operationTimezone } from './db.mjs';
 import { ehDono, obterUnidade, unidadesPermitidas } from './rede.mjs';
 import { permissoesNaUnidade, pode, temEspecial } from './permissoes.mjs';
 import { pessoasNoAlcanceDe } from './alcance.mjs';
@@ -122,7 +122,7 @@ function equipes(processos, { responsavelId: R }) {
   const agenda = db
     .prepare("SELECT m.id, m.title, m.scheduled_at, m.contact_id, c.name FROM meetings m LEFT JOIN contacts c ON c.id = m.contact_id WHERE m.status = 'scheduled' AND substr(m.scheduled_at, 1, 10) = ? ORDER BY m.scheduled_at LIMIT 50")
     .all(hoje)
-    .map((m) => ({ ir: { tipo: 'cliente', id: m.contact_id }, titulo: m.title, cliente: m.name || '', texto: new Date(m.scheduled_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' }) }));
+    .map((m) => ({ ir: { tipo: 'cliente', id: m.contact_id }, titulo: m.title, cliente: m.name || '', texto: new Date(m.scheduled_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: operationTimezone() }) }));
   void processos;
   return { pessoas: lista, agendaHoje: agenda, numeros: { horasSemana: lista.reduce((t, p) => t + p.horasSemana, 0), extrasSemana: lista.reduce((t, p) => t + p.extrasSemana, 0), pessoas: lista.filter((p) => p.id !== 'ninguem').length, comAtraso: lista.filter((p) => p.atrasadas).length, semResponsavel: pessoas.get('ninguem')?.abertas || 0, reunioesHoje: agenda.length } };
 }
