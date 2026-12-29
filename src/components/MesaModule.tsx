@@ -255,7 +255,7 @@ export function MesaModule({ ir, onToast }: { ir: IrDaMesa; onToast?: (m: string
           <strong className="num">{curtoCents(c.vencidoCents)}</strong>
           <span>{tr('{{count}} parcelas em atraso', { count: c.faixas.reduce((s, f) => s + f.qtd, 0) })}</span>
         </p>
-        <Colunas valores={c.faixas.map((f) => f.valorCents)} eixo={c.faixas.map((f) => f.rotulo)} titulo={(i) => `${c.faixas[i].rotulo}: ${curtoCents(c.faixas[i].valorCents)} (${c.faixas[i].qtd})`} />
+        <Colunas valores={c.faixas.map((f) => f.valorCents)} eixo={c.faixas.map((f) => tr(f.rotulo))} titulo={(i) => `${tr(c.faixas[i].rotulo)}: ${curtoCents(c.faixas[i].valorCents)} (${c.faixas[i].qtd})`} />
       </article>,
       <article key="entra" className="ci-cartao">
         <Cabeca icone={<CircleDollarSign size={15} />} titulo={tr('Entra nos próximos 7 dias')} ir={() => ir.aba('cash')} />

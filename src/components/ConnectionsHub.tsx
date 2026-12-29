@@ -1017,9 +1017,9 @@ export function ConnectionsHub({
                             : tr('instável externo');
                     return (
                     <li key={it.id}>
-                      <strong>{it.name}</strong>
+                      <strong>{tr(it.name)}</strong>
                       <span className="selo selo-alerta" style={{ alignSelf: 'flex-start' }}>{statusPt}</span>
-                      <small>{it.validationNote}</small>
+                      <small>{tr(it.validationNote)}</small>
                     </li>
                     );
                   })}

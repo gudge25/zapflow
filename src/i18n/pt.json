@@ -320,5 +320,7 @@
  "{{count}} número(s) liberado(s)._one": "{{count}} número liberado.",
  "{{count}} número(s) liberado(s)._other": "{{count}} números liberados.",
  "NPS ({{count}} resposta(s))_one": "NPS ({{count}} resposta)",
- "NPS ({{count}} resposta(s))_other": "NPS ({{count}} respostas)"
+ "NPS ({{count}} resposta(s))_other": "NPS ({{count}} respostas)",
+ "Todas as {{count}} unidades_one": "Todas as {{count}} unidade",
+ "Todas as {{count}} unidades_other": "Todas as {{count}} unidades"
 }

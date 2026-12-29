@@ -22,7 +22,22 @@ const MODULE_TAB: Record<string, string> = {
   agents: 'agents',
 };
 
-export function NicheCrmHub({ playbooks, catalog, onOpenModule, onFocusNicheApis }: Props) {
+/** Os playbooks vêm do servidor em português (lista fixa): traduz só os textos de tela; ids ficam iguais. */
+function traduzirPlaybook(p: NichePlaybook): NichePlaybook {
+  return {
+    ...p,
+    name: tr(p.name),
+    promise: tr(p.promise),
+    tracking: p.tracking.map((t) => tr(t)),
+    stages: p.stages.map((t) => tr(t)),
+    kpis: p.kpis.map((t) => tr(t)),
+    enrichment: p.enrichment.map((t) => tr(t)),
+    moduleDetails: p.moduleDetails?.map((m) => ({ ...m, label: tr(m.label), blurb: tr(m.blurb) })),
+  };
+}
+
+export function NicheCrmHub({ playbooks: brutos, catalog, onOpenModule, onFocusNicheApis }: Props) {
+  const playbooks = useMemo(() => brutos.map(traduzirPlaybook), [brutos]);
   const [activeId, setActiveId] = useState(playbooks[0]?.id || 'loja');
   const active = useMemo(
     () => playbooks.find((p) => p.id === activeId) || playbooks[0],
@@ -179,14 +194,14 @@ export function NicheCrmHub({ playbooks, catalog, onOpenModule, onFocusNicheApis
           <div className="api-grade">
             {nicheApis.map((api) => (
               <article key={api.id} className="api-card" style={{ minHeight: 0 }}>
-                <strong style={{ fontSize: 14 }}>{api.name}</strong>
+                <strong style={{ fontSize: 14 }}>{tr(api.name)}</strong>
                 <p style={{ fontSize: 13, color: 'var(--tinta-2)', margin: '6px 0' }}>
-                  {api.crmUse || api.description}
+                  {tr(api.crmUse || api.description)}
                 </p>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
                   {(api.moduleLabels || []).map((m) => (
                     <span key={m} className="selo mono" style={{ fontSize: 10 }}>
-                      {m}
+                      {tr(m)}
                     </span>
                   ))}
                   {api.stable === false && <span className="selo selo-alerta">{tr('instável')}</span>}

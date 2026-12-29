@@ -84,8 +84,8 @@ export const CONNECTION_GROUPS = [
         badge: 'Oficial Meta',
         ondePegar: { texto: 'Meta for Developers → WhatsApp → Configuração da API', link: 'https://developers.facebook.com/apps' },
         campos: [
-          { id: 'phoneNumberId', rotulo: 'Phone Number ID', exemplo: '123456789012345' },
-          { id: 'wabaId', rotulo: 'WhatsApp Business Account ID (WABA)', opcional: true, exemplo: '987654321098765' },
+          { id: 'phoneNumberId', rotulo: 'Phone Number ID', exemplo: '123456789012345' }, // i18n-ignore
+          { id: 'wabaId', rotulo: 'WhatsApp Business Account ID (WABA)', opcional: true, exemplo: '987654321098765' }, // i18n-ignore
           { id: 'token', rotulo: 'Token de acesso permanente (System User)', secreto: true },
           { id: 'verifyToken', rotulo: 'Verify Token do webhook', dica: 'Qualquer senha/texto; cadastre o mesmo no Webhook da Meta em /api/whatsapp/webhook.' },
           { id: 'appSecret', rotulo: 'App Secret (validação HMAC)', secreto: true, opcional: true },
@@ -101,18 +101,18 @@ export const CONNECTION_GROUPS = [
       },
       {
         id: 'evolution',
-        nome: 'Evolution API',
+        nome: 'Evolution API', // i18n-ignore
         resumo: 'Gateway self-hosted ou contratado, baseado no WhatsApp Web.',
         ondePegar: { texto: 'Documentação da Evolution API', link: 'https://doc.evolution-api.com' },
         campos: [
           { id: 'url', rotulo: 'URL da Evolution', tipo: 'url', exemplo: 'https://evolution.seudominio.com' },
-          { id: 'apiKey', rotulo: 'API key', secreto: true },
+          { id: 'apiKey', rotulo: 'API key', secreto: true }, // i18n-ignore
           { id: 'instancia', rotulo: 'Nome da instância', exemplo: 'zapflow' },
         ],
       },
       {
         id: 'zapi',
-        nome: 'Z-API',
+        nome: 'Z-API', // i18n-ignore
         resumo: 'Gateway por QR code em nuvem brasileira.',
         ondePegar: { texto: 'Painel da Z-API → Instâncias', link: 'https://app.z-api.io' },
         campos: [
@@ -123,7 +123,7 @@ export const CONNECTION_GROUPS = [
       },
       {
         id: 'uazapi',
-        nome: 'UAZAPI',
+        nome: 'UAZAPI', // i18n-ignore
         resumo: 'API de WhatsApp por instância.',
         ondePegar: { texto: 'Documentação UAZAPI', link: 'https://uazapi.dev' },
         campos: [
@@ -133,13 +133,13 @@ export const CONNECTION_GROUPS = [
       },
       {
         id: 'waha',
-        nome: 'WAHA / WPPConnect',
+        nome: 'WAHA / WPPConnect', // i18n-ignore
         resumo: 'Servidor HTTP (Docker/self-hosted) conectado via WhatsApp Web.',
         ondePegar: { texto: 'Documentação WAHA', link: 'https://waha.devlike.pro' },
         campos: [
           { id: 'url', rotulo: 'URL do servidor WAHA', tipo: 'url', exemplo: 'http://127.0.0.1:3000' },
           { id: 'session', rotulo: 'Nome da sessão', exemplo: 'default' },
-          { id: 'apiKey', rotulo: 'X-Api-Key', secreto: true, opcional: true },
+          { id: 'apiKey', rotulo: 'X-Api-Key', secreto: true, opcional: true }, // i18n-ignore
         ],
       },
     ],
@@ -152,7 +152,7 @@ export const CONNECTION_GROUPS = [
     provedores: [
       {
         id: 'anthropic',
-        nome: 'Claude (Anthropic)',
+        nome: 'Claude (Anthropic)', // i18n-ignore
         resumo: 'Escreve como gente, segue bem os prompts dos agentes e o funil comercial.',
         ondePegar: { texto: 'Console da Anthropic → API keys', link: 'https://console.anthropic.com/settings/keys' },
         campos: [
@@ -162,7 +162,7 @@ export const CONNECTION_GROUPS = [
       },
       {
         id: 'openai',
-        nome: 'ChatGPT (OpenAI)',
+        nome: 'ChatGPT (OpenAI)', // i18n-ignore
         resumo: 'Os modelos GPT pela API da OpenAI (usados no atendimento, propostas e Consulta).',
         ondePegar: { texto: 'OpenAI → API keys', link: 'https://platform.openai.com/api-keys' },
         campos: [
@@ -172,7 +172,7 @@ export const CONNECTION_GROUPS = [
       },
       {
         id: 'gemini',
-        nome: 'Gemini (Google)',
+        nome: 'Gemini (Google)', // i18n-ignore
         resumo: 'Gemini pelo Google AI Studio. Tem cota grátis para começar.',
         ondePegar: { texto: 'Google AI Studio → Get API key', link: 'https://aistudio.google.com/apikey' },
         campos: [
@@ -182,7 +182,7 @@ export const CONNECTION_GROUPS = [
       },
       {
         id: 'grok',
-        nome: 'Grok (xAI)',
+        nome: 'Grok (xAI)', // i18n-ignore
         resumo: 'Os modelos Grok pela API da xAI.',
         ondePegar: { texto: 'console.x.ai → API keys', link: 'https://console.x.ai' },
         campos: [
@@ -192,7 +192,7 @@ export const CONNECTION_GROUPS = [
       },
       {
         id: 'deepseek',
-        nome: 'DeepSeek',
+        nome: 'DeepSeek', // i18n-ignore
         resumo: 'Barato e bom em português para triagem e respostas rápidas.',
         ondePegar: { texto: 'DeepSeek → API keys', link: 'https://platform.deepseek.com/api_keys' },
         campos: [
@@ -202,7 +202,7 @@ export const CONNECTION_GROUPS = [
       },
       {
         id: 'openrouter',
-        nome: 'OpenRouter',
+        nome: 'OpenRouter', // i18n-ignore
         resumo: 'Uma chave só para Claude, GPT, Gemini, Llama e centenas de modelos.',
         ondePegar: { texto: 'OpenRouter → Keys', link: 'https://openrouter.ai/settings/keys' },
         campos: [
@@ -238,7 +238,7 @@ export const CONNECTION_GROUPS = [
       },
       {
         id: 'elevenlabs',
-        nome: 'ElevenLabs',
+        nome: 'ElevenLabs', // i18n-ignore
         resumo: 'A voz mais natural em português. Use uma voz da biblioteca ou clone a sua.',
         ondePegar: { texto: 'ElevenLabs → Developers → API Keys', link: 'https://elevenlabs.io/app/developers/api-keys' },
         campos: [
@@ -249,7 +249,7 @@ export const CONNECTION_GROUPS = [
       },
       {
         id: 'openai',
-        nome: 'OpenAI TTS',
+        nome: 'OpenAI TTS', // i18n-ignore
         resumo: 'Vozes prontas da OpenAI usando sua chave BYOK.',
         ondePegar: { texto: 'OpenAI → API keys', link: 'https://platform.openai.com/api-keys' },
         campos: [
@@ -259,7 +259,7 @@ export const CONNECTION_GROUPS = [
       },
       {
         id: 'voicestudio',
-        nome: 'VoiceStudio Local',
+        nome: 'VoiceStudio Local', // i18n-ignore
         resumo: 'Serviço local de voz clonada na porta 3900.',
         campos: [
           { id: 'url', rotulo: 'Endereço do serviço', tipo: 'url', exemplo: 'http://127.0.0.1:3900' },
@@ -275,7 +275,7 @@ export const CONNECTION_GROUPS = [
     provedores: [
       {
         id: 'groq',
-        nome: 'Groq (Whisper)',
+        nome: 'Groq (Whisper)', // i18n-ignore
         resumo: 'Whisper large v3 turbo: transcreve áudio em menos de 1 segundo, quase de graça.',
         ondePegar: { texto: 'Groq Console → API Keys', link: 'https://console.groq.com/keys' },
         campos: [
@@ -285,7 +285,7 @@ export const CONNECTION_GROUPS = [
       },
       {
         id: 'elevenlabs',
-        nome: 'ElevenLabs (Scribe)',
+        nome: 'ElevenLabs (Scribe)', // i18n-ignore
         resumo: 'Scribe v2: alta precisão em português com sotaque e ruído de fundo.',
         ondePegar: { texto: 'ElevenLabs → Developers → API Keys', link: 'https://elevenlabs.io/app/developers/api-keys' },
         campos: [
@@ -295,7 +295,7 @@ export const CONNECTION_GROUPS = [
       },
       {
         id: 'openai',
-        nome: 'OpenAI Whisper',
+        nome: 'OpenAI Whisper', // i18n-ignore
         resumo: 'Transcrição direto pela API da OpenAI.',
         ondePegar: { texto: 'OpenAI → API keys', link: 'https://platform.openai.com/api-keys' },
         campos: [
@@ -305,7 +305,7 @@ export const CONNECTION_GROUPS = [
       },
       {
         id: 'deepgram',
-        nome: 'Deepgram',
+        nome: 'Deepgram', // i18n-ignore
         resumo: 'Nova-3 rápido com crédito inicial gratuito.',
         ondePegar: { texto: 'Deepgram Console → API Keys', link: 'https://console.deepgram.com' },
         campos: [
@@ -333,28 +333,28 @@ export const CONNECTION_GROUPS = [
       },
       {
         id: 'mercadopago',
-        nome: 'Mercado Pago',
+        nome: 'Mercado Pago', // i18n-ignore
         resumo: 'Pix na hora e cartão em até 12x com confirmação automática por webhook.',
         ondePegar: { texto: 'Suas integrações → Credenciais de produção', link: 'https://www.mercadopago.com.br/developers/panel/app' },
         campos: [
-          { id: 'accessToken', rotulo: 'Access token', secreto: true, exemplo: 'APP_USR-…' },
+          { id: 'accessToken', rotulo: 'Access token', secreto: true, exemplo: 'APP_USR-…' }, // i18n-ignore
           { id: 'webhookSecret', rotulo: 'Assinatura secreta do webhook', secreto: true, opcional: true },
         ],
       },
       {
         id: 'stripe',
-        nome: 'Stripe',
+        nome: 'Stripe', // i18n-ignore
         resumo: 'Cartão internacional, Apple Pay e Google Pay pelo Stripe Checkout.',
         ondePegar: { texto: 'Developers → API keys', link: 'https://dashboard.stripe.com/apikeys' },
         campos: [
-          { id: 'secretKey', rotulo: 'Secret key', secreto: true, exemplo: 'sk_live_…' },
+          { id: 'secretKey', rotulo: 'Secret key', secreto: true, exemplo: 'sk_live_…' }, // i18n-ignore
           { id: 'webhookSecret', rotulo: 'Signing secret do webhook', secreto: true, opcional: true, exemplo: 'whsec_…' },
           { id: 'moeda', rotulo: 'Moeda', exemplo: 'brl', opcional: true },
         ],
       },
       {
         id: 'asaas',
-        nome: 'Asaas',
+        nome: 'Asaas', // i18n-ignore
         resumo: 'Pix, boleto e cartão com emissão de nota integrada.',
         ondePegar: { texto: 'Integrações → Chave de API', link: 'https://www.asaas.com/customerApiAccessToken/index' },
         campos: [
@@ -373,11 +373,11 @@ export const CONNECTION_GROUPS = [
     provedores: [
       {
         id: 'resend',
-        nome: 'Resend',
+        nome: 'Resend', // i18n-ignore
         resumo: 'Envia notificações, resumos do dia e cópias de propostas com entrega limpa.',
         ondePegar: { texto: 'Resend → API Keys', link: 'https://resend.com/api-keys' },
         campos: [
-          { id: 'apiKey', rotulo: 'API key', secreto: true, exemplo: 're_…' },
+          { id: 'apiKey', rotulo: 'API key', secreto: true, exemplo: 're_…' }, // i18n-ignore
           { id: 'remetente', rotulo: 'Remetente', tipo: 'email', exemplo: 'ZapFlow <avisos@seudominio.com>' },
         ],
       },
@@ -391,7 +391,7 @@ export const CONNECTION_GROUPS = [
     provedores: [
       {
         id: 'google_calendar',
-        nome: 'Google Calendar & Meet (OAuth2)',
+        nome: 'Google Calendar & Meet (OAuth2)', // i18n-ignore
         resumo: 'Conexão oficial com sua conta Google: cria eventos, gera link real do Google Meet, checa disponibilidade e sincroniza nos dois sentidos.',
         ondePegar: { texto: 'Google Cloud Console → APIs & Services → Credentials (OAuth 2.0)', link: 'https://console.cloud.google.com/apis/credentials' },
         nativo: true,
@@ -428,11 +428,11 @@ export const CONNECTION_GROUPS = [
         campos: [
           { id: 'customerId', rotulo: 'Customer ID (sem hífens)', exemplo: '1234567890' },
           { id: 'conversionActionId', rotulo: 'ID da ação de conversão offline', opcional: true },
-          { id: 'loginCustomerId', rotulo: 'MCC / Manager ID', opcional: true },
-          { id: 'developerToken', rotulo: 'Developer Token', secreto: true },
-          { id: 'clientId', rotulo: 'OAuth Client ID' },
-          { id: 'clientSecret', rotulo: 'OAuth Client Secret', secreto: true },
-          { id: 'refreshToken', rotulo: 'OAuth Refresh Token', secreto: true },
+          { id: 'loginCustomerId', rotulo: 'MCC / Manager ID', opcional: true }, // i18n-ignore
+          { id: 'developerToken', rotulo: 'Developer Token', secreto: true }, // i18n-ignore
+          { id: 'clientId', rotulo: 'OAuth Client ID' }, // i18n-ignore
+          { id: 'clientSecret', rotulo: 'OAuth Client Secret', secreto: true }, // i18n-ignore
+          { id: 'refreshToken', rotulo: 'OAuth Refresh Token', secreto: true }, // i18n-ignore
         ],
       },
       {
@@ -441,9 +441,9 @@ export const CONNECTION_GROUPS = [
         resumo: 'Leitura de campanhas da conta Meta. Importe o relatório para incluir custos.',
         ondePegar: { texto: 'Meta Business Suite → Usuários do Sistema', link: 'https://business.facebook.com/settings/system-users' },
         campos: [
-          { id: 'adAccountId', rotulo: 'Ad Account ID (act_...)', exemplo: 'act_123456789' },
-          { id: 'accessToken', rotulo: 'System User Access Token', secreto: true },
-          { id: 'pixelId', rotulo: 'Pixel / Dataset ID (CAPI)', opcional: true },
+          { id: 'adAccountId', rotulo: 'Ad Account ID (act_...)', exemplo: 'act_123456789' }, // i18n-ignore
+          { id: 'accessToken', rotulo: 'System User Access Token', secreto: true }, // i18n-ignore
+          { id: 'pixelId', rotulo: 'Pixel / Dataset ID (CAPI)', opcional: true }, // i18n-ignore
         ],
       },
       {
@@ -452,8 +452,8 @@ export const CONNECTION_GROUPS = [
         resumo: 'Campanhas, anúncios e Events API do TikTok for Business.',
         ondePegar: { texto: 'TikTok for Business Developer Portal', link: 'https://business-api.tiktok.com/' },
         campos: [
-          { id: 'advertiserId', rotulo: 'Advertiser ID' },
-          { id: 'accessToken', rotulo: 'Access Token', secreto: true },
+          { id: 'advertiserId', rotulo: 'Advertiser ID' }, // i18n-ignore
+          { id: 'accessToken', rotulo: 'Access Token', secreto: true }, // i18n-ignore
         ],
       },
       {
@@ -462,9 +462,9 @@ export const CONNECTION_GROUPS = [
         resumo: 'Campanhas, palavras-chave e conversões offline (msclkid).',
         ondePegar: { texto: 'Microsoft Advertising Developer Portal', link: 'https://developers.ads.microsoft.com/' },
         campos: [
-          { id: 'accountId', rotulo: 'Account ID' },
-          { id: 'developerToken', rotulo: 'Developer Token', secreto: true },
-          { id: 'refreshToken', rotulo: 'OAuth Refresh Token', secreto: true },
+          { id: 'accountId', rotulo: 'Account ID' }, // i18n-ignore
+          { id: 'developerToken', rotulo: 'Developer Token', secreto: true }, // i18n-ignore
+          { id: 'refreshToken', rotulo: 'OAuth Refresh Token', secreto: true }, // i18n-ignore
         ],
       },
       {
@@ -473,8 +473,8 @@ export const CONNECTION_GROUPS = [
         resumo: 'Envio server-side de eventos comerciais (Measurement Protocol).',
         ondePegar: { texto: 'GA4 → Fluxos de dados → Measurement Protocol', link: 'https://analytics.google.com/' },
         campos: [
-          { id: 'measurementId', rotulo: 'Measurement ID', exemplo: 'G-XXXXXXXXXX' },
-          { id: 'apiSecret', rotulo: 'API Secret', secreto: true },
+          { id: 'measurementId', rotulo: 'Measurement ID', exemplo: 'G-XXXXXXXXXX' }, // i18n-ignore
+          { id: 'apiSecret', rotulo: 'API Secret', secreto: true }, // i18n-ignore
         ],
       },
       {
@@ -500,7 +500,7 @@ export const CONNECTION_GROUPS = [
         resumo: 'Opcional: substitui a chave pública do CNJ (sujeita a HTTP 429) por sua credencial institucional.',
         ondePegar: { texto: 'Portal CNJ DataJud → API Pública', link: 'https://datajud-wiki.cnj.jus.br/api-publica/acesso/' },
         campos: [
-          { id: 'apiKey', rotulo: 'APIKey DataJud', secreto: true, exemplo: 'cDZHYzl…' },
+          { id: 'apiKey', rotulo: 'APIKey DataJud', secreto: true, exemplo: 'cDZHYzl…' }, // i18n-ignore
         ],
       },
       {
@@ -543,7 +543,7 @@ const DEFAULT_SYSTEM_CONFIG = {
   proposalValidityDays: 7,
   defaultNiche: 'geral',
   operators: [
-    { id: 'op_owner', name: 'Operador ZapFlow', email: 'operacao@zapflow.local', role: 'owner', createdAt: new Date().toISOString() },
+    { id: 'op_owner', name: 'Operador ZapFlow', email: 'operacao@zapflow.local', role: 'owner', createdAt: new Date().toISOString() }, // i18n-ignore
   ],
 };
 
@@ -1025,7 +1025,7 @@ export function registerSystemRoutes(app, deps) {
       paths[r.path][r.method.toLowerCase()] = {
         summary: r.summary,
         tags: [r.area],
-        responses: { '200': { description: 'Sucesso' } },
+        responses: { '200': { description: 'Sucesso' } }, // i18n-ignore
       };
     }
     res.json({

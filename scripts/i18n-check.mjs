@@ -11,7 +11,8 @@
 //   4. Texto de tela sem tr(): texto solto no JSX e title / placeholder / aria-label / alt.
 //      Para ignorar uma linha: comentário i18n-ignore na mesma linha.
 //   --literais: também lista textos em aspas fora de tr() que parecem português (só relatório; pode ter falso alarme).
-//   5. Toda mensagem error: '...' do servidor tem tradução em server/i18n/en.json e uk.json.
+//   5. Listas fixas do servidor mostradas na tela (CATALOGOS_DO_SERVIDOR): rótulos com tradução em en e uk.
+//   6. Toda mensagem error: '...' do servidor tem tradução em server/i18n/en.json e uk.json.
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -159,6 +160,38 @@ if (!only.length) {
   const padrao = readFileSync(path.join(ROOT, 'src/lib/nomes-padrao.ts'), 'utf8');
   for (const [, nome] of padrao.matchAll(/^\s+'([^']+)',$/gm)) for (const lang of ['en', 'uk']) if (!has(ui[lang], nome)) warn(`src/lib/nomes-padrao.ts: nome padrão sem tradução ${lang}: "${nome}"`);
   for (const key of Object.keys(ui.pt)) if (!SUFFIX.test(key)) warn(`src/i18n/pt.json: só formas de plural aqui, não "${key}"`);
+}
+
+// Listas fixas do servidor que a tela mostra (traduzidas na tela com tr(valor)): todo texto em campo de rótulo
+// precisa de tradução em en e uk. Marca, sigla ou texto que não vai para a tela: comentário i18n-ignore na linha.
+const CATALOGOS_DO_SERVIDOR = [
+  'server/api-catalog.mjs',
+  'server/api-catalog-extra.mjs',
+  'server/garimpo-system.mjs',
+  'server/niche-playbooks.mjs',
+  'server/tracking-v3.mjs',
+  'server/tracking-adapters.mjs',
+  'server/voice.mjs',
+  'server/doc-templates.mjs',
+  'server/mesa.mjs',
+  'server/rastro.mjs',
+  'server/chat-interno.mjs',
+  'server/processos.mjs',
+  'server/google-calendar.mjs',
+  'server/regras.mjs',
+];
+const CAMPO_DE_ROTULO = /\b(nome|label|rotulo|titulo|title|descricao|description|dica|hint|resumo|name|category|validationNote|crmUse|blurb|promise|pergunta|badge)\s*:\s*'((?:[^'\\\n]|\\.)+)'/g;
+if (!only.length) {
+  for (const rel of CATALOGOS_DO_SERVIDOR) {
+    const text = readFileSync(path.join(ROOT, rel), 'utf8');
+    const lines = text.split('\n');
+    for (const m of text.matchAll(CAMPO_DE_ROTULO)) {
+      const valor = m[2].replace(/\\'/g, "'");
+      const line = text.slice(0, m.index).split('\n').length;
+      if (!looksLikeText(valor) || /i18n-ignore/.test(lines[line - 1])) continue;
+      for (const lang of ['en', 'uk']) if (!has(ui[lang], valor)) warn(`${rel}:${line} texto de catálogo sem tradução ${lang}: "${valor.slice(0, 80)}"`);
+    }
+  }
 }
 
 // ---------- servidor ----------

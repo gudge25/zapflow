@@ -92,6 +92,16 @@ const DOC_TYPE_META: Record<DocType, { label: string; plural: string; icon: Reac
 // Título que vai no documento do cliente: segue o idioma da empresa, não o da tela.
 const DOC_TYPE_TITULO: Record<DocType, string> = { proposta: 'Proposta', contrato: 'Contrato', aviso: 'Aviso' };
 
+// Modelos que o servidor cria (server/doc-templates.mjs): nome e descrição traduzidos só enquanto ninguém os mudou.
+const MODELOS_PADRAO = new Set([
+  'Proposta Comercial Oficial',
+  'Layout executivo com capa tipográfica, diagnóstico do CRM, cronograma em 3 fases, investimento destacado e Pix.',
+  'Contrato de Prestação de Serviços',
+  'Instrumento jurídico formal em papel marfim com qualificação das partes, 6 cláusulas completas, LGPD, foro e assinatura dupla.',
+  'Aviso / Comunicado Oficial',
+  'Comunicado moderno com cabeçalho em destaque, resumo do destinatário, quadro de orientação e assinatura do responsável.',
+]);
+const textoDoModelo = (s: string) => (MODELOS_PADRAO.has(s) ? tr(s) : s);
 const money = (value: number) => Number(value || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const date = (value: string) => new Date(value).toLocaleDateString(dateLocale(), { day: '2-digit', month: 'short', year: 'numeric' });
 const initials = (name: string) => {
@@ -706,7 +716,7 @@ export function ProposalsModule({
                 <select value={draft.template_id} onChange={(e) => setDraft({ ...draft, template_id: e.target.value })}>
                   {typeTemplates.map((t) => (
                     <option key={t.id} value={t.id}>
-                      {t.name} {t.is_default ? tr('★ Padrão') : ''}
+                      {textoDoModelo(t.name)} {t.is_default ? tr('★ Padrão') : ''}
                     </option>
                   ))}
                 </select>
@@ -1107,8 +1117,8 @@ export function ProposalsModule({
                 </button>
 
                 <div className="tpl-card-body">
-                  <h3>{tpl.name}</h3>
-                  <p>{tpl.description || tr('Modelo A4 pronto para geração automática com variáveis do CRM.')}</p>
+                  <h3>{textoDoModelo(tpl.name)}</h3>
+                  <p>{textoDoModelo(tpl.description) || tr('Modelo A4 pronto para geração automática com variáveis do CRM.')}</p>
                   {tpl.source_filename && <span className="tpl-source mono">{tr('Arquivo: {{nome}}', { nome: tpl.source_filename })}</span>}
                 </div>
                 <div className="tpl-card-foot">

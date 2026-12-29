@@ -4,6 +4,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowLeftRight, Building2, Lock, Megaphone, Plus, Search, SendHorizontal, Users, X } from 'lucide-react';
 import { tr, dateLocale } from '../i18n';
+import { nomePadrao } from '../lib/nomes-padrao';
 
 type Sala = {
   id: string;
@@ -15,6 +16,23 @@ type Sala = {
   naoLidas: number;
   ultima: { autor: string; texto: string; em: string } | null;
 };
+/** O servidor monta o nome e a linha de baixo de cada sala em português: traduz os textos fixos. */
+function traduzirSala(s: Sala): Sala {
+  let { titulo, sub } = s;
+  if (s.tipo === 'rede') titulo = tr(titulo);
+  if (s.tipo === 'uni') {
+    const m = /^Equipe (.+)$/.exec(titulo);
+    titulo = m ? tr('Equipe {{nome}}', { nome: nomePadrao(m[1]) }) : tr(titulo);
+  }
+  if (s.tipo === 'emp') {
+    titulo = nomePadrao(titulo);
+    const m = /^Todas as (\d+) unidades?$/.exec(sub);
+    if (m) sub = tr('Todas as {{count}} unidades', { count: Number(m[1]) });
+  }
+  if (s.tipo === 'dm' && titulo === 'Pessoa') titulo = tr(titulo);
+  if (['rede', 'ee'].includes(s.tipo)) sub = tr(sub);
+  return { ...s, titulo, sub };
+}
 type Mensagem = { id: string; autorId: string; autor: string; local: string; texto: string; em: string; meu: boolean; apagada?: boolean; podeApagar?: boolean };
 type Contatos = {
   minhasUnidades: { id: string; nome: string; empresa: string }[];
@@ -138,7 +156,7 @@ export function ChatInterno({ className = '', soDaUnidade = false }: { className
     setErro('');
     try {
       const j = await pedir<{ sala: Sala }>('/api/rede/chat/abrir', { method: 'POST', body: JSON.stringify({ tipo: 'pessoa', com: pessoaId }) });
-      if (!salas?.some((x) => x.id === j.sala.id)) setExtra(j.sala);
+      if (!salas?.some((x) => x.id === j.sala.id)) setExtra(traduzirSala(j.sala));
       setAtual(j.sala.id);
     } catch (e) {
       setErro((e as Error).message);
@@ -148,7 +166,7 @@ export function ChatInterno({ className = '', soDaUnidade = false }: { className
   const lerSalas = useCallback(() => {
     pedir<{ salas: Sala[]; verComo?: boolean }>(`/api/rede/chat/salas${q}`)
       .then((j) => {
-        setSalas(j.salas);
+        setSalas(j.salas.map(traduzirSala));
         setVerComo(Boolean(j.verComo));
       })
       .catch(() => setSalas((s) => s || []));
@@ -506,7 +524,7 @@ function NovaConversa({ escopo, onFechar, onAbrir }: { escopo: string; onFechar:
     setErro('');
     try {
       const j = await pedir<{ sala: Sala }>('/api/rede/chat/abrir', { method: 'POST', body: JSON.stringify({ tipo, de, com }) });
-      onAbrir(j.sala);
+      onAbrir(traduzirSala(j.sala));
     } catch (e) {
       setErro((e as Error).message);
     }

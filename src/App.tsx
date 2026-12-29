@@ -2897,7 +2897,7 @@ export default function App() {
                           }}
                         >
                           {(data.voiceStatus?.voices || []).map((v) => (
-                            <option key={v.id} value={v.id}>{v.name}</option>
+                            <option key={v.id} value={v.id}>{tr(v.name)}</option>
                           ))}
                         </select>
                       </div>
@@ -3131,7 +3131,7 @@ export default function App() {
           const playbooks = data.nichePlaybooks || [];
           const nicheOptions = [
             { id: 'todos', label: tr('Todos os nichos') },
-            ...playbooks.map((p) => ({ id: p.id, label: p.name })),
+            ...playbooks.map((p) => ({ id: p.id, label: tr(p.name) })),
           ];
           const categories = ['Todas', ...Array.from(new Set(catalog.map((item) => item.category)))];
           const filteredCatalog = catalog.filter((item) => {
@@ -3141,12 +3141,9 @@ export default function App() {
             const q = apiSearch.trim().toLowerCase();
             const matchQ =
               !q ||
-              item.name.toLowerCase().includes(q) ||
-              item.description.toLowerCase().includes(q) ||
-              item.category.toLowerCase().includes(q) ||
-              (item.crmUse || '').toLowerCase().includes(q) ||
-              (item.moduleLabels || []).some((m) => m.toLowerCase().includes(q)) ||
-              (item.nicheLabels || []).some((n) => n.toLowerCase().includes(q));
+              [item.name, item.description, item.category, item.crmUse || '', ...(item.moduleLabels || []), ...(item.nicheLabels || [])].some(
+                (txt) => txt.toLowerCase().includes(q) || tr(txt).toLowerCase().includes(q)
+              );
             return matchCat && matchNiche && matchQ;
           });
           const connectedUrls = new Set(data.customTools.map((t) => t.url));
@@ -3423,7 +3420,7 @@ export default function App() {
                         <span className="gaveta-icone"><Layers size={15} /></span>
                         <div>
                           <strong style={{ fontSize: 14, display: 'block' }}>{tr('Filtrar por categoria')}</strong>
-                          <span style={{ fontSize: 12, color: 'var(--tinta-3)' }}>{tr('Ativa:')}{' '} {apiCategory}</span>
+                          <span style={{ fontSize: 12, color: 'var(--tinta-3)' }}>{tr('Ativa:')}{' '} {tr(apiCategory)}</span>
                         </div>
                       </span>
                       <span className="gaveta-direita">
@@ -3441,7 +3438,7 @@ export default function App() {
                               className={`chip ${apiCategory === cat ? 'active' : ''}`}
                               onClick={() => setApiCategory(cat)}
                             >
-                              {cat}
+                              {tr(cat)}
                             </button>
                           ))}
                         </div>
@@ -3453,7 +3450,7 @@ export default function App() {
                     <section className="folha" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                       <div className="folha-titulo">
                         <span>
-                          {tr('Teste ao vivo:')}{' '} {apiTestOutput.name}{' '}
+                          {tr('Teste ao vivo:')}{' '} {tr(apiTestOutput.name)}{' '}
                           <span className={`selo ${apiTestOutput.ok ? 'selo-ok' : 'selo-alerta'} mono`}>
                             {apiTestOutput.ok ? `HTTP ${apiTestOutput.status} · ${apiTestOutput.ms}ms` : tr('Falha')}
                           </span>
@@ -3480,33 +3477,33 @@ export default function App() {
                             <div>
                               <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', marginBottom: 6 }}>
                                 <span className="selo selo-info mono">{item.method}</span>
-                                <span className={`selo ${seloCat}`}>{item.category}</span>
+                                <span className={`selo ${seloCat}`}>{tr(item.category)}</span>
                                 {item.healthStatus === 'verified' ? (
                                   <span className="selo selo-ok" title={item.lastCheckedMs ? tr('Verificada em {{v0}}ms', { v0: item.lastCheckedMs }) : tr('Verificada com dados reais')}>
                                     {tr('verificada')}
                                   </span>
                                 ) : item.stable === false || (item.healthStatus && item.healthStatus !== 'unverified') ? (
-                                  <span className="selo selo-alerta" title={item.validationNote || tr('Instabilidade externa')}>
+                                  <span className="selo selo-alerta" title={item.validationNote ? tr(item.validationNote) : tr('Instabilidade externa')}>
                                     {item.healthStatus === 'rate_limited' ? tr('limite externo') : tr('atenção externa')}
                                   </span>
                                 ) : null}
                               </div>
-                              <strong style={{ fontSize: 15, letterSpacing: '-0.015em' }}>{item.name}</strong>
+                              <strong style={{ fontSize: 15, letterSpacing: '-0.015em' }}>{tr(item.name)}</strong>
                             </div>
                             <span className="mono" style={{ fontSize: 11, color: 'var(--tinta-3)' }}>#{idx + 1}</span>
                           </div>
                           <span style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--ok)' }}>
-                            {tr('↳ Usa em:')}{' '} {(item.moduleLabels || [apiTargetLabel(item.category)]).join(' · ')}
+                            {tr('↳ Usa em:')}{' '} {(item.moduleLabels?.map((m) => tr(m)) || [apiTargetLabel(item.category)]).join(' · ')}
                           </span>
                           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 4 }}>
                             {(item.nicheLabels || []).map((n) => (
                               <span key={n} className="selo" style={{ fontSize: 10 }}>
-                                {n}
+                                {tr(n)}
                               </span>
                             ))}
                           </div>
 
-                          <p style={{ fontSize: 14, color: 'var(--tinta-2)' }}>{item.crmUse || item.description}</p>
+                          <p style={{ fontSize: 14, color: 'var(--tinta-2)' }}>{tr(item.crmUse || item.description)}</p>
                           <div className="api-url">{item.url}</div>
 
                           <div style={{ display: 'flex', gap: 8, marginTop: 'auto', flexWrap: 'wrap' }}>
@@ -3533,8 +3530,8 @@ export default function App() {
                                   });
                                   showToast(
                                     out.ok
-                                      ? `${item.name}: HTTP ${out.status} (${out.ms}ms)`
-                                      : `${item.name}: ${out.error || `HTTP ${out.status || 'falhou'}`}`
+                                      ? `${tr(item.name)}: HTTP ${out.status} (${out.ms}ms)`
+                                      : `${tr(item.name)}: ${out.error || `HTTP ${out.status || tr('falhou')}`}`
                                   );
                                 } finally {
                                   setTestingApiId(null);
@@ -3563,7 +3560,7 @@ export default function App() {
                                   }),
                                 });
                                 await loadBootstrap();
-                                showToast(tr('{{v0}} conectada aos seus agentes!', { v0: item.name }));
+                                showToast(tr('{{v0}} conectada aos seus agentes!', { v0: tr(item.name) }));
                               }}
                             >
                               {alreadyConnected ? (

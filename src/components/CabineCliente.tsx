@@ -102,7 +102,7 @@ export function CabineCliente({ clienteId, abrirConversa, abrirProcessoId, onCli
           {cab.jornada.etapas.map((e, i) => (
             <span key={e.id} className={`cab-passo${i < idxJornada ? ' feito' : ''}${i === idxJornada ? ' atual' : ''}${e.id === 'execucao' ? ' exec' : ''}`}>
               <i aria-hidden />
-              {nomePadrao(e.nome)}
+              {e.id === 'execucao' || e.id === 'entregue' ? tr(e.nome) : nomePadrao(e.nome)}
             </span>
           ))}
         </div>

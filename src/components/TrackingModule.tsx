@@ -101,6 +101,25 @@ function fmtDate(iso?: string | null) {
   return d.toLocaleDateString(dateLocale(), { day: '2-digit', month: 'short' }).replace('.', '');
 }
 
+/** Passos da jornada: o servidor manda rótulos fixos em português, alguns com um valor no meio. */
+const PASSO_COM_VALOR: [RegExp, string][] = [
+  [/^Clique rastreado \((.*)\)$/, 'Clique rastreado ({{valor}})'],
+  [/^Origem declarada \((.*)\)$/, 'Origem declarada ({{valor}})'],
+  [/^Aquisição \((.*)\)$/, 'Aquisição ({{valor}})'],
+  [/^Evento: (.*)$/, 'Evento: {{valor}}'],
+  [/^Reunião: (.*)$/, 'Reunião: {{valor}}'],
+  [/^Pedido criado: (.*)$/, 'Pedido criado: {{valor}}'],
+];
+function rotuloDoPasso(label: string) {
+  const atendimento = /^Atendimento \((.*)\)$/.exec(label);
+  if (atendimento) return tr('Atendimento ({{valor}})', { valor: atendimento[1] === 'Equipe' ? tr('Equipe') : atendimento[1] });
+  for (const [re, chave] of PASSO_COM_VALOR) {
+    const m = re.exec(label);
+    if (m) return tr(chave, { valor: m[1] });
+  }
+  return tr(label);
+}
+
 function fmtDateTime(iso?: string | null) {
   if (!iso) return '';
   const d = new Date(iso);
@@ -912,7 +931,7 @@ export function TrackingModule({
                 {(data?.adapters || []).map((a: any) => (
                   <div key={a.provider} className="trk-flat-item">
                     <div className="trk-flat-main">
-                      <strong>{a.name}</strong>
+                      <strong>{tr(a.name)}</strong>
                       <span>{a.configured ? tr('Status: {{status}}', { status: a.status }) : tr('Faltam credenciais ({{n}})', { n: a.missingFields.length })}</span>
                     </div>
                     <div className="trk-inline-actions">
@@ -1471,7 +1490,7 @@ export function TrackingModule({
                     {platformLayer.map((st: any, idx: number) => (
                       <React.Fragment key={st.id}>
                         <div className="trk-stage-node is-static">
-                          <span className="trk-stage-label">{st.label.replace(/\s*\(Plataforma\)/i, '')}</span>
+                          <span className="trk-stage-label">{tr(st.label.replace(/\s*\(Plataforma\)/i, ''))}</span>
                           <strong className="mono">{st.isCurrency ? brl(st.count) : st.count}</strong>
                           <span className="trk-stage-rate mono">{st.rateFromPrev != null ? tr('{{pct}}% conv.', { pct: st.rateFromPrev }) : tr('topo')}</span>
                         </div>
@@ -1513,7 +1532,7 @@ export function TrackingModule({
                           <span className="trk-stage-bar" aria-hidden="true">
                             <i style={{ width: `${fillPct}%` }} />
                           </span>
-                          <span className="trk-stage-label">{st.label}</span>
+                          <span className="trk-stage-label">{tr(st.label)}</span>
                           <strong className="mono">{st.isCurrency ? brl(countNum) : countNum}</strong>
                           <span className="trk-stage-rate mono">
                             {st.rateFromPrev != null ? `${st.rateFromPrev}%` : hasContacts ? tr('ver contatos') : '—'}
@@ -1536,7 +1555,7 @@ export function TrackingModule({
                 <div className="trk-panel-head">
                   <div>
                     <h3>
-                      {funnelStageContacts.label} ({(funnelStageContacts.total ?? funnelStageContacts.contacts.length).toLocaleString('pt-BR')})
+                      {tr(funnelStageContacts.label)} ({(funnelStageContacts.total ?? funnelStageContacts.contacts.length).toLocaleString('pt-BR')})
                     </h3>
                   </div>
                   <button type="button" className="btn btn-quieto" onClick={() => setFunnelStageContacts(null)}>
@@ -2029,7 +2048,7 @@ export function TrackingModule({
                               <span className="trk-jr-evt-dot" aria-hidden="true" />
                               <div className="trk-jr-evt-body">
                                 <div className="trk-jr-evt-top">
-                                  <strong>{st.label}</strong>
+                                  <strong>{rotuloDoPasso(st.label)}</strong>
                                   <span className="mono">{fmtDateTime(st.at)}</span>
                                 </div>
                                 {st.detail && <p>{st.detail}</p>}
