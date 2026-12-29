@@ -4,6 +4,7 @@ import { getLang, setLang, type Lang } from '../i18n';
 const OPTIONS: { id: Lang; label: string; name: string }[] = [
   { id: 'pt', label: 'PT', name: 'Português' },
   { id: 'en', label: 'EN', name: 'English' },
+  { id: 'uk', label: 'UA', name: 'Українська' },
 ];
 
 export const LanguageSwitcher: React.FC<{ className?: string }> = ({ className = '' }) => (

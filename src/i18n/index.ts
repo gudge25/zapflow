@@ -1,14 +1,16 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import en from './en.json';
+import uk from './uk.json';
 
 // As chaves são os próprios textos em português: o que ainda não foi traduzido continua em português.
-export type Lang = 'pt' | 'en';
+export type Lang = 'pt' | 'en' | 'uk';
 const STORAGE = 'zf-lang';
 
 export function getLang(): Lang {
   try {
-    return localStorage.getItem(STORAGE) === 'en' ? 'en' : 'pt';
+    const saved = localStorage.getItem(STORAGE);
+    return saved === 'en' || saved === 'uk' ? saved : 'pt';
   } catch {
     return 'pt';
   }
@@ -17,17 +19,17 @@ export function getLang(): Lang {
 i18n.use(initReactI18next).init({
   lng: getLang(),
   fallbackLng: false,
-  resources: { en: { translation: en } },
+  resources: { en: { translation: en }, uk: { translation: uk } },
   keySeparator: false,
   nsSeparator: false,
   initAsync: false,
   interpolation: { escapeValue: false },
 });
 
-document.documentElement.lang = getLang() === 'en' ? 'en' : 'pt-BR';
+document.documentElement.lang = getLang() === 'pt' ? 'pt-BR' : getLang();
 
 /** Formato de datas e horas. Valores em dinheiro continuam em BRL. */
-export const dateLocale = (): string => (getLang() === 'en' ? 'en-GB' : 'pt-BR');
+export const dateLocale = (): string => ({ pt: 'pt-BR', en: 'en-GB', uk: 'uk-UA' })[getLang()];
 
 /** Recarrega a página: há textos definidos fora dos componentes, lidos só uma vez. */
 export function setLang(lang: Lang) {

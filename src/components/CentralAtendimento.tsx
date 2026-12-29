@@ -76,7 +76,7 @@ export function minutosDesde(iso: string | null | undefined) {
 }
 export function tempoDeEspera(min: number | null) {
   if (min === null) return '';
-  if (min < 1) return 'agora';
+  if (min < 1) return tr('agora');
   if (min < 60) return `${min} min`;
   const h = Math.floor(min / 60);
   if (h < 24) return `${h}h${min % 60 ? String(min % 60).padStart(2, '0') : ''}`;
