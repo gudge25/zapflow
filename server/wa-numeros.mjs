@@ -372,7 +372,8 @@ async function tratarMensagemDoProcesso(est, m) {
 }
 
 async function receberDoQr(numero, m) {
-  if (m.lid) rememberJid(m.telefone, m.remoteJid);
+  // A conversa @lid só aceita resposta no próprio JID, mesmo quando o número real veio junto.
+  if (m.remoteJid.endsWith('@lid')) rememberJid(m.telefone, m.remoteJid);
   let texto = String(m.texto || '');
   let meta = {};
   let semTexto = false;
