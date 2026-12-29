@@ -1,4 +1,5 @@
 import React, { useId, useState } from 'react';
+import { tr } from '../i18n';
 
 export interface CashflowPoint {
   date: string;
@@ -25,7 +26,7 @@ function fmtAxisDate(iso: string) {
   if (!iso) return '';
   if (iso.length === 7) {
     const [y, m] = iso.split('-');
-    const months = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+    const months = [tr('Jan'), tr('Fev'), tr('Mar'), tr('Abr'), tr('Mai'), tr('Jun'), tr('Jul'), tr('Ago'), tr('Set'), tr('Out'), tr('Nov'), tr('Dez')];
     return `${months[Math.max(0, Number(m) - 1)]}/${y.slice(2)}`;
   }
   const parts = iso.split('-');
@@ -40,8 +41,8 @@ export function CashflowPillChart({
   series,
   mode = 'both',
   chartStyle = 'bars',
-  emptyTitle = 'Sem movimentações no período',
-  emptyNote = 'Registre um lançamento, pedido ou importe um extrato para visualizar o fluxo financeiro.',
+  emptyTitle = tr('Sem movimentações no período'),
+  emptyNote = tr('Registre um lançamento, pedido ou importe um extrato para visualizar o fluxo financeiro.'),
 }: {
   series: CashflowPoint[];
   mode?: 'both' | 'realized' | 'forecast';
@@ -110,7 +111,7 @@ export function CashflowPillChart({
 
   return (
     <div className="fin-svg-chart" onMouseLeave={() => setHoverIdx(null)}>
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Gráfico de fluxo financeiro realizado versus previsto">
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={tr('Gráfico de fluxo financeiro realizado versus previsto')}>
         <defs>
           <pattern id={`hatch-${hatchId}`} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(42)">
             <rect width="6" height="6" className="fin-hatch-bg" />
@@ -199,9 +200,9 @@ export function CashflowPillChart({
           style={{ left: `${Math.min(82, Math.max(18, ((padL + slotW * hoverIdx + slotW / 2) / W) * 100))}%` }}
         >
           <strong className="mono">{fmtAxisDate(activePoint.date)}</strong>
-          <div><span>Recebido</span><b className="mono">{fullMoney(activePoint.realizedInBrl)}</b></div>
-          <div><span>Previsto (a receber)</span><b className="mono">{fullMoney(activePoint.forecastInBrl)}</b></div>
-          <div><span>Pago</span><b className="mono">{fullMoney(activePoint.realizedOutBrl)}</b></div>
+          <div><span>{tr('Recebido')}</span><b className="mono">{fullMoney(activePoint.realizedInBrl)}</b></div>
+          <div><span>{tr('Previsto (a receber)')}</span><b className="mono">{fullMoney(activePoint.forecastInBrl)}</b></div>
+          <div><span>{tr('Pago')}</span><b className="mono">{fullMoney(activePoint.realizedOutBrl)}</b></div>
         </div>
       )}
     </div>
@@ -228,7 +229,7 @@ export function RadialSegmentedGauge({
 
   return (
     <div className="fin-gauge">
-      <svg viewBox="0 0 240 132" role="img" aria-label={value != null ? `Índice ${value} de 100` : 'Índice indisponível'}>
+      <svg viewBox="0 0 240 132" role="img" aria-label={value != null ? tr('Índice {{valor}} de 100', { valor: value }) : tr('Índice indisponível')}>
         {Array.from({ length: segments }).map((_, i) => {
           const angleDeg = 180 + (i / (segments - 1)) * 180;
           const rad = (angleDeg * Math.PI) / 180;
@@ -244,7 +245,7 @@ export function RadialSegmentedGauge({
           {value != null ? value : '—'}
         </text>
         <text x={cx} y={cy + 6} textAnchor="middle" className="fin-gauge-sub">
-          {value != null ? 'de 100 pontos' : 'Sem base suficiente'}
+          {value != null ? tr('de 100 pontos') : tr('Sem base suficiente')}
         </text>
       </svg>
       <p className="fin-gauge-caption">{subtitle}</p>

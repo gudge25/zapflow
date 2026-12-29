@@ -6,6 +6,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, Clock, Play, Plus, Square, X } from 'lucide-react';
 import { chamar, dataBr, hojeIso, reais } from '../lib/processos';
 import { Kpi, KpiGrade } from './ui/Kit';
+import { tr } from '../i18n';
 import { CircleDollarSign, Hourglass, TimerReset } from 'lucide-react';
 
 export const hm = (min: number) => `${Math.floor(min / 60)}h${String(Math.round(min) % 60).padStart(2, '0')}`;
@@ -59,20 +60,20 @@ export function CronometroTopo() {
   const [aviso, setAviso] = useState('');
   if (!c) return aviso ? <span className="crn-topo-aviso" role="status">{aviso}</span> : null;
   return (
-    <span className="crn-topo" title={c.processo ? `${c.processo.numero} · ${c.processo.titulo}` : c.descricao || 'Cronômetro'}>
+    <span className="crn-topo" title={c.processo ? `${c.processo.numero} · ${c.processo.titulo}` : c.descricao || tr('Cronômetro')}>
       <i className="crn-ponto" aria-hidden />
       <span>{hm(minutos)}</span>
       {c.processo && <small>{c.processo.numero}</small>}
       <button
         type="button"
-        aria-label="Parar o cronômetro e lançar as horas"
+        aria-label={tr('Parar o cronômetro e lançar as horas')}
         onClick={async () => {
           try {
             const r = await chamar<{ aviso: string | null }>('/api/horas/cronometro/parar', { method: 'POST' });
-            setAviso(r.aviso || 'Horas lançadas.');
+            setAviso(r.aviso || tr('Horas lançadas.'));
             setTimeout(() => setAviso(''), 4000);
           } catch (e) {
-            setAviso(msg(e, 'Não parou.'));
+            setAviso(msg(e, tr('Não parou.')));
           }
           avisarCronometro();
         }}
@@ -100,7 +101,7 @@ function LancarForm({ processos, processoFixo, etapas, pessoaId, onFeito }: { pr
       setF({ ...f, horas: '', inicio: '', fim: '', descricao: '' });
       await onFeito();
     } catch (e) {
-      setErro(msg(e, 'Não foi possível lançar.'));
+      setErro(msg(e, tr('Não foi possível lançar.')));
     } finally {
       setOcupado(false);
     }
@@ -109,33 +110,33 @@ function LancarForm({ processos, processoFixo, etapas, pessoaId, onFeito }: { pr
   return (
     <div className="hr-form">
       <div className="pv-novo-linha">
-        <input className="input" type="date" max={hojeIso()} value={f.data} onChange={(e) => setF({ ...f, data: e.target.value })} aria-label="Dia" />
-        <select className="input" value={f.modo} onChange={(e) => setF({ ...f, modo: e.target.value as 'duracao' | 'horario' })} aria-label="Como lançar">
-          <option value="duracao">Quanto tempo</option>
-          <option value="horario">De que horas a que horas</option>
+        <input className="input" type="date" max={hojeIso()} value={f.data} onChange={(e) => setF({ ...f, data: e.target.value })} aria-label={tr('Dia')} />
+        <select className="input" value={f.modo} onChange={(e) => setF({ ...f, modo: e.target.value as 'duracao' | 'horario' })} aria-label={tr('Como lançar')}>
+          <option value="duracao">{tr('Quanto tempo')}</option>
+          <option value="horario">{tr('De que horas a que horas')}</option>
         </select>
         {f.modo === 'duracao' ? (
-          <input className="input hr-tempo" value={f.horas} onChange={(e) => setF({ ...f, horas: e.target.value })} placeholder="ex.: 1,5 ou 1:30" aria-label="Tempo" />
+          <input className="input hr-tempo" value={f.horas} onChange={(e) => setF({ ...f, horas: e.target.value })} placeholder={tr('ex.: 1,5 ou 1:30')} aria-label={tr('Tempo')} />
         ) : (
           <>
-            <input className="input hr-tempo" type="time" value={f.inicio} onChange={(e) => setF({ ...f, inicio: e.target.value })} aria-label="Início" />
-            <input className="input hr-tempo" type="time" value={f.fim} onChange={(e) => setF({ ...f, fim: e.target.value })} aria-label="Fim" />
+            <input className="input hr-tempo" type="time" value={f.inicio} onChange={(e) => setF({ ...f, inicio: e.target.value })} aria-label={tr('Início')} />
+            <input className="input hr-tempo" type="time" value={f.fim} onChange={(e) => setF({ ...f, fim: e.target.value })} aria-label={tr('Fim')} />
           </>
         )}
         {!processoFixo && processos && (
-          <select className="input" value={f.processo_id} onChange={(e) => setF({ ...f, processo_id: e.target.value })} aria-label="Processo">
-            <option value="">Sem processo (interno)</option>
+          <select className="input" value={f.processo_id} onChange={(e) => setF({ ...f, processo_id: e.target.value })} aria-label={tr('Processo')}>
+            <option value="">{tr('Sem processo (interno)')}</option>
             {processos.map((p) => <option key={p.id} value={p.id}>{p.numero} · {p.titulo} ({p.cliente})</option>)}
           </select>
         )}
         {etapas && etapas.length > 0 && (
-          <select className="input" value={f.etapa_id} onChange={(e) => setF({ ...f, etapa_id: e.target.value })} aria-label="Etapa">
-            <option value="">Qualquer etapa</option>
+          <select className="input" value={f.etapa_id} onChange={(e) => setF({ ...f, etapa_id: e.target.value })} aria-label={tr('Etapa')}>
+            <option value="">{tr('Qualquer etapa')}</option>
             {etapas.map((x) => <option key={x.id} value={x.id}>{x.nome}</option>)}
           </select>
         )}
-        <input className="input pv-novo-titulo" value={f.descricao} onChange={(e) => setF({ ...f, descricao: e.target.value })} placeholder="O que fez (opcional)" aria-label="O que fez" />
-        <button type="button" className="btn btn-acao" disabled={ocupado || !valido} onClick={salvar}><Plus size={14} /> Lançar</button>
+        <input className="input pv-novo-titulo" value={f.descricao} onChange={(e) => setF({ ...f, descricao: e.target.value })} placeholder={tr('O que fez (opcional)')} aria-label={tr('O que fez')} />
+        <button type="button" className="btn btn-acao" disabled={ocupado || !valido} onClick={salvar}><Plus size={14} /> {tr('Lançar')}</button>
       </div>
       {erro && <p className="proposal-error" role="alert">{erro}</p>}
     </div>
@@ -159,7 +160,7 @@ function CronometroCartao({ processos, processoFixo, etapas, onMudou }: { proces
       avisarCronometro();
       await onMudou();
     } catch (e) {
-      setErro(msg(e, 'Não foi possível.'));
+      setErro(msg(e, tr('Não foi possível.')));
     }
   };
   return (
@@ -167,29 +168,29 @@ function CronometroCartao({ processos, processoFixo, etapas, onMudou }: { proces
       {c && !outro ? (
         <>
           <span className="hr-crono-tempo"><i className="crn-ponto" aria-hidden /> {hm(minutos)}</span>
-          <span className="hr-crono-o-que">{c.processo ? `${c.processo.numero} · ${c.processo.titulo}` : 'Sem processo'}{c.descricao ? ` · ${c.descricao}` : ''}</span>
-          <button type="button" className="btn btn-acao" onClick={() => agir('/api/horas/cronometro/parar')}><Square size={13} /> Parar e lançar</button>
+          <span className="hr-crono-o-que">{c.processo ? `${c.processo.numero} · ${c.processo.titulo}` : tr('Sem processo')}{c.descricao ? ` · ${c.descricao}` : ''}</span>
+          <button type="button" className="btn btn-acao" onClick={() => agir('/api/horas/cronometro/parar')}><Square size={13} /> {tr('Parar e lançar')}</button>
         </>
       ) : (
         <>
           <Clock size={16} aria-hidden />
           {!processoFixo && processos && (
-            <select className="input" value={proc} onChange={(e) => setProc(e.target.value)} aria-label="Processo do cronômetro">
-              <option value="">Sem processo (interno)</option>
+            <select className="input" value={proc} onChange={(e) => setProc(e.target.value)} aria-label={tr('Processo do cronômetro')}>
+              <option value="">{tr('Sem processo (interno)')}</option>
               {processos.map((p) => <option key={p.id} value={p.id}>{p.numero} · {p.titulo}</option>)}
             </select>
           )}
           {etapas && etapas.length > 0 && (
-            <select className="input" value={etapa} onChange={(e) => setEtapa(e.target.value)} aria-label="Etapa do cronômetro">
-              <option value="">Qualquer etapa</option>
+            <select className="input" value={etapa} onChange={(e) => setEtapa(e.target.value)} aria-label={tr('Etapa do cronômetro')}>
+              <option value="">{tr('Qualquer etapa')}</option>
               {etapas.map((x) => <option key={x.id} value={x.id}>{x.nome}</option>)}
             </select>
           )}
-          <input className="input pv-novo-titulo" value={desc} onChange={(e) => setDesc(e.target.value)} placeholder="No que vai trabalhar (opcional)" aria-label="Descrição" />
+          <input className="input pv-novo-titulo" value={desc} onChange={(e) => setDesc(e.target.value)} placeholder={tr('No que vai trabalhar (opcional)')} aria-label={tr('Descrição')} />
           <button type="button" className="btn btn-acao" onClick={() => agir('/api/horas/cronometro/iniciar', { processo_id: proc || null, etapa_id: etapa || null, descricao: desc })}>
-            <Play size={13} /> {outro ? 'Trocar para este' : 'Iniciar'}
+            <Play size={13} /> {outro ? tr('Trocar para este') : tr('Iniciar')}
           </button>
-          {outro && <small className="ng-nota">Rodando em {c?.processo?.numero || 'outra tarefa'} ({hm(minutos)}): trocar lança esse tempo.</small>}
+          {outro && <small className="ng-nota">{tr('Rodando em {{onde}} ({{tempo}}): trocar lança esse tempo.', { onde: c?.processo?.numero || tr('outra tarefa'), tempo: hm(minutos) })}</small>}
         </>
       )}
       {aviso && <small className="pv-aviso" role="status">{aviso}</small>}
@@ -202,7 +203,7 @@ function ListaLancamentos({ itens, verPessoa, onMudou }: { itens: Lanc[]; verPes
   const [cancelando, setCancelando] = useState<string | null>(null);
   const [motivo, setMotivo] = useState('');
   const [erro, setErro] = useState('');
-  if (!itens.length) return <p className="cab-vazio">Nenhuma hora lançada.</p>;
+  if (!itens.length) return <p className="cab-vazio">{tr('Nenhuma hora lançada.')}</p>;
   return (
     <ul className="hr-lista">
       {itens.map((l) => (
@@ -210,22 +211,22 @@ function ListaLancamentos({ itens, verPessoa, onMudou }: { itens: Lanc[]; verPes
           <div className="hr-linha">
             <span className="hr-dia">{dataBr(l.data)}{l.inicio ? ` · ${l.inicio}${l.fim ? `–${l.fim}` : ''}` : ''}</span>
             <strong>{hm(l.minutos)}</strong>
-            {l.extraMinutos > 0 && <span className="pc-saude risco mini">{hm(l.extraMinutos)} extra +{l.extraPct}%</span>}
+            {l.extraMinutos > 0 && <span className="pc-saude risco mini">{tr('{{tempo}} extra +{{pct}}%', { tempo: hm(l.extraMinutos), pct: l.extraPct })}</span>}
             <span className="hr-o-que">
               {verPessoa && `${l.pessoa} · `}
-              {l.processo ? `${l.processo.numero}${l.etapa ? ` › ${l.etapa}` : ''}` : 'interno'}
+              {l.processo ? `${l.processo.numero}${l.etapa ? ` › ${l.etapa}` : ''}` : tr('interno')}
               {l.descricao && ` · ${l.descricao}`}
-              {l.origem === 'cronometro' && ' · cronômetro'}
-              {l.status !== 'ok' && ` · cancelado: ${l.canceladoMotivo}`}
+              {l.origem === 'cronometro' && ` · ${tr('cronômetro')}`}
+              {l.status !== 'ok' && ` · ${tr('cancelado: {{motivo}}', { motivo: l.canceladoMotivo })}`}
             </span>
             {l.custoCents !== undefined && l.status === 'ok' && <span className="hr-custo">{reais(l.custoCents)}</span>}
             {l.status === 'ok' && cancelando !== l.id && (
-              <button type="button" className="btn pp-icone" aria-label="Cancelar lançamento" title="Cancelar lançamento" onClick={() => (setCancelando(l.id), setMotivo(''), setErro(''))}><X size={13} /></button>
+              <button type="button" className="btn pp-icone" aria-label={tr('Cancelar lançamento')} title={tr('Cancelar lançamento')} onClick={() => (setCancelando(l.id), setMotivo(''), setErro(''))}><X size={13} /></button>
             )}
           </div>
           {cancelando === l.id && (
             <div className="pv-form pv-form-linha">
-              <input className="input" value={motivo} onChange={(e) => setMotivo(e.target.value)} placeholder="Motivo (fica guardado)" autoFocus />
+              <input className="input" value={motivo} onChange={(e) => setMotivo(e.target.value)} placeholder={tr('Motivo (fica guardado)')} autoFocus />
               <button
                 type="button"
                 className="btn btn-perigo"
@@ -236,13 +237,13 @@ function ListaLancamentos({ itens, verPessoa, onMudou }: { itens: Lanc[]; verPes
                     setCancelando(null);
                     await onMudou();
                   } catch (e) {
-                    setErro(msg(e, 'Não cancelou.'));
+                    setErro(msg(e, tr('Não cancelou.')));
                   }
                 }}
               >
-                Cancelar lançamento
+                {tr('Cancelar lançamento')}
               </button>
-              <button type="button" className="btn" onClick={() => setCancelando(null)}>Voltar</button>
+              <button type="button" className="btn" onClick={() => setCancelando(null)}>{tr('Voltar')}</button>
               {erro && <span className="proposal-error">{erro}</span>}
             </div>
           )}
@@ -252,7 +253,7 @@ function ListaLancamentos({ itens, verPessoa, onMudou }: { itens: Lanc[]; verPes
   );
 }
 
-const DIAS_CURTOS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+const DIAS_CURTOS = [tr('Dom'), tr('Seg'), tr('Ter'), tr('Qua'), tr('Qui'), tr('Sex'), tr('Sáb')];
 function JornadaForm({ pessoaId, s, onSalvo }: { pessoaId: string; s: Semana; onSalvo: () => unknown }) {
   const base = s.jornada.propria || [0, 1, 2, 3, 4, 5, 6].map((d) => (d >= 1 && d <= 5 ? s.jornada.padraoMinutos : 0));
   const [dias, setDias] = useState(base.map((m) => String(m / 60).replace('.', ',')));
@@ -260,20 +261,20 @@ function JornadaForm({ pessoaId, s, onSalvo }: { pessoaId: string; s: Semana; on
   const [estado, setEstado] = useState('');
   return (
     <fieldset className="pvm hr-jornada">
-      <legend>Jornada e custo da hora de {s.pessoa}</legend>
+      <legend>{tr('Jornada e custo da hora de {{nome}}', { nome: s.pessoa })}</legend>
       <div className="hr-jornada-dias">
         {DIAS_CURTOS.map((d, i) => (
           <label key={d}>
             <span>{d}</span>
-            <input className="input" inputMode="decimal" value={dias[i]} onChange={(e) => setDias(dias.map((x, k) => (k === i ? e.target.value : x)))} aria-label={`Horas em ${d}`} />
+            <input className="input" inputMode="decimal" value={dias[i]} onChange={(e) => setDias(dias.map((x, k) => (k === i ? e.target.value : x)))} aria-label={tr('Horas em {{dia}}', { dia: d })} />
           </label>
         ))}
         <label>
-          <span>R$/hora</span>
-          <input className="input" inputMode="decimal" value={custo} onChange={(e) => setCusto(e.target.value)} placeholder="—" aria-label="Custo da hora" />
+          <span>{tr('R$/hora')}</span>
+          <input className="input" inputMode="decimal" value={custo} onChange={(e) => setCusto(e.target.value)} placeholder="—" aria-label={tr('Custo da hora')} />
         </label>
       </div>
-      <p className="ng-nota">Passou disso no dia, vira extra sozinho. Domingo e feriado é tudo extra. O custo da hora entra no custo real dos processos (o mês atual é recalculado ao salvar).</p>
+      <p className="ng-nota">{tr('Passou disso no dia, vira extra sozinho. Domingo e feriado é tudo extra. O custo da hora entra no custo real dos processos (o mês atual é recalculado ao salvar).')}</p>
       <div className="pv-form-botoes">
         <button
           type="button"
@@ -281,18 +282,18 @@ function JornadaForm({ pessoaId, s, onSalvo }: { pessoaId: string; s: Semana; on
           onClick={async () => {
             try {
               await chamar(`/api/horas/jornada/${pessoaId}`, { method: 'PUT', body: { jornada: dias.map((x) => Math.round(Number(String(x).replace(',', '.') || 0) * 60)), custo_hora_cents: custo.trim() ? Math.round(Number(custo.replace(/\./g, '').replace(',', '.')) * 100) : null } });
-              setEstado('Jornada salva.');
+              setEstado(tr('Jornada salva.'));
               await onSalvo();
             } catch (e) {
-              setEstado(msg(e, 'Não salvou.'));
+              setEstado(msg(e, tr('Não salvou.')));
             }
           }}
         >
-          Salvar jornada
+          {tr('Salvar jornada')}
         </button>
         {s.jornada.propria && (
-          <button type="button" className="btn btn-quieto" onClick={async () => (await chamar(`/api/horas/jornada/${pessoaId}`, { method: 'PUT', body: { jornada: null } }), setEstado('Voltou ao padrão da empresa.'), await onSalvo())}>
-            Usar o padrão da empresa
+          <button type="button" className="btn btn-quieto" onClick={async () => (await chamar(`/api/horas/jornada/${pessoaId}`, { method: 'PUT', body: { jornada: null } }), setEstado(tr('Voltou ao padrão da empresa.')), await onSalvo())}>
+            {tr('Usar o padrão da empresa')}
           </button>
         )}
         {estado && <span className="ng-nota" role="status">{estado}</span>}
@@ -314,7 +315,7 @@ export function HorasModule() {
       setS(await chamar<Semana>(`/api/horas?de=${de}&ate=${somar(de, 6)}${pessoa ? `&pessoa=${pessoa}` : ''}`));
       setErro('');
     } catch (e) {
-      setErro(msg(e, 'Falha ao carregar as horas.'));
+      setErro(msg(e, tr('Falha ao carregar as horas.')));
     }
   }, [de, pessoa]);
   useEffect(() => {
@@ -326,20 +327,20 @@ export function HorasModule() {
     window.addEventListener(EVENTO, f);
     return () => window.removeEventListener(EVENTO, f);
   }, [carregar]);
-  if (!s) return <p className="cab-vazio">{erro || 'Carregando as horas…'}</p>;
+  if (!s) return <p className="cab-vazio">{erro || tr('Carregando as horas…')}</p>;
   const maxDia = Math.max(...s.dias.map((d) => Math.max(d.feito, d.esperado)), 60);
   return (
     <div className="hr">
       <div className="hr-topo">
         <div className="hr-semana">
-          <button type="button" className="btn pp-icone" aria-label="Semana anterior" onClick={() => setDe(somar(de, -7))}><ChevronLeft size={15} /></button>
-          <strong>{dataBr(de)} a {dataBr(somar(de, 6))}</strong>
-          <button type="button" className="btn pp-icone" aria-label="Próxima semana" disabled={somar(de, 7) > hojeIso()} onClick={() => setDe(somar(de, 7))}><ChevronRight size={15} /></button>
-          {de !== segunda(hojeIso()) && <button type="button" className="btn btn-quieto" onClick={() => setDe(segunda(hojeIso()))}>Esta semana</button>}
+          <button type="button" className="btn pp-icone" aria-label={tr('Semana anterior')} onClick={() => setDe(somar(de, -7))}><ChevronLeft size={15} /></button>
+          <strong>{tr('{{de}} a {{ate}}', { de: dataBr(de), ate: dataBr(somar(de, 6)) })}</strong>
+          <button type="button" className="btn pp-icone" aria-label={tr('Próxima semana')} disabled={somar(de, 7) > hojeIso()} onClick={() => setDe(somar(de, 7))}><ChevronRight size={15} /></button>
+          {de !== segunda(hojeIso()) && <button type="button" className="btn btn-quieto" onClick={() => setDe(segunda(hojeIso()))}>{tr('Esta semana')}</button>}
         </div>
         {s.gestor && (
           <label className="gst-resp">
-            <span>Pessoa</span>
+            <span>{tr('Pessoa')}</span>
             <select className="input" value={pessoa || s.pessoaId} onChange={(e) => setPessoa(e.target.value)}>
               {s.equipe.map((p) => <option key={p.id} value={p.id}>{p.nome}</option>)}
             </select>
@@ -350,17 +351,17 @@ export function HorasModule() {
       {!pessoa && <CronometroCartao processos={procs} onMudou={carregar} />}
 
       <KpiGrade>
-        <Kpi icon={Clock} rotulo="Trabalhadas" valor={hm(s.totais.feito)} sub={`jornada de ${hm(s.totais.esperado)}`} meta={s.totais.esperado ? Math.min(1, s.totais.feito / s.totais.esperado) : null} />
-        <Kpi icon={TimerReset} tom={s.totais.extra ? 'alerta' : undefined} rotulo="Horas extras" valor={hm(s.totais.extra)} />
-        <Kpi icon={Hourglass} rotulo="Faltam para a jornada" valor={hm(Math.max(0, s.totais.esperado - s.totais.feito + s.totais.extra))} />
-        {s.totais.custoCents !== undefined && <Kpi icon={CircleDollarSign} rotulo="Custo (com adicional)" valor={reais(s.totais.custoCents)} />}
+        <Kpi icon={Clock} rotulo={tr('Trabalhadas')} valor={hm(s.totais.feito)} sub={tr('jornada de {{tempo}}', { tempo: hm(s.totais.esperado) })} meta={s.totais.esperado ? Math.min(1, s.totais.feito / s.totais.esperado) : null} />
+        <Kpi icon={TimerReset} tom={s.totais.extra ? 'alerta' : undefined} rotulo={tr('Horas extras')} valor={hm(s.totais.extra)} />
+        <Kpi icon={Hourglass} rotulo={tr('Faltam para a jornada')} valor={hm(Math.max(0, s.totais.esperado - s.totais.feito + s.totais.extra))} />
+        {s.totais.custoCents !== undefined && <Kpi icon={CircleDollarSign} rotulo={tr('Custo (com adicional)')} valor={reais(s.totais.custoCents)} />}
       </KpiGrade>
 
       <section className="cab-bloco">
-        <div className="hr-dias" role="table" aria-label="Horas por dia">
+        <div className="hr-dias" role="table" aria-label={tr('Horas por dia')}>
           {s.dias.map((d) => (
             <div key={d.data} className={`hr-dia-col${d.data === hojeIso() ? ' hoje' : ''}${d.especial ? ' especial' : ''}`} role="row">
-              <span className="hr-dia-nome">{d.dia} {d.data.slice(8, 10)}{d.feriado ? ' · feriado' : ''}</span>
+              <span className="hr-dia-nome">{tr(d.dia)} {d.data.slice(8, 10)}{d.feriado ? ` · ${tr('feriado')}` : ''}</span>
               <div className="hr-barra" aria-hidden>
                 <i className="normal" style={{ height: `${((d.feito - d.extra) / maxDia) * 100}%` }} />
                 <i className="extra" style={{ height: `${(d.extra / maxDia) * 100}%` }} />
@@ -368,25 +369,25 @@ export function HorasModule() {
               </div>
               <strong>{d.feito ? hm(d.feito) : '—'}</strong>
               {d.extra > 0 && <small className="hr-extra">+{hm(d.extra)}</small>}
-              <small>{d.esperado ? `de ${hm(d.esperado)}` : 'folga'}</small>
+              <small>{d.esperado ? tr('de {{tempo}}', { tempo: hm(d.esperado) }) : tr('folga')}</small>
             </div>
           ))}
         </div>
       </section>
 
       <section className="cab-bloco">
-        <h3><Plus size={15} /> Lançar horas{pessoa ? ` de ${s.pessoa}` : ''}</h3>
+        <h3><Plus size={15} /> {pessoa ? tr('Lançar horas de {{nome}}', { nome: s.pessoa }) : tr('Lançar horas')}</h3>
         <LancarForm processos={procs} pessoaId={pessoa || undefined} onFeito={carregar} />
       </section>
 
       <section className="cab-bloco">
         <div className="cab-cabeca">
-          <h3><Clock size={15} /> Lançamentos {pessoa ? `de ${s.pessoa}` : ''}</h3>
-          {s.gestor && <button type="button" className="btn btn-quieto" onClick={() => setVerJornada(!verJornada)}>{verJornada ? 'Fechar jornada' : 'Jornada e custo da hora'}</button>}
+          <h3><Clock size={15} /> {pessoa ? tr('Lançamentos de {{nome}}', { nome: s.pessoa }) : tr('Lançamentos')}</h3>
+          {s.gestor && <button type="button" className="btn btn-quieto" onClick={() => setVerJornada(!verJornada)}>{verJornada ? tr('Fechar jornada') : tr('Jornada e custo da hora')}</button>}
         </div>
         {verJornada && s.gestor && <JornadaForm key={s.pessoaId} pessoaId={s.pessoaId} s={s} onSalvo={carregar} />}
         <ListaLancamentos itens={s.lancamentos} onMudou={carregar} />
-        <p className="ng-nota">As extras contam as horas da pessoa em todas as unidades da empresa.</p>
+        <p className="ng-nota">{tr('As extras contam as horas da pessoa em todas as unidades da empresa.')}</p>
       </section>
       {erro && <p className="proposal-error" role="alert">{erro}</p>}
     </div>
@@ -408,22 +409,22 @@ export function HorasDoProcesso({ processoId, etapas, aberto }: { processoId: st
   if (!h) return null;
   const abertas = etapas.filter((e) => !['concluida', 'pulada'].includes(e.status));
   return (
-    <section className="pp-bloco hr-proc" aria-label="Horas">
+    <section className="pp-bloco hr-proc" aria-label={tr('Horas')}>
       <div className="cab-cabeca">
-        <h4><Clock size={15} /> Horas</h4>
+        <h4><Clock size={15} /> {tr('Horas')}</h4>
         <span className="hr-proc-total">
           {hm(h.totais.minutos)}
-          {h.totais.extra > 0 && <> · <span className="hr-extra">{hm(h.totais.extra)} extra</span></>}
+          {h.totais.extra > 0 && <> · <span className="hr-extra">{tr('{{tempo}} extra', { tempo: hm(h.totais.extra) })}</span></>}
           {h.totais.custoCents !== undefined && ` · ${reais(h.totais.custoCents)}`}
         </span>
       </div>
       {aberto && <CronometroCartao processoFixo={processoId} etapas={abertas} onMudou={carregar} />}
       {h.porPessoa.length > 0 && (
-        <p className="ng-nota">{h.porPessoa.map((p) => `${p.pessoa}: ${hm(p.minutos)}${p.extra ? ` (${hm(p.extra)} extra)` : ''}${p.custoCents !== undefined ? ` ${reais(p.custoCents)}` : ''}`).join(' · ')}</p>
+        <p className="ng-nota">{h.porPessoa.map((p) => `${p.pessoa}: ${hm(p.minutos)}${p.extra ? ` (${tr('{{tempo}} extra', { tempo: hm(p.extra) })})` : ''}${p.custoCents !== undefined ? ` ${reais(p.custoCents)}` : ''}`).join(' · ')}</p>
       )}
       <div className="pv-form-botoes">
-        {!lancar && <button type="button" className="btn btn-quieto" onClick={() => setLancar(true)}><Plus size={13} /> Lançar à mão</button>}
-        {h.lancamentos.length > 0 && <button type="button" className="cart-link" onClick={() => setVerTodos(!verTodos)}>{verTodos ? 'Esconder lançamentos' : `Ver ${h.lancamentos.length} lançamento(s)`}</button>}
+        {!lancar && <button type="button" className="btn btn-quieto" onClick={() => setLancar(true)}><Plus size={13} /> {tr('Lançar à mão')}</button>}
+        {h.lancamentos.length > 0 && <button type="button" className="cart-link" onClick={() => setVerTodos(!verTodos)}>{verTodos ? tr('Esconder lançamentos') : tr('Ver {{count}} lançamento(s)', { count: h.lancamentos.length })}</button>}
       </div>
       {lancar && <LancarForm processoFixo={processoId} etapas={abertas} onFeito={async () => (setLancar(false), carregar())} />}
       {verTodos && <ListaLancamentos itens={h.lancamentos} verPessoa onMudou={carregar} />}

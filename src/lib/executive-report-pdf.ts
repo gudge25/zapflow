@@ -5,6 +5,7 @@
  */
 import type { BootstrapData } from '../types';
 import { escapeHtml, openHtmlPrintWindow } from './proposal-a4';
+import { dateLocale, tr } from '../i18n';
 
 const TEAL = '#0D9488';
 const TEXT_PRIMARY = '#0F172A';
@@ -83,7 +84,7 @@ function buildDonutSvg(items: DonutItem[]): string {
     }
   }
   svg += `<text x="${cx}" y="${cy - 2}" text-anchor="middle" font-size="15" font-weight="800" fill="${TEXT_PRIMARY}" font-family="Plus Jakarta Sans,Inter,sans-serif">${items.reduce((s, d) => s + d.value, 0).toLocaleString('pt-BR')}</text>`;
-  svg += `<text x="${cx}" y="${cy + 12}" text-anchor="middle" font-size="8" fill="${TEXT_LABEL}" font-family="Plus Jakarta Sans,Inter,sans-serif">TOTAL</text>`;
+  svg += `<text x="${cx}" y="${cy + 12}" text-anchor="middle" font-size="8" fill="${TEXT_LABEL}" font-family="Plus Jakarta Sans,Inter,sans-serif">${escapeHtml(tr('TOTAL'))}</text>`;
 
   let ly = legendStartY;
   for (const item of active) {
@@ -130,14 +131,14 @@ function renderTable(columns: string[], rows: string[][]): string {
   const head = columns.map((c) => `<th>${escapeHtml(c)}</th>`).join('');
   const body = rows.length
     ? rows.map((r) => `<tr>${r.map((cell) => `<td>${escapeHtml(cell)}</td>`).join('')}</tr>`).join('')
-    : `<tr><td colspan="${columns.length}" style="color:${TEXT_LABEL};text-align:center;padding:16px;">Nenhum registro encontrado.</td></tr>`;
+    : `<tr><td colspan="${columns.length}" style="color:${TEXT_LABEL};text-align:center;padding:16px;">${escapeHtml(tr('Nenhum registro encontrado.'))}</td></tr>`;
   return `<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
 }
 
 export function buildExecutiveReportHtml(spec: ExecutiveReportSpec): string {
   const now = new Date();
-  const dateStr = now.toLocaleDateString('pt-BR');
-  const timeStr = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  const dateStr = now.toLocaleDateString(dateLocale());
+  const timeStr = now.toLocaleTimeString(dateLocale(), { hour: '2-digit', minute: '2-digit' });
   const totalPages = 1 + spec.sections.length;
 
   const coverPage = `
@@ -147,18 +148,18 @@ export function buildExecutiveReportHtml(spec: ExecutiveReportSpec): string {
       <rect x="15" y="15" width="48" height="48" rx="8" fill="${TEAL}" opacity="0.22" transform="rotate(45 39 39)" />
       <rect x="27" y="27" width="48" height="48" rx="8" fill="${TEAL}" opacity="0.34" transform="rotate(45 51 51)" />
     </svg>
-    <div class="cover-kicker">${escapeHtml(spec.workspaceName.toUpperCase())} · RELATÓRIO EXECUTIVO</div>
+    <div class="cover-kicker">${escapeHtml(spec.workspaceName.toUpperCase())} · ${escapeHtml(tr('RELATÓRIO EXECUTIVO'))}</div>
     <h1 class="cover-title">${escapeHtml(spec.reportTitle)}</h1>
     <p class="cover-sub">${escapeHtml(spec.subtitle)}</p>
     <div class="cover-meta">
-      <div><span>PERÍODO DE REFERÊNCIA</span><strong>${escapeHtml(spec.periodLabel)}</strong></div>
-      <div><span>EMITIDO EM</span><strong>${dateStr} às ${timeStr}</strong></div>
-      <div><span>ORIGEM DOS DADOS</span><strong>Banco SQLite local (ZapFlow OS)</strong></div>
-      <div><span>SEÇÕES</span><strong>${spec.sections.length} cadernos analíticos</strong></div>
+      <div><span>${escapeHtml(tr('PERÍODO DE REFERÊNCIA'))}</span><strong>${escapeHtml(spec.periodLabel)}</strong></div>
+      <div><span>${escapeHtml(tr('EMITIDO EM'))}</span><strong>${escapeHtml(tr('{{data}} às {{hora}}', { data: dateStr, hora: timeStr }))}</strong></div>
+      <div><span>${escapeHtml(tr('ORIGEM DOS DADOS'))}</span><strong>${escapeHtml(tr('Banco SQLite local (ZapFlow OS)'))}</strong></div>
+      <div><span>${escapeHtml(tr('SEÇÕES'))}</span><strong>${escapeHtml(tr('{{count}} cadernos analíticos', { count: spec.sections.length }))}</strong></div>
     </div>
     <div class="page-footer">
       <span>${escapeHtml(spec.reportTitle)}</span>
-      <span>Página 1 de ${totalPages}</span>
+      <span>${escapeHtml(tr('Página {{pagina}} de {{total}}', { pagina: 1, total: totalPages }))}</span>
       <span>${dateStr} ${timeStr}</span>
     </div>
   </section>`;
@@ -171,7 +172,7 @@ export function buildExecutiveReportHtml(spec: ExecutiveReportSpec): string {
       <section class="page ${isLast ? 'last' : ''}">
         <div class="page-header">
           <div class="page-header-row">
-            <span>${escapeHtml(spec.workspaceName.toUpperCase())} — OPERAÇÃO CRM</span>
+            <span>${escapeHtml(spec.workspaceName.toUpperCase())} — ${escapeHtml(tr('OPERAÇÃO CRM'))}</span>
             <span>${escapeHtml(sec.kicker)}</span>
           </div>
           <div class="sep"></div>
@@ -195,13 +196,13 @@ export function buildExecutiveReportHtml(spec: ExecutiveReportSpec): string {
         </div>` : ''}
 
         ${sec.insights?.length ? `<div class="insights">
-          <div class="insights-title">INSIGHTS EXECUTIVOS</div>
+          <div class="insights-title">${escapeHtml(tr('INSIGHTS EXECUTIVOS'))}</div>
           ${sec.insights.map((txt) => `<p><span>▪</span><span>${escapeHtml(txt)}</span></p>`).join('')}
         </div>` : ''}
 
         <div class="page-footer">
           <span>${escapeHtml(spec.reportTitle)}</span>
-          <span>Página ${pageNum} de ${totalPages}</span>
+          <span>${escapeHtml(tr('Página {{pagina}} de {{total}}', { pagina: pageNum, total: totalPages }))}</span>
           <span>${dateStr} ${timeStr}</span>
         </div>
       </section>`;
@@ -209,7 +210,7 @@ export function buildExecutiveReportHtml(spec: ExecutiveReportSpec): string {
     .join('');
 
   return `<!doctype html>
-<html lang="pt-BR">
+<html lang="${dateLocale()}">
 <head>
   <meta charset="utf-8" />
   <title>${escapeHtml(spec.reportTitle)}</title>
@@ -289,40 +290,40 @@ export function openDailyCloseExecutiveReport(data: BootstrapData, workspaceName
   const marginPct = dc.totalSales > 0 ? Math.round((dc.netProfit / dc.totalSales) * 100) : 0;
   const html = buildExecutiveReportHtml({
     workspaceName,
-    reportTitle: 'Relatório Executivo — Fechamento & Caixa',
-    subtitle: 'Consolidado financeiro do dia com faturamento, custos operacionais, lucro líquido, pedidos e alerta de reposição de estoque.',
-    periodLabel: `Fechamento de ${dc.date}`,
+    reportTitle: tr('Relatório Executivo — Fechamento & Caixa'),
+    subtitle: tr('Consolidado financeiro do dia com faturamento, custos operacionais, lucro líquido, pedidos e alerta de reposição de estoque.'),
+    periodLabel: tr('Fechamento de {{data}}', { data: dc.date }),
     sections: [
       {
-        kicker: 'SEÇÃO 01 · FINANCEIRO DO DIA',
-        title: 'Resumo de Caixa e Resultado',
+        kicker: tr('SEÇÃO 01 · FINANCEIRO DO DIA'),
+        title: tr('Resumo de Caixa e Resultado'),
         kpis: [
-          { label: 'Faturamento', value: money(dc.totalSales), trend: dc.totalSales > 0 ? 'up' : 'flat', trendLabel: `${dc.ordersCount} pedidos` },
-          { label: 'Custos lançados', value: money(dc.totalExpenses), trend: dc.totalExpenses > 0 ? 'down' : 'flat', trendLabel: `${data.expenses.length} itens` },
-          { label: 'Lucro líquido', value: money(dc.netProfit), trend: dc.netProfit >= 0 ? 'up' : 'down', trendLabel: `${marginPct}% margem` },
-          { label: 'Reposição', value: String(dc.lowStock.length), sub: 'Itens abaixo do mínimo', trend: dc.lowStock.length > 0 ? 'down' : 'up', trendLabel: dc.lowStock.length > 0 ? 'Atenção' : 'Ok' },
+          { label: tr('Faturamento'), value: money(dc.totalSales), trend: dc.totalSales > 0 ? 'up' : 'flat', trendLabel: tr('{{count}} pedidos', { count: dc.ordersCount }) },
+          { label: tr('Custos lançados'), value: money(dc.totalExpenses), trend: dc.totalExpenses > 0 ? 'down' : 'flat', trendLabel: tr('{{count}} itens', { count: data.expenses.length }) },
+          { label: tr('Lucro líquido'), value: money(dc.netProfit), trend: dc.netProfit >= 0 ? 'up' : 'down', trendLabel: tr('{{pct}}% margem', { pct: marginPct }) },
+          { label: tr('Reposição'), value: String(dc.lowStock.length), sub: tr('Itens abaixo do mínimo'), trend: dc.lowStock.length > 0 ? 'down' : 'up', trendLabel: dc.lowStock.length > 0 ? tr('Atenção') : tr('Ok') },
         ],
         donut: {
-          title: 'Receita vs Custos',
+          title: tr('Receita vs Custos'),
           items: [
-            { label: 'Lucro líquido', value: Math.max(0, dc.netProfit), color: '#0D9488' },
-            { label: 'Custos operacionais', value: Math.max(0, dc.totalExpenses), color: '#D97706' },
+            { label: tr('Lucro líquido'), value: Math.max(0, dc.netProfit), color: '#0D9488' },
+            { label: tr('Custos operacionais'), value: Math.max(0, dc.totalExpenses), color: '#D97706' },
           ],
         },
         bars: {
-          title: 'Pedidos recentes',
+          title: tr('Pedidos recentes'),
           items: data.orders.slice(0, 6).map((o) => ({ label: o.customer_name, value: Number(o.total_amount || 0), formatted: money(o.total_amount) })),
         },
         table: {
-          title: 'Ordens e pedidos',
-          columns: ['Cliente', 'Item', 'Qtd', 'Etapa', 'Total'],
+          title: tr('Ordens e pedidos'),
+          columns: [tr('Cliente'), tr('Item'), tr('Qtd'), tr('Etapa'), tr('Total')],
           rows: data.orders.slice(0, 14).map((o) => [o.customer_name, o.item_name, String(o.quantity), o.op_stage, money(o.total_amount)]),
         },
         insights: [
-          `Faturamento consolidado de ${money(dc.totalSales)} com margem líquida de ${marginPct}% (${money(dc.netProfit)}).`,
+          tr('Faturamento consolidado de {{total}} com margem líquida de {{pct}}% ({{lucro}}).', { total: money(dc.totalSales), pct: marginPct, lucro: money(dc.netProfit) }),
           dc.lowStock.length > 0
-            ? `${dc.lowStock.length} item(ns) atingiram estoque mínimo e precisam de reposição.`
-            : 'Estoque saudável: nenhum item abaixo do mínimo configurado.',
+            ? tr('{{count}} item(ns) atingiram estoque mínimo e precisam de reposição.', { count: dc.lowStock.length })
+            : tr('Estoque saudável: nenhum item abaixo do mínimo configurado.'),
         ],
       },
     ],
@@ -338,38 +339,38 @@ export function openDashboardExecutiveReport(data: BootstrapData, workspaceName 
 
   const html = buildExecutiveReportHtml({
     workspaceName,
-    reportTitle: 'Relatório Executivo — Operação CRM',
-    subtitle: 'Panorama consolidado de funil comercial, propostas, pedidos operacionais e faturamento do ZapFlow.',
-    periodLabel: `Posição em ${new Date().toLocaleDateString('pt-BR')}`,
+    reportTitle: tr('Relatório Executivo — Operação CRM'),
+    subtitle: tr('Panorama consolidado de funil comercial, propostas, pedidos operacionais e faturamento do ZapFlow.'),
+    periodLabel: tr('Posição em {{data}}', { data: new Date().toLocaleDateString(dateLocale()) }),
     sections: [
       {
-        kicker: 'SEÇÃO 01 · PANORAMA COMERCIAL',
-        title: 'Funil, Contatos e Propostas',
+        kicker: tr('SEÇÃO 01 · PANORAMA COMERCIAL'),
+        title: tr('Funil, Contatos e Propostas'),
         kpis: [
-          { label: 'Contatos no CRM', value: String(data.contacts.length), trend: 'up', trendLabel: 'Base ativa' },
-          { label: 'Pipeline total', value: money(totalPipeline), trend: 'up', trendLabel: 'Em negociação' },
-          { label: 'Propostas', value: String(data.proposals.length), sub: `${data.proposals.filter((p) => p.status === 'accepted').length} aceitas` },
-          { label: 'Lucro do dia', value: money(data.dailyClose.netProfit), trend: data.dailyClose.netProfit >= 0 ? 'up' : 'down', trendLabel: `${data.orders.length} pedidos` },
+          { label: tr('Contatos no CRM'), value: String(data.contacts.length), trend: 'up', trendLabel: tr('Base ativa') },
+          { label: tr('Pipeline total'), value: money(totalPipeline), trend: 'up', trendLabel: tr('Em negociação') },
+          { label: tr('Propostas'), value: String(data.proposals.length), sub: tr('{{count}} aceitas', { count: data.proposals.filter((p) => p.status === 'accepted').length }) },
+          { label: tr('Lucro do dia'), value: money(data.dailyClose.netProfit), trend: data.dailyClose.netProfit >= 0 ? 'up' : 'down', trendLabel: tr('{{count}} pedidos', { count: data.orders.length }) },
         ],
         donut: {
-          title: 'Distribuição por Etapa',
+          title: tr('Distribuição por Etapa'),
           items: Object.entries(stageCounts).map(([label, value], i) => ({ label, value, color: stageColors[i % stageColors.length] })),
         },
         bars: {
-          title: 'Maiores oportunidades',
+          title: tr('Maiores oportunidades'),
           items: [...data.contacts]
             .sort((a, b) => Number(b.deal_value || 0) - Number(a.deal_value || 0))
             .slice(0, 6)
             .map((c) => ({ label: c.name, value: Number(c.deal_value || 0), formatted: money(c.deal_value) })),
         },
         table: {
-          title: 'Carteira ativa',
-          columns: ['Cliente', 'WhatsApp', 'Nicho', 'Etapa', 'Valor'],
+          title: tr('Carteira ativa'),
+          columns: [tr('Cliente'), 'WhatsApp', tr('Nicho'), tr('Etapa'), tr('Valor')],
           rows: data.contacts.slice(0, 15).map((c) => [c.name, c.phone, c.niche, c.stage, money(c.deal_value)]),
         },
         insights: [
-          `Pipeline comercial soma ${money(totalPipeline)} distribuídos em ${data.contacts.length} contatos ativos.`,
-          `Módulo de Propostas registra ${data.proposals.length} documento(s) e ${data.meetings.length} reunião(ões) na agenda.`,
+          tr('Pipeline comercial soma {{total}} distribuídos em {{n}} contatos ativos.', { total: money(totalPipeline), n: data.contacts.length }),
+          tr('Módulo de Propostas registra {{docs}} documento(s) e {{reunioes}} reunião(ões) na agenda.', { docs: data.proposals.length, reunioes: data.meetings.length }),
         ],
       },
     ],
@@ -382,35 +383,35 @@ export function openProposalsExecutiveReport(data: BootstrapData, workspaceName 
   const accAmt = data.proposals.filter((p) => p.status === 'accepted').reduce((s, p) => s + Number(p.amount || 0), 0);
   const html = buildExecutiveReportHtml({
     workspaceName,
-    reportTitle: 'Relatório Executivo — Propostas Comerciais',
-    subtitle: 'Consolidado de propostas em rascunho, enviadas, aceitas e recusadas com valores e taxa de conversão.',
-    periodLabel: `Emitido em ${new Date().toLocaleDateString('pt-BR')}`,
+    reportTitle: tr('Relatório Executivo — Propostas Comerciais'),
+    subtitle: tr('Consolidado de propostas em rascunho, enviadas, aceitas e recusadas com valores e taxa de conversão.'),
+    periodLabel: tr('Emitido em {{data}}', { data: new Date().toLocaleDateString(dateLocale()) }),
     sections: [
       {
-        kicker: 'SEÇÃO 01 · COMERCIAL / PROPOSTAS',
-        title: 'Performance de Propostas',
+        kicker: tr('SEÇÃO 01 · COMERCIAL / PROPOSTAS'),
+        title: tr('Performance de Propostas'),
         kpis: [
-          { label: 'Total emitidas', value: String(data.proposals.length) },
-          { label: 'Valor em aberto', value: money(openAmt), trend: 'flat', trendLabel: 'Rascunho + enviadas' },
-          { label: 'Valor aceito', value: money(accAmt), trend: accAmt > 0 ? 'up' : 'flat', trendLabel: 'Fechado' },
-          { label: 'Recusadas', value: String(data.proposals.filter((p) => p.status === 'rejected').length) },
+          { label: tr('Total emitidas'), value: String(data.proposals.length) },
+          { label: tr('Valor em aberto'), value: money(openAmt), trend: 'flat', trendLabel: tr('Rascunho + enviadas') },
+          { label: tr('Valor aceito'), value: money(accAmt), trend: accAmt > 0 ? 'up' : 'flat', trendLabel: tr('Fechado') },
+          { label: tr('Recusadas'), value: String(data.proposals.filter((p) => p.status === 'rejected').length) },
         ],
         donut: {
-          title: 'Status das Propostas',
+          title: tr('Status das Propostas'),
           items: [
-            { label: 'Rascunho', value: data.proposals.filter((p) => p.status === 'draft').length, color: '#64748B' },
-            { label: 'Enviada', value: data.proposals.filter((p) => p.status === 'sent').length, color: '#2563EB' },
-            { label: 'Aceita', value: data.proposals.filter((p) => p.status === 'accepted').length, color: '#16A34A' },
-            { label: 'Recusada', value: data.proposals.filter((p) => p.status === 'rejected').length, color: '#DC2626' },
+            { label: tr('Rascunho'), value: data.proposals.filter((p) => p.status === 'draft').length, color: '#64748B' },
+            { label: tr('Enviada'), value: data.proposals.filter((p) => p.status === 'sent').length, color: '#2563EB' },
+            { label: tr('Aceita'), value: data.proposals.filter((p) => p.status === 'accepted').length, color: '#16A34A' },
+            { label: tr('Recusada'), value: data.proposals.filter((p) => p.status === 'rejected').length, color: '#DC2626' },
           ],
         },
         table: {
-          title: 'Lista de propostas',
-          columns: ['Título', 'Cliente', 'Status', 'Data', 'Valor'],
-          rows: data.proposals.map((p) => [p.title, p.contact_name || 'Cliente', p.status, new Date(p.created_at).toLocaleDateString('pt-BR'), money(p.amount)]),
+          title: tr('Lista de propostas'),
+          columns: [tr('Título'), tr('Cliente'), tr('Status'), tr('Data'), tr('Valor')],
+          rows: data.proposals.map((p) => [p.title, p.contact_name || tr('Cliente'), p.status, new Date(p.created_at).toLocaleDateString(dateLocale()), money(p.amount)]),
         },
         insights: [
-          `Valor total em aberto nas propostas: ${money(openAmt)}; valor já aceito: ${money(accAmt)}.`,
+          tr('Valor total em aberto nas propostas: {{aberto}}; valor já aceito: {{aceito}}.', { aberto: money(openAmt), aceito: money(accAmt) }),
         ],
       },
     ],

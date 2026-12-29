@@ -4,6 +4,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Building2, Pencil, Plus, Store, Upload } from 'lucide-react';
 import { chamar } from '../lib/processos';
+import { Trans } from 'react-i18next';
+import { tr } from '../i18n';
 
 type Empresa = { id: string; nome: string; cor: string; unidades: number };
 type Item = { id: string; nome: string; categoria: string; tipo: string; preco: number; descricao: string; ativo: boolean; unidades: Record<string, { preco: number; proprio: boolean }> };
@@ -31,7 +33,7 @@ export function CatalogoEmpresa({ onToast }: { onToast: (m: string) => void }) {
         setEmpresas(r.empresas);
         setEmpresa((e) => e || r.empresas.find((x) => x.unidades > 1)?.id || r.empresas[0]?.id || '');
       },
-      (e) => setErro(e instanceof Error ? e.message : 'Falha ao carregar.')
+      (e) => setErro(e instanceof Error ? e.message : tr('Falha ao carregar.'))
     );
   }, []);
   const carregar = useCallback(async () => {
@@ -42,7 +44,7 @@ export function CatalogoEmpresa({ onToast }: { onToast: (m: string) => void }) {
       setLiberado(r.ajustes.find((a) => a.chave === 'catalogo.preco_proprio')?.empresa === true);
       setErro('');
     } catch (e) {
-      setErro(e instanceof Error ? e.message : 'Falha ao carregar.');
+      setErro(e instanceof Error ? e.message : tr('Falha ao carregar.'));
     }
   }, [empresa]);
   useEffect(() => {
@@ -60,7 +62,7 @@ export function CatalogoEmpresa({ onToast }: { onToast: (m: string) => void }) {
       await carregar();
       return true;
     } catch (e) {
-      setErro(e instanceof Error ? e.message : 'Não deu certo.');
+      setErro(e instanceof Error ? e.message : tr('Não deu certo.'));
       return false;
     } finally {
       setOcupado(false);
@@ -69,7 +71,7 @@ export function CatalogoEmpresa({ onToast }: { onToast: (m: string) => void }) {
   const mudarRegra = (v: boolean) =>
     agir(
       () => chamar(`/api/rede/regras/${empresa}`, { method: 'PATCH', body: { 'catalogo.preco_proprio': { valor: v, travado: true } } }),
-      v ? 'As unidades podem pôr o preço delas nos itens da empresa.' : 'Todas as unidades usam o preço da empresa.'
+      v ? tr('As unidades podem pôr o preço delas nos itens da empresa.') : tr('Todas as unidades usam o preço da empresa.')
     );
   const salvar = async (ev: React.FormEvent) => {
     ev.preventDefault();
@@ -77,13 +79,13 @@ export function CatalogoEmpresa({ onToast }: { onToast: (m: string) => void }) {
     const corpo = { nome: form.nome, categoria: form.categoria || 'Geral', preco: form.preco.replace(/\./g, '').replace(',', '.'), tipo: form.tipo, descricao: form.descricao };
     const feito = await agir(
       () => (form.id ? chamar(`/api/rede/catalogo/${empresa}/${form.id}`, { method: 'PATCH', body: corpo }) : chamar(`/api/rede/catalogo/${empresa}`, { method: 'POST', body: corpo })),
-      form.id ? 'Item salvo. As unidades já receberam.' : 'Item criado em todas as unidades.'
+      form.id ? tr('Item salvo. As unidades já receberam.') : tr('Item criado em todas as unidades.')
     );
     if (feito) setForm(null);
   };
 
-  if (!empresas) return <p className="cab-vazio">{erro || 'Carregando…'}</p>;
-  if (!empresas.length) return <p className="cab-vazio">Você não cuida do catálogo de nenhuma empresa. Quem cuida é o dono ou o gestor da empresa.</p>;
+  if (!empresas) return <p className="cab-vazio">{erro || tr('Carregando…')}</p>;
+  if (!empresas.length) return <p className="cab-vazio">{tr('Você não cuida do catálogo de nenhuma empresa. Quem cuida é o dono ou o gestor da empresa.')}</p>;
   const emp = empresas.find((e) => e.id === empresa);
   const ativos = visao?.itens.filter((i) => i.ativo) || [];
   const proprios = ativos.reduce((n, i) => n + Object.values(i.unidades).filter((u) => u.proprio).length, 0);
@@ -93,21 +95,21 @@ export function CatalogoEmpresa({ onToast }: { onToast: (m: string) => void }) {
     <tr className="ce-form-linha">
       <td colSpan={3 + (visao?.unidades.length || 0)}>
         <form className="ce-form" onSubmit={salvar}>
-          <input className="input" aria-label="Nome do item" placeholder="Nome do item" value={form?.nome || ''} onChange={(e) => setForm({ ...form!, nome: e.target.value })} autoFocus maxLength={120} />
-          <input className="input" aria-label="Categoria" placeholder="Categoria" value={form?.categoria || ''} onChange={(e) => setForm({ ...form!, categoria: e.target.value })} maxLength={60} />
-          <input className="input num" aria-label="Preço da empresa" placeholder="Preço (R$)" inputMode="decimal" value={form?.preco || ''} onChange={(e) => setForm({ ...form!, preco: e.target.value })} />
-          <select className="input" aria-label="Tipo" value={form?.tipo || 'service'} onChange={(e) => setForm({ ...form!, tipo: e.target.value })}>
-            <option value="service">Serviço</option>
-            <option value="physical">Produto</option>
-            <option value="digital">Digital</option>
+          <input className="input" aria-label={tr('Nome do item')} placeholder={tr('Nome do item')} value={form?.nome || ''} onChange={(e) => setForm({ ...form!, nome: e.target.value })} autoFocus maxLength={120} />
+          <input className="input" aria-label={tr('Categoria')} placeholder={tr('Categoria')} value={form?.categoria || ''} onChange={(e) => setForm({ ...form!, categoria: e.target.value })} maxLength={60} />
+          <input className="input num" aria-label={tr('Preço da empresa')} placeholder={tr('Preço (R$)')} inputMode="decimal" value={form?.preco || ''} onChange={(e) => setForm({ ...form!, preco: e.target.value })} />
+          <select className="input" aria-label={tr('Tipo')} value={form?.tipo || 'service'} onChange={(e) => setForm({ ...form!, tipo: e.target.value })}>
+            <option value="service">{tr('Serviço')}</option>
+            <option value="physical">{tr('Produto')}</option>
+            <option value="digital">{tr('Digital')}</option>
           </select>
-          <input className="input ce-desc" aria-label="Descrição" placeholder="Descrição (vai para propostas e para a IA)" value={form?.descricao || ''} onChange={(e) => setForm({ ...form!, descricao: e.target.value })} maxLength={2000} />
+          <input className="input ce-desc" aria-label={tr('Descrição')} placeholder={tr('Descrição (vai para propostas e para a IA)')} value={form?.descricao || ''} onChange={(e) => setForm({ ...form!, descricao: e.target.value })} maxLength={2000} />
           <span className="ce-form-acoes">
             <button type="button" className="pg-btn" onClick={() => setForm(null)}>
-              Cancelar
+              {tr('Cancelar')}
             </button>
             <button type="submit" className="pg-btn is-primario" disabled={ocupado}>
-              {form?.id ? 'Salvar' : 'Criar em todas'}
+              {form?.id ? tr('Salvar') : tr('Criar em todas')}
             </button>
           </span>
         </form>
@@ -119,28 +121,28 @@ export function CatalogoEmpresa({ onToast }: { onToast: (m: string) => void }) {
     <div className="rge pz ce">
       <div className="rge-topo">
         {empresas.length > 1 && (
-          <div className="rge-empresas" role="tablist" aria-label="Empresa">
+          <div className="rge-empresas" role="tablist" aria-label={tr('Empresa')}>
             {empresas.map((e) => (
               <button key={e.id} type="button" role="tab" aria-selected={e.id === empresa} className={e.id === empresa ? 'active' : ''} onClick={() => setEmpresa(e.id)}>
-                <i style={{ background: e.cor }} aria-hidden /> {e.nome} <small>{e.unidades} {e.unidades === 1 ? 'unidade' : 'unidades'}</small>
+                <i style={{ background: e.cor }} aria-hidden /> {e.nome} <small>{tr('{{count}} unidades', { count: e.unidades })}</small>
               </button>
             ))}
           </div>
         )}
         <div className="pz-acoes">
           <span className="pz-resumo">
-            <b className="num">{ativos.length}</b> {ativos.length === 1 ? 'item' : 'itens'} da empresa nas {emp?.unidades ?? 0} unidades
+            <Trans i18nKey="<b>{{count}}</b> itens da empresa nas {{unidades}} unidades" count={ativos.length} values={{ unidades: emp?.unidades ?? 0 }} components={{ b: <b className="num" /> }} />
             {liberado ? (
               <>
                 {' '}
-                · <b className="num">{proprios}</b> com preço próprio
+                · <b className="num">{proprios}</b> {tr('com preço próprio')}
               </>
             ) : null}
           </span>
           {comProprios.length > 0 && (
             <span className="ce-trazer">
-              <select className="input" aria-label="Unidade de onde trazer os produtos" value={origem} onChange={(e) => setOrigem(e.target.value)}>
-                <option value="">Trazer os produtos de…</option>
+              <select className="input" aria-label={tr('Unidade de onde trazer os produtos')} value={origem} onChange={(e) => setOrigem(e.target.value)}>
+                <option value="">{tr('Trazer os produtos de…')}</option>
                 {comProprios.map((u) => (
                   <option key={u.id} value={u.id}>
                     {u.nome} ({u.produtosProprios})
@@ -151,24 +153,24 @@ export function CatalogoEmpresa({ onToast }: { onToast: (m: string) => void }) {
                 type="button"
                 className="btn"
                 disabled={!origem || ocupado}
-                onClick={async () => (await agir(() => chamar(`/api/rede/catalogo/${empresa}/trazer`, { method: 'POST', body: { unidadeId: origem } }), 'Produtos trazidos para o catálogo da empresa.')) && setOrigem('')}
+                onClick={async () => (await agir(() => chamar(`/api/rede/catalogo/${empresa}/trazer`, { method: 'POST', body: { unidadeId: origem } }), tr('Produtos trazidos para o catálogo da empresa.'))) && setOrigem('')}
               >
-                <Upload size={14} /> Trazer
+                <Upload size={14} /> {tr('Trazer')}
               </button>
             </span>
           )}
         </div>
       </div>
 
-      <div className="ce-regra" role="radiogroup" aria-label="Preço nas unidades">
-        <span>Preço nas unidades</span>
+      <div className="ce-regra" role="radiogroup" aria-label={tr('Preço nas unidades')}>
+        <span>{tr('Preço nas unidades')}</span>
         <button type="button" role="radio" aria-checked={!liberado} className={!liberado ? 'is-on' : ''} disabled={ocupado} onClick={() => liberado && mudarRegra(false)}>
-          <Building2 size={13} /> Só o da empresa
+          <Building2 size={13} /> {tr('Só o da empresa')}
         </button>
         <button type="button" role="radio" aria-checked={liberado} className={liberado ? 'is-on' : ''} disabled={ocupado} onClick={() => !liberado && mudarRegra(true)}>
-          <Store size={13} /> Cada unidade pode ter o seu
+          <Store size={13} /> {tr('Cada unidade pode ter o seu')}
         </button>
-        <small>Nome, categoria e descrição são sempre da empresa. Estoque e custo continuam de cada unidade.</small>
+        <small>{tr('Nome, categoria e descrição são sempre da empresa. Estoque e custo continuam de cada unidade.')}</small>
       </div>
       {erro && (
         <p className="proposal-error" role="alert">
@@ -177,18 +179,18 @@ export function CatalogoEmpresa({ onToast }: { onToast: (m: string) => void }) {
       )}
 
       {!visao ? (
-        <p className="cab-vazio">Carregando…</p>
+        <p className="cab-vazio">{tr('Carregando…')}</p>
       ) : (
-        <section className="pz-mapa" aria-label="Preço de cada item em cada unidade">
+        <section className="pz-mapa" aria-label={tr('Preço de cada item em cada unidade')}>
           <table>
             <thead>
               <tr>
-                <th>Item</th>
-                <th>Preço da empresa</th>
+                <th>{tr('Item')}</th>
+                <th>{tr('Preço da empresa')}</th>
                 {visao.unidades.map((u) => (
                   <th key={u.id}>{u.nome}</th>
                 ))}
-                <th aria-label="Ações" />
+                <th aria-label={tr('Ações')} />
               </tr>
             </thead>
             <tbody>
@@ -202,7 +204,7 @@ export function CatalogoEmpresa({ onToast }: { onToast: (m: string) => void }) {
                         <strong>{i.nome}</strong>
                         <small>
                           {i.categoria}
-                          {i.ativo ? '' : ' · desativado'}
+                          {i.ativo ? '' : ` · ${tr('desativado')}`}
                         </small>
                       </span>
                     </th>
@@ -216,12 +218,12 @@ export function CatalogoEmpresa({ onToast }: { onToast: (m: string) => void }) {
                           {!p ? (
                             <span className="pz-sem">—</span>
                           ) : p.proprio ? (
-                            <span className="pz-uso" title="Preço próprio desta unidade">
+                            <span className="pz-uso" title={tr('Preço próprio desta unidade')}>
                               <Store size={12} aria-hidden /> <span className="num">{brl(p.preco)}</span>
                             </span>
                           ) : (
-                            <span className="pz-uso is-padrao" title="Usa o preço da empresa">
-                              <Building2 size={12} aria-hidden /> da empresa
+                            <span className="pz-uso is-padrao" title={tr('Usa o preço da empresa')}>
+                              <Building2 size={12} aria-hidden /> {tr('da empresa')}
                             </span>
                           )}
                         </td>
@@ -230,7 +232,7 @@ export function CatalogoEmpresa({ onToast }: { onToast: (m: string) => void }) {
                     <td className="pz-trava-cel">
                       <span className="ce-acoes">
                         {i.ativo && (
-                          <button type="button" className="pg-icone" aria-label={`Editar ${i.nome}`} onClick={() => setForm({ id: i.id, nome: i.nome, categoria: i.categoria, preco: String(i.preco).replace('.', ','), tipo: i.tipo, descricao: i.descricao })}>
+                          <button type="button" className="pg-icone" aria-label={tr('Editar {{nome}}', { nome: i.nome })} onClick={() => setForm({ id: i.id, nome: i.nome, categoria: i.categoria, preco: String(i.preco).replace('.', ','), tipo: i.tipo, descricao: i.descricao })}>
                             <Pencil size={14} />
                           </button>
                         )}
@@ -238,9 +240,9 @@ export function CatalogoEmpresa({ onToast }: { onToast: (m: string) => void }) {
                           type="button"
                           className="pg-btn is-quieto"
                           disabled={ocupado}
-                          onClick={() => agir(() => chamar(`/api/rede/catalogo/${empresa}/${i.id}`, { method: 'PATCH', body: { ativo: !i.ativo } }), i.ativo ? `${i.nome} saiu das unidades.` : `${i.nome} voltou para as unidades.`)}
+                          onClick={() => agir(() => chamar(`/api/rede/catalogo/${empresa}/${i.id}`, { method: 'PATCH', body: { ativo: !i.ativo } }), i.ativo ? tr('{{nome}} saiu das unidades.', { nome: i.nome }) : tr('{{nome}} voltou para as unidades.', { nome: i.nome }))}
                         >
-                          {i.ativo ? 'Desativar' : 'Reativar'}
+                          {i.ativo ? tr('Desativar') : tr('Reativar')}
                         </button>
                       </span>
                     </td>
@@ -251,7 +253,7 @@ export function CatalogoEmpresa({ onToast }: { onToast: (m: string) => void }) {
               {!visao.itens.length && !form && (
                 <tr>
                   <td colSpan={3 + visao.unidades.length} className="pz-sem">
-                    Nenhum item ainda. Crie um ou traga os produtos de uma unidade.
+                    {tr('Nenhum item ainda. Crie um ou traga os produtos de uma unidade.')}
                   </td>
                 </tr>
               )}
@@ -259,7 +261,7 @@ export function CatalogoEmpresa({ onToast }: { onToast: (m: string) => void }) {
           </table>
           {!form && (
             <button type="button" className="pg-btn is-quieto ce-novo" onClick={() => setForm({ ...vazio })}>
-              <Plus size={14} /> Novo item da empresa
+              <Plus size={14} /> {tr('Novo item da empresa')}
             </button>
           )}
         </section>

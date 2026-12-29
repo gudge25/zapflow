@@ -5,6 +5,7 @@ import { AlertTriangle, ArrowDownLeft, ArrowUpRight, PiggyBank, Receipt, Scale, 
 import { Area, Barras, Kpi, KpiGrade, Painel, Ranking, Rosca } from './ui/Kit';
 import { useRede } from '../lib/rede';
 import { RateiosEmpresa } from './RateiosEmpresa';
+import { tr } from '../i18n';
 
 type Linha = {
   id: string;
@@ -106,21 +107,21 @@ function CaixaDiaADia({ serie, dias }: { serie: Linha['serie']; dias: number }) 
         {p ? (
           <>
             <b>{rotulo(p.dia)}</b>
-            <span className="is-entrou">entrou {reais(p.entrou)}</span>
-            <span className="is-saiu">saiu {reais(p.saiu)}</span>
+            <span className="is-entrou">{tr('entrou {{valor}}', { valor: reais(p.entrou) })}</span>
+            <span className="is-saiu">{tr('saiu {{valor}}', { valor: reais(p.saiu) })}</span>
           </>
         ) : (
           <>
             <span className="is-entrou">
-              <i aria-hidden /> Entrou
+              <i aria-hidden /> {tr('Entrou')}
             </span>
             <span className="is-saiu">
-              <i aria-hidden /> Saiu
+              <i aria-hidden /> {tr('Saiu')}
             </span>
           </>
         )}
       </div>
-      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={`Caixa dos últimos ${dias} dias`} onMouseLeave={() => setFoco(null)}>
+      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={tr('Caixa dos últimos {{dias}} dias', { dias })} onMouseLeave={() => setFoco(null)}>
         <line x1="0" x2={W} y1={meio} y2={meio} className="fr-eixo" />
         {pontos.map((d, i) => {
           const x = i * passo + (passo - larg) / 2;
@@ -138,7 +139,7 @@ function CaixaDiaADia({ serie, dias }: { serie: Linha['serie']; dias: number }) 
       <div className="fr-caixa-eixo" aria-hidden>
         <span>{rotulo(pontos[0].dia)}</span>
         <span>{rotulo(pontos[Math.floor(pontos.length / 2)].dia)}</span>
-        <span>hoje</span>
+        <span>{tr('hoje')}</span>
       </div>
     </div>
   );
@@ -168,7 +169,7 @@ export function FinanceiroRede({ onEntrar }: { onEntrar: (unidadeId: string) => 
     fetch(`/api/rede/financeiro?dias=${dias}`)
       .then(async (r) => {
         const j = await r.json();
-        if (!r.ok) throw new Error(j.error || 'Não deu para carregar o financeiro.');
+        if (!r.ok) throw new Error(j.error || tr('Não deu para carregar o financeiro.'));
         // "Sobrou" já vem descontado do rateio dos custos da empresa.
         if (vivo) setLinhas((j.unidades as Linha[]).map((l) => (l.erro ? l : { ...l, caixa: l.caixa - (l.rateio || 0) })));
       })
@@ -180,7 +181,7 @@ export function FinanceiroRede({ onEntrar }: { onEntrar: (unidadeId: string) => 
 
   const validas = (linhas || []).filter((l) => !l.erro);
   const doFiltro = validas.filter((l) => !empresa || l.empresaId === empresa);
-  const total = useMemo(() => somar(doFiltro, { id: 'total', nome: 'Total', empresaId: '', empresa: '', cor: 'var(--tinta-1)', cidade: '', uf: '' }), [doFiltro]);
+  const total = useMemo(() => somar(doFiltro, { id: 'total', nome: tr('Total'), empresaId: '', empresa: '', cor: 'var(--tinta-1)', cidade: '', uf: '' }), [doFiltro]);
   const tabela = useMemo(() => {
     const base =
       por === 'empresa'
@@ -235,24 +236,24 @@ export function FinanceiroRede({ onEntrar }: { onEntrar: (unidadeId: string) => 
   );
 
   if (erro) return <div className="pg-vazio">{erro}</div>;
-  if (!linhas) return <div className="pg-vazio">Carregando o financeiro das unidades…</div>;
+  if (!linhas) return <div className="pg-vazio">{tr('Carregando o financeiro das unidades…')}</div>;
   if (!validas.length)
-    return <div className="pg-vazio">{linhas.length ? 'Não deu para ler o financeiro das unidades agora.' : 'Seu cargo não vê o financeiro de nenhuma unidade.'}</div>;
+    return <div className="pg-vazio">{linhas.length ? tr('Não deu para ler o financeiro das unidades agora.') : tr('Seu cargo não vê o financeiro de nenhuma unidade.')}</div>;
 
   return (
     <div className="fr">
       <KpiGrade min={200}>
-        <Kpi icon={ArrowDownLeft} rotulo="Entrou no caixa" valor={reais(total.entrou)} serie={serieKpi.entrou} sub={`${dias} dias, dinheiro pago de verdade`} />
-        <Kpi icon={ArrowUpRight} rotulo="Saiu do caixa" valor={reais(total.saiu)} serie={serieKpi.saiu} sub={`${total.despesas.length} categoria(s) de despesa`} />
-        <Kpi icon={Scale} destaque rotulo="Sobrou no período" valor={reais(total.caixa)} sub={total.rateio ? `depois de ${reais(total.rateio)} de rateio` : total.margem == null ? 'sem receita no período' : `margem de ${pct(total.margem)}`} />
-        <Kpi icon={PiggyBank} rotulo="A receber" valor={reais(total.aReceber)} sub={total.aReceberVencido > 0 ? <span className="fr-venc">{reais(total.aReceberVencido)} vencido</span> : 'nada vencido'} meta={total.aReceber ? 1 - total.aReceberVencido / total.aReceber : null} />
-        <Kpi icon={Receipt} rotulo="A pagar" valor={reais(total.aPagar)} sub={total.aPagarVencido > 0 ? <span className="fr-venc">{reais(total.aPagarVencido)} vencido</span> : 'em dia'} />
+        <Kpi icon={ArrowDownLeft} rotulo={tr('Entrou no caixa')} valor={reais(total.entrou)} serie={serieKpi.entrou} sub={tr('{{dias}} dias, dinheiro pago de verdade', { dias })} />
+        <Kpi icon={ArrowUpRight} rotulo={tr('Saiu do caixa')} valor={reais(total.saiu)} serie={serieKpi.saiu} sub={tr('{{count}} categoria(s) de despesa', { count: total.despesas.length })} />
+        <Kpi icon={Scale} destaque rotulo={tr('Sobrou no período')} valor={reais(total.caixa)} sub={total.rateio ? tr('depois de {{valor}} de rateio', { valor: reais(total.rateio) }) : total.margem == null ? tr('sem receita no período') : tr('margem de {{pct}}', { pct: pct(total.margem) })} />
+        <Kpi icon={PiggyBank} rotulo={tr('A receber')} valor={reais(total.aReceber)} sub={total.aReceberVencido > 0 ? <span className="fr-venc">{tr('{{valor}} vencido', { valor: reais(total.aReceberVencido) })}</span> : tr('nada vencido')} meta={total.aReceber ? 1 - total.aReceberVencido / total.aReceber : null} />
+        <Kpi icon={Receipt} rotulo={tr('A pagar')} valor={reais(total.aPagar)} sub={total.aPagarVencido > 0 ? <span className="fr-venc">{tr('{{valor}} vencido', { valor: reais(total.aPagarVencido) })}</span> : tr('em dia')} />
       </KpiGrade>
 
       <div className="ct-barra">
-        <div className="ct-pilulas is-filtro" role="radiogroup" aria-label="Empresa">
+        <div className="ct-pilulas is-filtro" role="radiogroup" aria-label={tr('Empresa')}>
           <button type="button" role="radio" aria-checked={!empresa} className={!empresa ? 'is-on' : ''} onClick={() => setEmpresa('')}>
-            Todas
+            {tr('Todas')}
           </button>
           {empresasComFin.map((e) => (
             <button key={e.id} type="button" role="radio" aria-checked={empresa === e.id} className={empresa === e.id ? 'is-on' : ''} onClick={() => setEmpresa(e.id)}>
@@ -261,70 +262,70 @@ export function FinanceiroRede({ onEntrar }: { onEntrar: (unidadeId: string) => 
           ))}
         </div>
         <span className="fr-controles">
-          <div className="ct-pilulas is-filtro" role="radiogroup" aria-label="Período">
+          <div className="ct-pilulas is-filtro" role="radiogroup" aria-label={tr('Período')}>
             {[7, 30, 90].map((d) => (
               <button key={d} type="button" role="radio" aria-checked={dias === d} className={dias === d ? 'is-on' : ''} onClick={() => setDias(d)}>
-                {d} dias
+                {tr('{{dias}} dias', { dias: d })}
               </button>
             ))}
           </div>
-          <div className="ct-pilulas is-filtro" role="radiogroup" aria-label="Agrupar">
+          <div className="ct-pilulas is-filtro" role="radiogroup" aria-label={tr('Agrupar')}>
             <button type="button" role="radio" aria-checked={por === 'unidade'} className={por === 'unidade' ? 'is-on' : ''} onClick={() => setPor('unidade')}>
-              Por unidade
+              {tr('Por unidade')}
             </button>
             <button type="button" role="radio" aria-checked={por === 'empresa'} className={por === 'empresa' ? 'is-on' : ''} onClick={() => setPor('empresa')}>
-              Por empresa
+              {tr('Por empresa')}
             </button>
           </div>
         </span>
       </div>
 
       <div className="k-grade-paineis">
-        <Painel icon={TrendingUp} titulo="Fluxo de caixa" sub={`${empresa ? empresasComFin.find((e) => e.id === empresa)?.nome : 'Toda a rede'} · ${dias <= 30 ? 'dia a dia' : 'semana a semana'}`} span={2}>
-          <Area series={[{ nome: 'Entrou', tom: 'escuro' }, { nome: 'Saiu', tom: 'neutro' }]} rotulos={fluxo.rotulos} valores={[fluxo.entrou, fluxo.saiu]} fmt={reais} altura={230} />
+        <Painel icon={TrendingUp} titulo={tr('Fluxo de caixa')} sub={`${empresa ? empresasComFin.find((e) => e.id === empresa)?.nome : tr('Toda a rede')} · ${dias <= 30 ? tr('dia a dia') : tr('semana a semana')}`} span={2}>
+          <Area series={[{ nome: tr('Entrou'), tom: 'escuro' }, { nome: tr('Saiu'), tom: 'neutro' }]} rotulos={fluxo.rotulos} valores={[fluxo.entrou, fluxo.saiu]} fmt={reais} altura={230} />
         </Painel>
-        <Painel icon={Wallet} titulo="Para onde vai o dinheiro" sub={`Despesas pagas em ${dias} dias`}>
+        <Painel icon={Wallet} titulo={tr('Para onde vai o dinheiro')} sub={tr('Despesas pagas em {{dias}} dias', { dias })}>
           {total.despesas.length === 0 ? (
-            <p className="ct-vazio">Nenhuma despesa no período.</p>
+            <p className="ct-vazio">{tr('Nenhuma despesa no período.')}</p>
           ) : (
             <Rosca
               tamanho={140}
               fmt={reais}
-              sub="saiu"
-              partes={[...total.despesas.slice(0, 5).map((d) => ({ rotulo: d.categoria, valor: d.valor })), ...(total.despesas.length > 5 ? [{ rotulo: 'Outras', valor: total.despesas.slice(5).reduce((a, d) => a + d.valor, 0) }] : [])]}
+              sub={tr('saiu')}
+              partes={[...total.despesas.slice(0, 5).map((d) => ({ rotulo: d.categoria, valor: d.valor })), ...(total.despesas.length > 5 ? [{ rotulo: tr('Outras'), valor: total.despesas.slice(5).reduce((a, d) => a + d.valor, 0) }] : [])]}
             />
           )}
         </Painel>
         {tabela.length > 1 && (
-          <Painel icon={Scale} titulo={por === 'empresa' ? 'Entrou e saiu por empresa' : 'Entrou e saiu por unidade'} sub="Quem gera caixa e quem consome" span={2}>
-            <Barras series={[{ nome: 'Entrou', tom: 'escuro' }, { nome: 'Saiu', tom: 'neutro' }]} pontos={tabela.map((l) => ({ rotulo: l.nome, valores: [l.entrou, l.saiu] }))} fmt={reais} altura={200} />
+          <Painel icon={Scale} titulo={por === 'empresa' ? tr('Entrou e saiu por empresa') : tr('Entrou e saiu por unidade')} sub={tr('Quem gera caixa e quem consome')} span={2}>
+            <Barras series={[{ nome: tr('Entrou'), tom: 'escuro' }, { nome: tr('Saiu'), tom: 'neutro' }]} pontos={tabela.map((l) => ({ rotulo: l.nome, valores: [l.entrou, l.saiu] }))} fmt={reais} altura={200} />
           </Painel>
         )}
         {tabela.length > 1 && (
-          <Painel icon={AlertTriangle} titulo="Quem mais deve receber" sub="A receber em aberto (vermelho = vencido)">
-            <Ranking fmt={reais} itens={[...tabela].sort((a, b) => b.aReceber - a.aReceber).map((l) => ({ rotulo: l.nome, sub: l.aReceberVencido ? `${reais(l.aReceberVencido)} vencido` : 'nada vencido', valor: l.aReceber, cor: l.aReceberVencido ? '#d92d20' : 'var(--tinta-1)' }))} />
+          <Painel icon={AlertTriangle} titulo={tr('Quem mais deve receber')} sub={tr('A receber em aberto (vermelho = vencido)')}>
+            <Ranking fmt={reais} itens={[...tabela].sort((a, b) => b.aReceber - a.aReceber).map((l) => ({ rotulo: l.nome, sub: l.aReceberVencido ? tr('{{valor}} vencido', { valor: reais(l.aReceberVencido) }) : tr('nada vencido'), valor: l.aReceber, cor: l.aReceberVencido ? '#d92d20' : 'var(--tinta-1)' }))} />
           </Painel>
         )}
       </div>
 
-      <section className={`ct-painel fr-tabela ${por === 'empresa' ? 'is-empresa' : ''}`} aria-label={por === 'empresa' ? 'Financeiro por empresa' : 'Financeiro por unidade'}>
+      <section className={`ct-painel fr-tabela ${por === 'empresa' ? 'is-empresa' : ''}`} aria-label={por === 'empresa' ? tr('Financeiro por empresa') : tr('Financeiro por unidade')}>
         <div className="fr-linha is-cabeca" role="row">
-          <Cab col="nome">{por === 'empresa' ? 'Empresa' : 'Unidade'}</Cab>
+          <Cab col="nome">{por === 'empresa' ? tr('Empresa') : tr('Unidade')}</Cab>
           <Cab col="entrou" dir>
-            Entrou
+            {tr('Entrou')}
           </Cab>
           <Cab col="saiu" dir>
-            Saiu
+            {tr('Saiu')}
           </Cab>
-          <Cab col="caixa">Sobrou</Cab>
+          <Cab col="caixa">{tr('Sobrou')}</Cab>
           <Cab col="margem" dir>
-            Margem
+            {tr('Margem')}
           </Cab>
           <Cab col="aReceber" dir>
-            A receber
+            {tr('A receber')}
           </Cab>
           <Cab col="aPagar" dir>
-            A pagar
+            {tr('A pagar')}
           </Cab>
           <span aria-hidden />
         </div>
@@ -334,7 +335,7 @@ export function FinanceiroRede({ onEntrar }: { onEntrar: (unidadeId: string) => 
               <i style={{ background: l.cor }} aria-hidden />
               <span>
                 <strong>{l.nome}</strong>
-                <small>{por === 'empresa' ? `${l.unidades} ${l.unidades === 1 ? 'unidade' : 'unidades'}` : [l.empresa, l.cidade].filter(Boolean).join(' · ')}</small>
+                <small>{por === 'empresa' ? tr('{{count}} unidades', { count: l.unidades }) : [l.empresa, l.cidade].filter(Boolean).join(' · ')}</small>
               </span>
             </span>
             <span className="num is-dir">{reais(l.entrou)}</span>
@@ -344,31 +345,33 @@ export function FinanceiroRede({ onEntrar }: { onEntrar: (unidadeId: string) => 
                 <i className={l.caixa < 0 ? 'is-neg' : ''} style={{ width: `${(Math.abs(l.caixa) / maxCaixa) * 100}%` }} />
               </span>
               <b className={`num ${l.caixa < 0 ? 'is-neg' : ''}`}>{reais(l.caixa)}</b>
-              {!!l.rateio && <small className="fr-rateio num">{reais(l.rateio)} de rateio</small>}
+              {!!l.rateio && <small className="fr-rateio num">{tr('{{valor}} de rateio', { valor: reais(l.rateio) })}</small>}
             </span>
             <span className={`num is-dir ${l.margem != null && l.margem < 0 ? 'is-neg' : ''}`}>{pct(l.margem)}</span>
             <span className="num is-dir fr-aberto">
               {reais(l.aReceber)}
-              {l.aReceberVencido > 0 && <small className="is-grave">{reais(l.aReceberVencido)} vencido</small>}
+              {l.aReceberVencido > 0 && <small className="is-grave">{tr('{{valor}} vencido', { valor: reais(l.aReceberVencido) })}</small>}
             </span>
             <span className="num is-dir fr-aberto">
               {reais(l.aPagar)}
-              {l.aPagarVencido > 0 && <small className="is-alerta">{reais(l.aPagarVencido)} vencido</small>}
+              {l.aPagarVencido > 0 && <small className="is-alerta">{tr('{{valor}} vencido', { valor: reais(l.aPagarVencido) })}</small>}
             </span>
             {por === 'empresa' ? (
               <button type="button" className="ct-tag fr-acao" onClick={() => (setEmpresa(l.empresaId), setPor('unidade'))}>
-                Unidades →
+                {tr('Unidades →')}
               </button>
             ) : (
-              <button type="button" className="ct-redondo fr-acao" onClick={() => onEntrar(l.id)} aria-label={`Abrir o financeiro de ${l.nome}`} title="Entrar na unidade">
+              <button type="button" className="ct-redondo fr-acao" onClick={() => onEntrar(l.id)} aria-label={tr('Abrir o financeiro de {{nome}}', { nome: l.nome })} title={tr('Entrar na unidade')}>
                 <ArrowUpRight size={15} />
               </button>
             )}
           </div>
         ))}
-        {(linhas || []).some((l) => l.erro) && <p className="ct-vazio fr-nota">Algumas unidades não puderam ser lidas agora e ficaram de fora.</p>}
+        {(linhas || []).some((l) => l.erro) && <p className="ct-vazio fr-nota">{tr('Algumas unidades não puderam ser lidas agora e ficaram de fora.')}</p>}
         <p className="ct-vazio fr-nota">
-          “Entrou” e “saiu” é o que foi pago de verdade no período. “Sobrou” é a diferença{total.rateio ? ', já descontada a parte de cada unidade nos custos da empresa' : ''}. “A receber” e “a pagar” são os lançamentos em aberto, de qualquer data.
+          {total.rateio
+            ? tr('“Entrou” e “saiu” é o que foi pago de verdade no período. “Sobrou” é a diferença, já descontada a parte de cada unidade nos custos da empresa. “A receber” e “a pagar” são os lançamentos em aberto, de qualquer data.')
+            : tr('“Entrou” e “saiu” é o que foi pago de verdade no período. “Sobrou” é a diferença. “A receber” e “a pagar” são os lançamentos em aberto, de qualquer data.')}
         </p>
       </section>
       <RateiosEmpresa empresaFiltro={empresa} onMudou={() => setVersao((v) => v + 1)} />

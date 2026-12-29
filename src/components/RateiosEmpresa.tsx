@@ -4,15 +4,16 @@ import { useEffect, useState } from 'react';
 import { Pencil, Plus, Split, Trash2 } from 'lucide-react';
 import { chamarRede } from '../lib/rede';
 import { reais } from './FinanceiroRede';
+import { tr } from '../i18n';
 
 type Rateio = { id: string; empresaId: string; nome: string; valorMensal: number; criterio: 'igual' | 'receita' | 'percentual'; unidades: string[]; percentuais: Record<string, number> };
 type Empresa = { id: string; nome: string; cor: string; unidades: { id: string; nome: string }[]; rateios: Rateio[] };
 type Form = { id?: string; empresaId: string; nome: string; valorMensal: string; criterio: Rateio['criterio']; unidades: string[]; percentuais: Record<string, string> };
 
 const CRITERIOS: { id: Rateio['criterio']; nome: string; ajuda: string }[] = [
-  { id: 'igual', nome: 'Igual', ajuda: 'cada unidade paga a mesma parte' },
-  { id: 'receita', nome: 'Pelo que recebeu', ajuda: 'quem recebeu mais no período paga mais' },
-  { id: 'percentual', nome: 'Percentual fixo', ajuda: 'você define a parte de cada uma' },
+  { id: 'igual', nome: tr('Igual'), ajuda: tr('cada unidade paga a mesma parte') },
+  { id: 'receita', nome: tr('Pelo que recebeu'), ajuda: tr('quem recebeu mais no período paga mais') },
+  { id: 'percentual', nome: tr('Percentual fixo'), ajuda: tr('você define a parte de cada uma') },
 ];
 
 export function RateiosEmpresa({ empresaFiltro, onMudou }: { empresaFiltro: string; onMudou: () => void }) {
@@ -61,7 +62,7 @@ export function RateiosEmpresa({ empresaFiltro, onMudou }: { empresaFiltro: stri
       await carregar();
       onMudou();
     } catch (e) {
-      setErro(e instanceof Error ? e.message : 'Não deu para salvar.');
+      setErro(e instanceof Error ? e.message : tr('Não deu para salvar.'));
     } finally {
       setOcupado(false);
     }
@@ -74,7 +75,7 @@ export function RateiosEmpresa({ empresaFiltro, onMudou }: { empresaFiltro: stri
       await carregar();
       onMudou();
     } catch (e) {
-      setErro(e instanceof Error ? e.message : 'Não deu para remover.');
+      setErro(e instanceof Error ? e.message : tr('Não deu para remover.'));
     } finally {
       setOcupado(false);
     }
@@ -85,16 +86,16 @@ export function RateiosEmpresa({ empresaFiltro, onMudou }: { empresaFiltro: stri
   const somaPct = participam.reduce((a, u) => a + (Number(String(form?.percentuais[u] ?? '').replace(',', '.')) || 0), 0);
 
   return (
-    <section className="ct-painel rt" aria-label="Custos da empresa divididos entre as unidades">
+    <section className="ct-painel rt" aria-label={tr('Custos da empresa divididos entre as unidades')}>
       <button type="button" className="rt-cab" aria-expanded={aberto} onClick={() => setAberto(!aberto)}>
         <span className="ci-redondo ci-redondo-claro" aria-hidden>
           <Split size={15} />
         </span>
         <span className="rt-tit">
-          <strong>Custos da empresa (rateio)</strong>
-          <small>{todos.length ? `${todos.length} ${todos.length === 1 ? 'custo' : 'custos'} · ${reais(porMes)} por mês, já descontados no "Sobrou" de cada unidade` : 'Aluguel da matriz, contador, sistema… divididos entre as unidades'}</small>
+          <strong>{tr('Custos da empresa (rateio)')}</strong>
+          <small>{todos.length ? tr('{{count}} custos · {{valor}} por mês, já descontados no "Sobrou" de cada unidade', { count: todos.length, valor: reais(porMes) }) : tr('Aluguel da matriz, contador, sistema… divididos entre as unidades')}</small>
         </span>
-        <span className="rt-abrir">{aberto ? 'Fechar' : todos.length ? 'Ver e mudar' : 'Cadastrar'}</span>
+        <span className="rt-abrir">{aberto ? tr('Fechar') : todos.length ? tr('Ver e mudar') : tr('Cadastrar')}</span>
       </button>
 
       {aberto && (
@@ -120,25 +121,25 @@ export function RateiosEmpresa({ empresaFiltro, onMudou }: { empresaFiltro: stri
                               .join(', ')
                           : r.unidades.length
                             ? r.unidades.map((u) => nomeUn(e, u)).join(', ')
-                            : 'todas as unidades'}
+                            : tr('todas as unidades')}
                       </small>
                     </span>
-                    <b className="num">{reais(r.valorMensal)}/mês</b>
+                    <b className="num">{tr('{{valor}}/mês', { valor: reais(r.valorMensal) })}</b>
                     {remover === r.id ? (
                       <span className="rt-acoes">
                         <button type="button" className="pg-btn" onClick={() => setRemover(null)}>
-                          Manter
+                          {tr('Manter')}
                         </button>
                         <button type="button" className="pg-btn is-perigo" disabled={ocupado} onClick={() => apagar(r.id)}>
-                          Remover
+                          {tr('Remover')}
                         </button>
                       </span>
                     ) : (
                       <span className="rt-acoes">
-                        <button type="button" className="pg-icone" aria-label={`Editar ${r.nome}`} onClick={() => (setForm(editar(r)), setErro(''))}>
+                        <button type="button" className="pg-icone" aria-label={tr('Editar {{nome}}', { nome: r.nome })} onClick={() => (setForm(editar(r)), setErro(''))}>
                           <Pencil size={14} />
                         </button>
-                        <button type="button" className="pg-icone" aria-label={`Remover ${r.nome}`} onClick={() => setRemover(r.id)}>
+                        <button type="button" className="pg-icone" aria-label={tr('Remover {{nome}}', { nome: r.nome })} onClick={() => setRemover(r.id)}>
                           <Trash2 size={14} />
                         </button>
                       </span>
@@ -148,7 +149,7 @@ export function RateiosEmpresa({ empresaFiltro, onMudou }: { empresaFiltro: stri
               )}
               {!form && (
                 <button type="button" className="pg-btn is-quieto rt-novo" onClick={() => (setForm(novo(e)), setErro(''))}>
-                  <Plus size={14} /> Novo custo{visiveis.length > 1 ? ` em ${e.nome}` : ''}
+                  <Plus size={14} /> {visiveis.length > 1 ? tr('Novo custo em {{empresa}}', { empresa: e.nome }) : tr('Novo custo')}
                 </button>
               )}
             </div>
@@ -158,15 +159,15 @@ export function RateiosEmpresa({ empresaFiltro, onMudou }: { empresaFiltro: stri
             <form className="rt-form" onSubmit={salvar}>
               <div className="rt-campos">
                 <label>
-                  <span>O que é</span>
-                  <input className="input" value={form.nome} onChange={(e) => setForm({ ...form, nome: e.target.value })} placeholder="Aluguel da matriz" maxLength={80} autoFocus />
+                  <span>{tr('O que é')}</span>
+                  <input className="input" value={form.nome} onChange={(e) => setForm({ ...form, nome: e.target.value })} placeholder={tr('Aluguel da matriz')} maxLength={80} autoFocus />
                 </label>
                 <label>
-                  <span>Valor por mês (R$)</span>
+                  <span>{tr('Valor por mês (R$)')}</span>
                   <input className="input num" inputMode="decimal" value={form.valorMensal} onChange={(e) => setForm({ ...form, valorMensal: e.target.value })} placeholder="3.000,00" />
                 </label>
               </div>
-              <div className="rt-criterio" role="radiogroup" aria-label="Como dividir">
+              <div className="rt-criterio" role="radiogroup" aria-label={tr('Como dividir')}>
                 {CRITERIOS.map((c) => (
                   <button key={c.id} type="button" role="radio" aria-checked={form.criterio === c.id} className={form.criterio === c.id ? 'is-on' : ''} onClick={() => setForm({ ...form, criterio: c.id })}>
                     <strong>{c.nome}</strong>
@@ -175,7 +176,7 @@ export function RateiosEmpresa({ empresaFiltro, onMudou }: { empresaFiltro: stri
                 ))}
               </div>
               <fieldset className="rt-unidades">
-                <legend>Quem entra {form.unidades.length ? '' : '(todas, se nenhuma marcada)'}</legend>
+                <legend>{tr('Quem entra')} {form.unidades.length ? '' : tr('(todas, se nenhuma marcada)')}</legend>
                 {empresaDoForm.unidades.map((u) => {
                   const marcada = form.unidades.includes(u.id);
                   return (
@@ -186,7 +187,7 @@ export function RateiosEmpresa({ empresaFiltro, onMudou }: { empresaFiltro: stri
                         <input
                           className="input num rt-pct"
                           inputMode="decimal"
-                          aria-label={`Percentual de ${u.nome}`}
+                          aria-label={tr('Percentual de {{nome}}', { nome: u.nome })}
                           value={form.percentuais[u.id] ?? ''}
                           onChange={(e) => setForm({ ...form, percentuais: { ...form.percentuais, [u.id]: e.target.value } })}
                           placeholder="%"
@@ -195,7 +196,7 @@ export function RateiosEmpresa({ empresaFiltro, onMudou }: { empresaFiltro: stri
                     </label>
                   );
                 })}
-                {form.criterio === 'percentual' && <small className={`rt-soma ${Math.abs(somaPct - 100) > 0.01 ? 'is-erro' : ''}`}>Soma: {somaPct.toLocaleString('pt-BR')}% de 100%</small>}
+                {form.criterio === 'percentual' && <small className={`rt-soma ${Math.abs(somaPct - 100) > 0.01 ? 'is-erro' : ''}`}>{tr('Soma: {{soma}}% de 100%', { soma: somaPct.toLocaleString('pt-BR') })}</small>}
               </fieldset>
               {erro && (
                 <p className="proposal-error" role="alert">
@@ -204,10 +205,10 @@ export function RateiosEmpresa({ empresaFiltro, onMudou }: { empresaFiltro: stri
               )}
               <div className="pg-form-acoes">
                 <button type="button" className="pg-btn" onClick={() => setForm(null)}>
-                  Cancelar
+                  {tr('Cancelar')}
                 </button>
                 <button type="submit" className="pg-btn is-primario" disabled={ocupado}>
-                  {form.id ? 'Salvar' : 'Cadastrar custo'}
+                  {form.id ? tr('Salvar') : tr('Cadastrar custo')}
                 </button>
               </div>
             </form>
