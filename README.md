@@ -256,6 +256,17 @@ npm run dev
 
 O endereço de desenvolvimento padrão do Vite é <http://127.0.0.1:5175>; as chamadas `/api` e `/mcp` são encaminhadas ao backend na porta `4180`.
 
+### Idiomas (PT, EN, UA)
+
+A interface tem português, inglês e ucraniano; a escolha fica no navegador. Datas seguem o idioma; valores continuam em BRL.
+
+- Texto de tela vai em `tr('texto em português')` (de `src/i18n`). A chave é o próprio texto em português; a tradução fica em `src/i18n/en.json` e `src/i18n/uk.json`, sempre nos dois.
+- Variáveis com nome: `tr('Olá, {{nome}}', { nome })`. Plural: `tr('{{count}} clientes', { count })`, com as formas em `pt.json` (`_one`, `_other`), `en.json` (`_one`, `_other`) e `uk.json` (`_one`, `_few`, `_many`, `_other`).
+- Texto com negrito ou link no meio: `<Trans i18nKey="… <strong>…</strong> …" components={{ strong: <strong /> }} />`.
+- Mensagens de erro da API (`error: '…'` no servidor) são traduzidas em `server/i18n/en.json` e `uk.json`; `{{variável}}` na chave casa com mensagens montadas.
+- O que vai para o cliente final (WhatsApp, Pix, página do cliente, documentos que ele recebe) fica em português, o idioma da empresa, e não muda com o idioma de quem opera.
+- `node scripts/i18n-check.mjs` mostra o que falta (também roda no `npm test`); com `--literais`, lista textos em aspas que parecem português fora de `tr()`.
+
 ## Primeiro acesso
 
 Na primeira vez que abre, o ZapFlow mostra o onboarding, e a criação da conta já faz parte dele:

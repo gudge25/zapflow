@@ -547,7 +547,7 @@ export function AgendaModule({
             <div className="trk-panel-head">
               <div>
                 <h3>{tr('Dia {{dia}}', { dia: `${selectedDay.slice(8, 10)}/${selectedDay.slice(5, 7)}` })}</h3>
-                <p>{tr('{{n}} compromisso(s)', { n: dayMeetings.length })}</p>
+                <p>{tr('{{count}} compromisso(s)', { count: dayMeetings.length })}</p>
               </div>
             </div>
             {dayMeetings.length === 0 ? (

@@ -1229,7 +1229,7 @@ export function ConnectionsHub({
                     <small>
                       {savedCurrent
                         ? tr('{{preenchidos}} de {{total}} campos preenchidos · cifrados no banco', { preenchidos: activeProvider.campos.filter((c) => savedCurrent[c.id]?.preenchido).length, total: activeProvider.campos.length })
-                        : tr('{{n}} campo(s) obrigatório(s)', { n: activeProvider.campos.filter((c) => !c.opcional).length })}
+                        : tr('{{count}} campo(s) obrigatório(s)', { count: activeProvider.campos.filter((c) => !c.opcional).length })}
                     </small>
                   </span>
                 </span>
@@ -1722,7 +1722,7 @@ export function ConnectionsHub({
               title={tr('Modo teste')}
               desc={tr('Só envia mensagem para os números autorizados abaixo.')}
               on={guardrails.modoTeste.ligado}
-              status={guardrails.modoTeste.ligado ? tr('{{n}} número(s) liberado(s).', { n: guardrails.modoTeste.numeros.length }) : tr('Desligado: envia para qualquer contato.')}
+              status={guardrails.modoTeste.ligado ? tr('{{count}} número(s) liberado(s).', { count: guardrails.modoTeste.numeros.length }) : tr('Desligado: envia para qualquer contato.')}
               onToggle={() => toggleGuardrail('modoTeste')}
               editing={editingGuardId === 'modoTeste'}
               onEdit={() => {

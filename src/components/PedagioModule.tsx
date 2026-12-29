@@ -1,7 +1,7 @@
 import React from 'react';
 import { ExternalLink } from 'lucide-react';
 import { ZapFlowLogo } from './ZapFlowLogo';
-import { tr } from '../i18n';
+import { tr, termosDeUsoUrl } from '../i18n';
 
 // Era o "pedágio" (seguir no X e passar no site). Virou um obrigado, escrito pelo Matheus.
 const PARAGRAFOS = [
@@ -46,7 +46,7 @@ export const PedagioModule: React.FC = () => (
 
         <p className="pedagio-terms">
           {tr('Ao usar o ZapFlow você concorda com os')}{' '}
-          <a href="/termos-de-uso.html" target="_blank" rel="noreferrer">
+          <a href={termosDeUsoUrl()} target="_blank" rel="noreferrer">
             {tr('Termos de Uso')}
           </a>
           .

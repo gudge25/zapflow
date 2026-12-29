@@ -478,7 +478,7 @@ export function GerenciarSetores({
                   );
                 })}
               </div>
-              <small className="ca-ajuda">{rasc.membros.length ? tr('{{v0}} pessoa(s). Só elas pegam a fila deste setor.', { v0: rasc.membros.length }) : tr('Ninguém marcado: qualquer pessoa da unidade pega a fila.')}</small>
+              <small className="ca-ajuda">{rasc.membros.length ? tr('{{count}} pessoa(s). Só elas pegam a fila deste setor.', { count: rasc.membros.length }) : tr('Ninguém marcado: qualquer pessoa da unidade pega a fila.')}</small>
             </div>
             <div className="ca-form-acoes">
               <button type="button" className="btn btn-quieto" onClick={() => setRasc(null)}>

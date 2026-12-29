@@ -8,7 +8,7 @@ const OPTIONS: { id: Lang; label: string; name: string }[] = [
 ];
 
 export const LanguageSwitcher: React.FC<{ className?: string }> = ({ className = '' }) => (
-  <div className={`lang-switch ${className}`} role="group" aria-label="Idioma / Language">
+  <div className={`lang-switch ${className}`} role="group" aria-label={'Idioma / Language' /* nos dois idiomas de propósito */}>
     {OPTIONS.map((o) => (
       <button key={o.id} type="button" title={o.name} aria-pressed={getLang() === o.id} onClick={() => getLang() !== o.id && setLang(o.id)}>
         {o.label}

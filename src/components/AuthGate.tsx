@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, Check, ChevronDown, Eye, EyeOff, Lock, ShieldChe
 import { ZapFlowLogo } from './ZapFlowLogo';
 import { Mascote } from './Mascote';
 import { LanguageSwitcher } from './LanguageSwitcher';
-import { tr } from '../i18n';
+import { tr, termosDeUsoUrl } from '../i18n';
 
 export interface AuthUser {
   id: string;
@@ -307,7 +307,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({ initialized, onAuthenticated
                     <input type="checkbox" checked={aceitouTermos} onChange={(e) => setAceitouTermos(e.target.checked)} required />
                     <span>
                       {tr('Li e aceito os')}{' '}
-                      <a href="/termos-de-uso.html" target="_blank" rel="noreferrer">
+                      <a href={termosDeUsoUrl()} target="_blank" rel="noreferrer">
                         {tr('Termos de Uso')}
                       </a>
                       {tr('. Sei que o WhatsApp por QR (Baileys) não é oficial e que cuido dos dados dos meus clientes (LGPD).')}

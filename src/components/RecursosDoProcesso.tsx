@@ -278,7 +278,7 @@ export function RecursosDoProcesso({ p, onMudou }: { p: Processo; onMudou: () =>
                 const paga = f.pagoCents > 0 || f.status === 'paid';
                 return (
                   <li key={f.id}>
-                    <span className="rp-nome">{f.parcela ? tr('Parcela {{n}}', { n: f.parcela }) : f.titulo}<small>{reais(f.valorCents)} · {f.status === 'planned' ? `${tr('espera “{{etapa}}”', { etapa: f.etapa })}${f.liberarDias ? ` ${tr('(+{{n}} dia(s))', { n: f.liberarDias })}` : ''}` : tr('vence {{data}}', { data: dataBr(f.vencimento) })}</small></span>
+                    <span className="rp-nome">{f.parcela ? tr('Parcela {{n}}', { n: f.parcela }) : f.titulo}<small>{reais(f.valorCents)} · {f.status === 'planned' ? `${tr('espera “{{etapa}}”', { etapa: f.etapa })}${f.liberarDias ? ` ${tr('(+{{count}} dia(s))', { count: f.liberarDias })}` : ''}` : tr('vence {{data}}', { data: dataBr(f.vencimento) })}</small></span>
                     <span className={`pc-saude mini ${paga ? 'ok' : f.status === 'overdue' ? 'atraso' : f.status === 'planned' ? 'pausa' : 'risco'}`}>{paga ? tr('paga') : f.status === 'overdue' ? tr('vencida') : f.status === 'planned' ? tr('espera etapa') : tr('a receber')}</span>
                     {!paga && aberto && (f.status === 'planned' || etapasAbertas.length > 0) ? (
                       <select

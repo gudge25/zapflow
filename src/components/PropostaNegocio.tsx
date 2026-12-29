@@ -230,7 +230,7 @@ export function PropostaNegocio({
             <GitBranch size={13} />
             {contrato.rastro.veioDe.filter((r) => r.tipo === 'proposta').map((r) => <span key={r.rotulo}>{tr('Proposta “{{rotulo}}”', { rotulo: r.rotulo })}</span>)}
             <span>→ {contrato.numero}</span>
-            <span>→ {tr('{{n}} parcela(s) no Financeiro', { n: contrato.rastro.gerou.filter((g) => g.tipo === 'parcela').length })}</span>
+            <span>→ {tr('{{count}} parcela(s) no Financeiro', { count: contrato.rastro.gerou.filter((g) => g.tipo === 'parcela').length })}</span>
             {contrato.rastro.veioDe.some((r) => r.tipo === 'produto') && (
               <span className="pn-rastro-cat">{tr('Do catálogo: {{lista}}', { lista: contrato.rastro.veioDe.filter((r) => r.tipo === 'produto').map((r) => r.rotulo).join(', ') })}</span>
             )}
@@ -355,7 +355,7 @@ export function PropostaNegocio({
               <button type="button" className="btn pn-icone" aria-label={tr('Fechar')} onClick={fecharAceite}><X size={16} /></button>
             </div>
             <p className="pn-modal-texto">
-              {tr('Vai criar o contrato com a fotografia dos itens, o escopo e {{n}} parcela(s) no Financeiro. O cliente vai para', { n: cond.cond_parcelas || 1 })} <strong>{tr('Fechado')}</strong> {tr('no funil.')}
+              {tr('Vai criar o contrato com a fotografia dos itens, o escopo e {{count}} parcela(s) no Financeiro. O cliente vai para', { count: cond.cond_parcelas || 1 })} <strong>{tr('Fechado')}</strong> {tr('no funil.')}
             </p>
             <label className="pn-campo">
               <span>{tr('Como o cliente aceitou')}</span>

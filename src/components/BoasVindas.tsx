@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { encerrarBoasVindas, sairBoasVindas, useBoasVindas, useSegurarBoasVindas } from '../lib/animacoes';
 import { Mascote } from './Mascote';
+import { tr } from '../i18n';
 
 // Tempo mínimo na tela (para a animação terminar) e máximo (nunca prende ninguém).
 const MINIMO_MS = 1100;
@@ -44,7 +45,7 @@ export function BoasVindas() {
   }, [ativa]);
 
   if (!ativa) return null;
-  const palavras = (nome ? `Olá, ${nome}` : 'Olá').split(' ');
+  const palavras = (nome ? tr('Olá, {{nome}}', { nome }) : tr('Olá')).split(' ');
   return (
     <div className={`bv ${saindo ? 'is-saindo' : ''}`} role="status" aria-live="polite" aria-label={palavras.join(' ')} onClick={sairBoasVindas}>
       <div className="bv-aurora" aria-hidden="true">
@@ -73,7 +74,7 @@ export function BoasVindas() {
   );
 }
 
-const FRASES = ['Abrindo sua operação', 'Buscando suas conversas', 'Montando sua mesa', 'Quase lá'];
+const FRASES = [tr('Abrindo sua operação'), tr('Buscando suas conversas'), tr('Montando sua mesa'), tr('Quase lá')];
 
 /** A frase de baixo muda enquanto carrega (para na última). */
 function FraseQueTroca() {
@@ -97,7 +98,7 @@ export function TelaCarregando() {
   useSegurarBoasVindas(true);
   return (
     <div className="tela-carregando" role="status">
-      Carregando…
+      {tr('Carregando…')}
     </div>
   );
 }

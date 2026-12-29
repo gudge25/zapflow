@@ -865,5 +865,6 @@
  "{{nome}}: data inválida.": "{{nome}}: invalid date.",
  "{{nome}}: escolha uma das opções.": "{{nome}}: choose one of the options.",
  "{{nome}}: sim ou não.": "{{nome}}: yes or no.",
- "Esta etapa espera {{alvo}}.": "This stage is waiting for {{alvo}}."
+ "Esta etapa espera {{alvo}}.": "This stage is waiting for {{alvo}}.",
+ "q curto.": "q too short."
 }

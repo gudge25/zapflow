@@ -397,7 +397,7 @@ export function CarteiraCliente({ clienteId, sinal, abrirPropostas }: { clienteI
       )}
       {fechados.length > 0 && (
         <button type="button" className="cart-link" onClick={() => setVerFeitos(!verFeitos)}>
-          {verFeitos ? tr('Esconder') : tr('Ver {{n}} encerrada(s) nos últimos 60 dias', { n: fechados.length })}
+          {verFeitos ? tr('Esconder') : tr('Ver {{count}} encerrada(s) nos últimos 60 dias', { count: fechados.length })}
         </button>
       )}
       {verFeitos && (
@@ -512,7 +512,7 @@ export function CarteiraPainel({ abrirCliente, abrirPropostas }: { abrirCliente:
               onClick={async () => {
                 try {
                   const r = await chamar<{ transferidos: number }>('/api/carteira/transferir', { method: 'POST', body: transf });
-                  setAviso(tr('{{n}} cliente(s) transferido(s).', { n: r.transferidos }));
+                  setAviso(tr('{{count}} cliente(s) transferido(s).', { count: r.transferidos }));
                   setTransf(null);
                   await carregar();
                 } catch (e) {
@@ -532,7 +532,7 @@ export function CarteiraPainel({ abrirCliente, abrirPropostas }: { abrirCliente:
       {ciclo ? (
         <section className="cab-bloco">
           <div className="cab-cabeca">
-            <h3><CicloPill ciclo={ciclo} /> {tr('{{n}} cliente(s)', { n: lista.length })}</h3>
+            <h3><CicloPill ciclo={ciclo} /> {tr('{{count}} cliente(s)', { count: lista.length })}</h3>
             <button type="button" className="cart-link" onClick={() => setCiclo('')}>{tr('Voltar ao dia')}</button>
           </div>
           {lista.length ? <ul className="cart-lista">{lista.map((c) => <Linha key={c.id} c={c} />)}</ul> : <p className="cab-vazio">{tr('Ninguém aqui.')}</p>}

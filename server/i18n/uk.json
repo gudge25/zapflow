@@ -865,5 +865,6 @@
  "{{nome}}: data inválida.": "{{nome}}: недійсна дата.",
  "{{nome}}: escolha uma das opções.": "{{nome}}: виберіть один із варіантів.",
  "{{nome}}: sim ou não.": "{{nome}}: так чи ні.",
- "Esta etapa espera {{alvo}}.": "Цей етап чекає на {{alvo}}."
+ "Esta etapa espera {{alvo}}.": "Цей етап чекає на {{alvo}}.",
+ "q curto.": "Запит q закороткий."
 }

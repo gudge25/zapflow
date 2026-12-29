@@ -160,8 +160,8 @@ const TITULO_REDE: Record<RedeSecao, [string, string]> = {
   territorio: [tr('Território'), tr('Onde estão os clientes de cada unidade e a área que cada uma atende.')],
   empresas: [tr('Empresas e unidades'), tr('Abriu uma loja em outro lugar? Cadastre aqui. Cada unidade tem o próprio banco: clientes, conversas e financeiro de uma nunca aparecem na outra. Com duas ou mais, você ganha a Central multiempresa.')],
   pessoas: [tr('Pessoas'), tr('Quem entra no sistema, em quais unidades e com qual cargo.')],
-  cargos: [tr('Cargos'), 'O que cada cargo pode ver e fazer. Toda pessoa da equipe tem um.'],
-  auditoria: [tr('Auditoria'), 'Tudo que a equipe fez, em ordem. Nada aqui pode ser alterado nem apagado.'],
+  cargos: [tr('Cargos'), tr('O que cada cargo pode ver e fazer. Toda pessoa da equipe tem um.')],
+  auditoria: [tr('Auditoria'), tr('Tudo que a equipe fez, em ordem. Nada aqui pode ser alterado nem apagado.')],
 };
 const PedagioModule = lazyNamed(() => import('./components/PedagioModule'), 'PedagioModule');
 const ConnectionsHub = lazyNamed(() => import('./components/ConnectionsHub'), 'ConnectionsHub');
@@ -1034,7 +1034,7 @@ export default function App() {
       json = await res.json();
     } catch (err) {
       // Sem isso, a primeira carga que falha deixa a tela presa em "Abrindo o caderno de operações..."
-      setLoadError(err instanceof Error ? err.message : 'erro de rede');
+      setLoadError(err instanceof Error ? err.message : tr('erro de rede'));
       return;
     }
     setLoadError('');
@@ -1401,7 +1401,7 @@ export default function App() {
         await loadMessages(selectedContact.id);
         showToast(tr('Nota interna salva. O cliente não vê.'));
       } catch (err) {
-        showToast(tr('Não deu para salvar a nota ({{v0}}). O texto continua no campo.', { v0: err instanceof Error ? err.message : 'erro de rede' }));
+        showToast(tr('Não deu para salvar a nota ({{v0}}). O texto continua no campo.', { v0: err instanceof Error ? err.message : tr('erro de rede') }));
       } finally {
         travaEnvioRef.current.soltar();
         setSending(false);
@@ -1423,7 +1423,7 @@ export default function App() {
       else if (out.simulated) showToast(tr('Respondido por {{v0}}', { v0: out.aiReply?.agentName || 'Agente IA' }));
       else showToast(out.sentViaWhatsApp ? tr('Mensagem enviada no WhatsApp') : tr('Salvo na conversa (ligue o QR para envio real)'));
     } catch (err) {
-      showToast(tr('Não foi possível enviar ({{v0}}). O texto continua no campo.', { v0: err instanceof Error ? err.message : 'erro de rede' }));
+      showToast(tr('Não foi possível enviar ({{v0}}). O texto continua no campo.', { v0: err instanceof Error ? err.message : tr('erro de rede') }));
     } finally {
       travaEnvioRef.current.soltar();
       setSending(false);
@@ -3671,7 +3671,7 @@ export default function App() {
                                       setToolTestResult(
                                         out.ok
                                           ? `HTTP ${out.status} (${out.ms}ms)\n${out.preview}`
-                                          : `Erro: ${out.error || out.status}`
+                                          : tr('Erro: {{erro}}', { erro: out.error || out.status })
                                       );
                                     }}
                                   >

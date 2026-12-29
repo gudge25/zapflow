@@ -47,7 +47,7 @@ function resumoEfeitos(n: Negociacao) {
   if (n.valorCents > 0) out.push(`+${reais(n.valorCents)}`);
   if (n.valorCents < 0) out.push(tr('desconto {{valor}}', { valor: reais(-n.valorCents) }));
   if (n.novaEtapa) out.push(tr('etapa “{{etapa}}”', { etapa: n.novaEtapa.nome }));
-  if (n.diasExtra) out.push(tr('+{{n}} dia(s)', { n: n.diasExtra }));
+  if (n.diasExtra) out.push(tr('+{{count}} dia(s)', { count: n.diasExtra }));
   if (n.novoPrometido) out.push(tr('entrega {{data}}', { data: dataBr(n.novoPrometido) }));
   if (n.tirarEtapas.length) out.push(tr('sai: {{lista}}', { lista: n.tirarEtapas.map((e) => e.nome).join(', ') }));
   return out.join(' · ');

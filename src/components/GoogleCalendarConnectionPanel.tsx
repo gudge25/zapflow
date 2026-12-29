@@ -225,7 +225,7 @@ export function GoogleCalendarConnectionPanel({ initialStatus, refreshBootstrap,
                 const out = await r.json();
                 if (out.ok) {
                   await loadStatus();
-                  onToast(tr('{{n}} calendário(s) carregado(s).', { n: out.calendars.length }));
+                  onToast(tr('{{count}} calendário(s) carregado(s).', { count: out.calendars.length }));
                 } else {
                   onToast(out.error || tr('Falha ao listar calendários.'));
                 }

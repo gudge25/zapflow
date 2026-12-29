@@ -33,6 +33,9 @@ document.documentElement.lang = getLang() === 'pt' ? 'pt-BR' : getLang();
 /** Formato de datas e horas. Valores em dinheiro continuam em BRL. */
 export const dateLocale = (): string => ({ pt: 'pt-BR', en: 'en-GB', uk: 'uk-UA' })[getLang()];
 
+/** Termos de uso no idioma da tela (a versão em português é a que vale). */
+export const termosDeUsoUrl = (): string => ({ pt: '/termos-de-uso.html', en: '/termos-de-uso.en.html', uk: '/termos-de-uso.uk.html' })[getLang()];
+
 /** Recarrega a página: há textos definidos fora dos componentes, lidos só uma vez. */
 export function setLang(lang: Lang) {
   try {

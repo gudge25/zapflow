@@ -84,7 +84,7 @@ export const AutoReplyPanel: React.FC<{ onClose: () => void; onToast?: (msg: str
       body: JSON.stringify({ text: teste, name: 'Maria', isNew: true }),
     });
     const j = await r.json();
-    setResultado(j.reply ? `[${j.reply.kind}] ${j.reply.text}` : cfg?.aiFallback ? 'Nenhuma regra bateu → a IA responde.' : 'Nenhuma regra bateu → sem resposta.');
+    setResultado(j.reply ? `[${j.reply.kind}] ${j.reply.text}` : cfg?.aiFallback ? tr('Nenhuma regra bateu → a IA responde.') : tr('Nenhuma regra bateu → sem resposta.'));
   }
 
   return (

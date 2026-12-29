@@ -298,7 +298,7 @@ export function GestaoModule({ unidadeAtualId, multi, abrir, naCentral }: { unid
         <>
           <KpiGrade min={180}>
             <Num icon={Star} rotulo={tr('nota média das entregas')} valor={n(c.qualidade.numeros.notaMedia)} />
-            <Num icon={TrendingUp} rotulo={tr('NPS ({{n}} resposta(s))', { n: n(c.qualidade.numeros.npsN) })} valor={n(c.qualidade.numeros.nps)} />
+            <Num icon={TrendingUp} rotulo={tr('NPS ({{count}} resposta(s))', { count: n(c.qualidade.numeros.npsN) })} valor={n(c.qualidade.numeros.nps)} />
             <Num icon={ThumbsDown} rotulo={tr('notas baixas (≤ 6)')} valor={n(c.qualidade.listas.notasBaixas?.length)} tom={c.qualidade.listas.notasBaixas?.length ? 'erro' : 'ok'} itens={c.qualidade.listas.notasBaixas} titulo={tr('Notas baixas')} />
             <Num icon={Repeat} rotulo={tr('pedidos de ajuste ({{n}} por processo)', { n: n(c.qualidade.numeros.ajustesPorProcesso) })} valor={n(c.qualidade.numeros.ajustes)} itens={c.qualidade.listas.retrabalho} titulo={tr('Retrabalho por processo')} />
           </KpiGrade>

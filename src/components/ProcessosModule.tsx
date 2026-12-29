@@ -108,7 +108,7 @@ function Andamento({ abrirCliente, abrirProcessoId, onAbriuProcesso }: { abrirCl
       </KpiGrade>
 
       {travas.length > 0 && (
-        <Painel icon={Lock} titulo={tr('Onde está travado')} sub={tr('{{n}} trava(s) segurando entregas', { n: travas.length })}>
+        <Painel icon={Lock} titulo={tr('Onde está travado')} sub={tr('{{count}} trava(s) segurando entregas', { count: travas.length })}>
           <div className="prc-travas-grade">
             {travas.slice(0, 6).map((t) => (
               <button type="button" key={`${t.processoId}-${t.etapaId}`} className="prc-trava" onClick={() => setAberto(t.processoId)}>
@@ -231,7 +231,7 @@ function Modelos({ products }: { products: ProductItem[] }) {
             <h3>{editando.id ? tr('Modelo: {{nome}}', { nome: editando.nome }) : tr('Novo modelo')}</h3>
             <button type="button" className="btn" onClick={() => setEditando(null)}>{tr('Voltar')}</button>
           </div>
-          {editando.versaoAntiga ? <p className="pp-alerta"><AlertTriangle size={14} /> {tr('{{n}} processo(s) aberto(s) usam uma versão antiga deste modelo. Mudar aqui não mexe neles.', { n: editando.versaoAntiga })}</p> : null}
+          {editando.versaoAntiga ? <p className="pp-alerta"><AlertTriangle size={14} /> {tr('{{count}} processo(s) aberto(s) usam uma versão antiga deste modelo. Mudar aqui não mexe neles.', { count: editando.versaoAntiga })}</p> : null}
           <div className="pn-grade">
             <label className="pn-campo pn-largo"><span>{tr('Nome (do jeito que a sua empresa chama)')}</span><input className="input" value={editando.nome || ''} onChange={(e) => set({ nome: e.target.value })} placeholder={tr('Ex.: Projeto de site, Tratamento ortodôntico, Obra de reforma')} /></label>
             <label className="pn-campo pn-largo"><span>{tr('Descrição')}</span><input className="input" value={editando.descricao || ''} onChange={(e) => set({ descricao: e.target.value })} /></label>
@@ -261,7 +261,7 @@ function Modelos({ products }: { products: ProductItem[] }) {
             ))}
           </ol>
           <div className="pn-acoes prc-acoes-etapas">
-            <span className="prc-total">≈ {editando.dias_uteis !== false ? tr('{{n}} dia(s) úteis do começo ao fim', { n: total }) : tr('{{n}} dia(s) corridos do começo ao fim', { n: total })}</span>
+            <span className="prc-total">≈ {editando.dias_uteis !== false ? tr('{{count}} dia(s) úteis do começo ao fim', { count: total }) : tr('{{count}} dia(s) corridos do começo ao fim', { count: total })}</span>
             <button type="button" className="btn" onClick={() => set({ etapas: [...editando.etapas, etapaVazia()] })}><Plus size={14} /> {tr('Etapa')}</button>
           </div>
 
