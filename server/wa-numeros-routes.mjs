@@ -1,6 +1,7 @@
 // Rotas dos números de WhatsApp da unidade (Conexões → WhatsApp).
 import { unidadeAtualId } from './db.mjs';
 import { ehDono } from './rede.mjs';
+import { ehBrasil, provedorSoBrasil, MENSAGEM_SO_BRASIL } from './pais.mjs';
 import { permissoesNaUnidade, temAcessoTotal } from './permissoes.mjs';
 import {
   PROVEDORES,
@@ -26,17 +27,19 @@ export function registerNumerosRoutes(app) {
     res.json({
       ok: true,
       numeros: listarNumeros().map((n) => formatarNumero(n, { comToken: veToken(req) })),
-      provedores: PROVEDORES.map((p) => ({ id: p.id, nome: p.nome, oficial: p.oficial, qr: p.qr, ondePegar: p.ondePegar, campos: p.campos.map((c) => ({ id: c.id, rotulo: c.rotulo, secreto: Boolean(c.secreto), opcional: Boolean(c.opcional), exemplo: c.exemplo || '', dica: c.dica || '' })) })),
+      provedores: PROVEDORES.filter((p) => ehBrasil() || !provedorSoBrasil('whatsapp', p.id)).map((p) => ({ id: p.id, nome: p.nome, oficial: p.oficial, qr: p.qr, ondePegar: p.ondePegar, campos: p.campos.map((c) => ({ id: c.id, rotulo: c.rotulo, secreto: Boolean(c.secreto), opcional: Boolean(c.opcional), exemplo: c.exemplo || '', dica: c.dica || '' })) })),
     });
   });
 
   app.post('/api/whatsapp/numeros', (req, res) => {
+    if (!ehBrasil() && provedorSoBrasil('whatsapp', req.body?.provedor)) return res.status(403).json({ ok: false, error: MENSAGEM_SO_BRASIL, code: 'SO_BRASIL' });
     const r = criarNumero(req.body || {});
     if (r.erro) return falhou(res, r);
     res.json({ ok: true, numero: formatarNumero(r.numero, { comToken: veToken(req) }) });
   });
 
   app.patch('/api/whatsapp/numeros/:id', (req, res) => {
+    if (!ehBrasil() && provedorSoBrasil('whatsapp', req.body?.provedor)) return res.status(403).json({ ok: false, error: MENSAGEM_SO_BRASIL, code: 'SO_BRASIL' });
     const r = editarNumero(req.params.id, req.body || {});
     if (r.erro) return falhou(res, r);
     res.json({ ok: true, numero: formatarNumero(r.numero, { comToken: veToken(req) }) });

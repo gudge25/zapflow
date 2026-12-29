@@ -1,5 +1,6 @@
 import { comprimirMiddleware } from './comprimir.mjs';
 import { idiomaDasMensagensMiddleware } from './i18n.mjs';
+import { soNoBrasilMiddleware, catalogoDoPais, apiSoBrasil, ehBrasil, MENSAGEM_SO_BRASIL } from './pais.mjs';
 import express from 'express';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -148,6 +149,8 @@ app.use(requireAuthMiddleware);
 app.use(verComoMiddleware);
 // Depois do login: a pessoa só fica numa unidade que ela pode abrir.
 app.use(conferirAcessoAUnidade);
+// Pix, CEP, DataJud e gateways brasileiros só para empresas no Brasil (server/pais.mjs).
+app.use(soNoBrasilMiddleware);
 
 // Auditoria (registra ao terminar a resposta) e permissões do cargo.
 app.use(auditoriaMiddleware);
@@ -459,7 +462,7 @@ app.get('/api/bootstrap', async (req, res) => {
     orders,
     expenses,
     customTools,
-    apiCatalog: enrichApiCatalog(PUBLIC_API_CATALOG).sort(
+    apiCatalog: enrichApiCatalog(catalogoDoPais(PUBLIC_API_CATALOG)).sort(
       (a, b) => Number(b.stable !== false) - Number(a.stable !== false)
     ),
     nichePlaybooks: playbooksForBootstrap(),
@@ -695,7 +698,7 @@ app.delete('/api/custom-tools/:id', (req, res) => {
 
 app.post('/api/custom-tools/connect-catalog', (_req, res) => {
   try {
-    const catalog = enrichApiCatalog(PUBLIC_API_CATALOG);
+    const catalog = enrichApiCatalog(catalogoDoPais(PUBLIC_API_CATALOG));
     const existingNames = new Set(
       db.prepare('SELECT name FROM custom_tools').all().map((r) => String(r.name || '').trim().toLowerCase())
     );
@@ -776,7 +779,7 @@ app.post('/api/consult/ai/test', async (req, res) => {
 
 app.get('/api/system/apis/health', (_req, res) => {
   const audit = getPublicApiAuditSummary();
-  const catalog = enrichApiCatalog(PUBLIC_API_CATALOG);
+  const catalog = enrichApiCatalog(catalogoDoPais(PUBLIC_API_CATALOG));
   const verified = catalog.filter((c) => c.healthStatus === 'verified').length;
   const degraded = catalog.filter((c) => c.healthStatus !== 'verified' && c.healthStatus !== 'unverified');
   res.json({
@@ -1071,6 +1074,7 @@ app.post('/api/custom-tools/:id/test', async (req, res) => {
     db.prepare('SELECT * FROM custom_tools WHERE id = ?').get(req.params.id) ||
     PUBLIC_API_CATALOG.find((c) => c.id === req.params.id);
   if (!tool) return res.status(404).json({ ok: false, error: 'Ferramenta não encontrada.' });
+  if (!ehBrasil() && apiSoBrasil(tool)) return res.status(403).json({ ok: false, error: MENSAGEM_SO_BRASIL, code: 'SO_BRASIL' });
 
   const raw = req.body?.input;
   const hasTyped = raw !== undefined && raw !== null && String(raw).trim() !== '';

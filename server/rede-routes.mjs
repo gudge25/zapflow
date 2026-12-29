@@ -1,6 +1,7 @@
 // Rotas da rede: empresas, unidades, troca de unidade e acessos das pessoas.
 // Tudo aqui mexe no rede.sqlite. Os dados de negócio continuam no banco de cada unidade.
 import fs from 'node:fs';
+import { definirPaisDaEmpresa, paisAtual, paisDaEmpresa, paisValido } from './pais.mjs';
 import os from 'node:os';
 import path from 'node:path';
 import { db, getSetting, naUnidade, setSetting, uid, unidadeAtualId } from './db.mjs';
@@ -68,16 +69,18 @@ function formatarUnidade(u) {
 }
 
 function formatarEmpresa(e) {
-  return { id: e.id, nome: e.nome, segmento: e.segmento, cor: e.cor, icone: e.icone, status: e.status, criadoEm: e.criado_em };
+  return { id: e.id, nome: e.nome, segmento: e.segmento, cor: e.cor, icone: e.icone, status: e.status, pais: e.pais === 'OUTRO' ? 'OUTRO' : 'BR', criadoEm: e.criado_em };
 }
 
-function dadosDeEndereco(body = {}) {
+/** Endereço da unidade. No Brasil: CEP de 8 dígitos e UF; fora: código postal e estado/região livres. */
+function dadosDeEndereco(body = {}, pais = 'BR') {
+  const brasil = pais !== 'OUTRO';
   const uf = texto(body.uf, 2).toUpperCase();
   return {
-    cep: texto(body.cep, 9).replace(/\D/g, '').slice(0, 8),
+    cep: brasil ? texto(body.cep, 9).replace(/\D/g, '').slice(0, 8) : texto(body.cep, 16).replace(/[^\p{L}\p{N} -]/gu, '').trim(),
     endereco: texto(body.endereco, 240),
     cidade: texto(body.cidade, 120),
-    uf: UFS.has(uf) ? uf : '',
+    uf: brasil ? (UFS.has(uf) ? uf : '') : texto(body.uf, 60),
     lat: numeroOuNulo(body.lat),
     lng: numeroOuNulo(body.lng),
     raioKm: Math.max(0.5, Math.min(500, numeroOuNulo(body.raioKm) ?? 10)),
@@ -216,13 +219,15 @@ export function registerRedeRoutes(app) {
     redeDb
       .prepare('INSERT INTO rede_empresas (id, nome, segmento, cor, icone, criado_em, atualizado_em) VALUES (?, ?, ?, ?, ?, ?, ?)')
       .run(empresaId, nome, texto(req.body?.segmento), cor, texto(req.body?.icone, 40) || 'building-2', t, t);
+    // País: o que veio no pedido; sem isso, o mesmo da empresa em que a pessoa está.
+    definirPaisDaEmpresa(empresaId, paisValido(req.body?.pais) || paisAtual());
     // Toda empresa nasce com a primeira unidade, para já poder ser aberta.
     let unidade;
     try {
       unidade = criarUnidade({
         empresaId,
         nome: texto(req.body?.unidade?.nome) || 'Matriz',
-        endereco: dadosDeEndereco(req.body?.unidade || {}),
+        endereco: dadosDeEndereco(req.body?.unidade || {}, paisDaEmpresa(empresaId)),
         copiarDe: null,
       });
     } catch (err) {
@@ -241,7 +246,9 @@ export function registerRedeRoutes(app) {
     const cor = req.body?.cor !== undefined && COR.test(String(req.body.cor)) ? req.body.cor : e.cor;
     const segmento = req.body?.segmento !== undefined ? texto(req.body.segmento) : e.segmento;
     const icone = req.body?.icone !== undefined ? texto(req.body.icone, 40) || e.icone : e.icone;
+    if (req.body?.pais !== undefined && !paisValido(req.body.pais)) return res.status(400).json({ error: 'País inválido.' });
     redeDb.prepare('UPDATE rede_empresas SET nome = ?, segmento = ?, cor = ?, icone = ?, atualizado_em = ? WHERE id = ?').run(nome, segmento, cor, icone, agora(), e.id);
+    if (req.body?.pais !== undefined) definirPaisDaEmpresa(e.id, req.body.pais);
     res.json({ ok: true, empresa: formatarEmpresa(redeDb.prepare('SELECT * FROM rede_empresas WHERE id = ?').get(e.id)) });
   });
 
@@ -257,7 +264,7 @@ export function registerRedeRoutes(app) {
       const origem = obterUnidade(copiarDe);
       if (!origem || origem.status !== 'ativa') return res.status(404).json({ error: 'A unidade para copiar a configuração não existe.' });
     }
-    const unidade = criarUnidade({ empresaId: empresa.id, nome, endereco: dadosDeEndereco(req.body || {}), copiarDe: copiarDe || null });
+    const unidade = criarUnidade({ empresaId: empresa.id, nome, endereco: dadosDeEndereco(req.body || {}, paisDaEmpresa(empresa.id)), copiarDe: copiarDe || null });
     // A unidade nova já nasce com o catálogo da empresa (se houver).
     catalogoParaUnidadeNova(unidade.id);
     res.json({ ok: true, unidade: formatarUnidade(unidade) });
@@ -270,7 +277,7 @@ export function registerRedeRoutes(app) {
     const nome = req.body?.nome !== undefined ? texto(req.body.nome) : u.nome;
     if (nome.length < 2) return res.status(400).json({ error: 'Dê um nome para a unidade.' });
     const atual = { cep: u.cep, endereco: u.endereco, cidade: u.cidade, uf: u.uf, lat: u.lat, lng: u.lng, raioKm: u.raio_km };
-    const end = { ...atual, ...Object.fromEntries(Object.entries(dadosDeEndereco({ ...atual, ...req.body })).filter(([k]) => req.body?.[k] !== undefined)) };
+    const end = { ...atual, ...Object.fromEntries(Object.entries(dadosDeEndereco({ ...atual, ...req.body }, paisDaEmpresa(u.empresa_id))).filter(([k]) => req.body?.[k] !== undefined)) };
     let gestor = u.gestor_user_id;
     if (req.body?.gestorUserId !== undefined) {
       gestor = texto(req.body.gestorUserId, 80) || null;
@@ -312,7 +319,7 @@ export function registerRedeRoutes(app) {
     }
     const atual = { cep: u.cep, endereco: u.endereco, cidade: u.cidade, uf: u.uf, lat: u.lat, lng: u.lng, raioKm: u.raio_km };
     const mudouLugar = ['cep', 'endereco', 'cidade', 'uf'].some((k) => b[k] !== undefined && String(b[k] ?? '') !== String(atual[k] ?? ''));
-    const end = { ...atual, ...Object.fromEntries(Object.entries(dadosDeEndereco({ ...atual, ...b })).filter(([k]) => b[k] !== undefined)) };
+    const end = { ...atual, ...Object.fromEntries(Object.entries(dadosDeEndereco({ ...atual, ...b }, paisDaEmpresa(u.empresa_id))).filter(([k]) => b[k] !== undefined)) };
     // Endereço novo sem coordenada nova: a coordenada antiga não vale mais (o mapa busca de novo).
     if (mudouLugar && b.lat === undefined) {
       end.lat = null;

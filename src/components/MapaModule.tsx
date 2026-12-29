@@ -5,6 +5,7 @@ import { ArrowRight, Building2, ChevronDown, MapPin, MapPinOff, Megaphone, Pause
 import { MapaVivo, type PontoMapa, type UnidadeMapa } from './MapaVivo';
 import { carregarRede } from '../lib/rede';
 import { tr } from '../i18n';
+import { useNoBrasil } from '../lib/pais';
 import { nomePadrao } from '../lib/nomes-padrao';
 
 const brl = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
@@ -55,6 +56,7 @@ export function MapaDaUnidade({
   saindo = false,
   onAbrirCliente,
 }: { onEntrar?: () => void; onEntrarOutra?: (id: string) => void; toda?: boolean; soRede?: boolean; saindo?: boolean; onAbrirCliente?: (id: string) => void } = {}) {
+  const noBrasil = useNoBrasil();
   const [dados, setDados] = useState<DadosMapa | null>(null);
   const [dadosRede, setDadosRede] = useState<DadosRede | null>(null);
   const [escopo, setEscopo] = useState<'unidade' | 'rede'>(() => (toda && localStorage.getItem('zf-mapa-escopo') === 'rede' ? 'rede' : 'unidade'));
@@ -323,7 +325,8 @@ export function MapaDaUnidade({
           </p>
         )}
 
-        {!rede && u && !u.ponto && <ColocarNoMapa unidade={u} onPronto={carregar} />}
+        {/* Colocar no mapa é pelo CEP (/api/mapa/cep): só existe para empresas no Brasil. */}
+        {!rede && u && !u.ponto && noBrasil && <ColocarNoMapa unidade={u} onPronto={carregar} />}
       </MapaVivo>
     </div>
   );

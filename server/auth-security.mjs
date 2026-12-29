@@ -1,4 +1,6 @@
 import crypto from 'node:crypto';
+import { definirPaisDaEmpresa } from './pais.mjs';
+import { idiomaDoPedido } from './i18n.mjs';
 import { db, getSetting, setSetting, uid } from './db.mjs';
 import { redeDb, migrarLoginParaRede, ehDono, ID_UNIDADE_PRINCIPAL } from './rede.mjs';
 import { registrarAuditoria } from './auditoria.mjs';
@@ -565,6 +567,13 @@ export function registerAuthRoutes(app) {
             .run(nomeEmpresa, String(cp.segment || '').trim().slice(0, 120), now, principal.empresa_id);
         }
       }
+    }
+
+    // Instalação começada em inglês ou ucraniano: a empresa nasce fora do Brasil (sem Pix, CEP, DataJud…).
+    // Dá para mudar depois em Central › Empresas.
+    if (idiomaDoPedido(req) !== 'pt') {
+      const principal = redeDb.prepare('SELECT empresa_id FROM rede_unidades WHERE id = ?').get(ID_UNIDADE_PRINCIPAL);
+      if (principal) definirPaisDaEmpresa(principal.empresa_id, 'OUTRO');
     }
 
     const token = createSession(id, req);

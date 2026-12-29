@@ -5792,5 +5792,17 @@
  "{{count}} número(s) liberado(s)._one": "{{count}} number allowed.",
  "{{count}} número(s) liberado(s)._other": "{{count}} numbers allowed.",
  "NPS ({{count}} resposta(s))_one": "NPS ({{count}} response)",
- "NPS ({{count}} resposta(s))_other": "NPS ({{count}} responses)"
+ "NPS ({{count}} resposta(s))_other": "NPS ({{count}} responses)",
+ "País da empresa": "Company country",
+ "Brasil": "Brazil",
+ "Outro país": "Another country",
+ "Fora do Brasil, Pix, busca de CEP, DataJud, índices do Banco Central e gateways brasileiros ficam escondidos.": "Outside Brazil, Pix, CEP lookup, DataJud, Central Bank indexes and Brazilian gateways are hidden.",
+ "Código postal": "Postal code",
+ "Estado / região": "State / region",
+ "IA, voz e e-mail: usa o padrão da empresa ou o da unidade.": "AI, voice and email: uses the company default or the unit’s own.",
+ "Cartão, transferência, dinheiro…": "Card, bank transfer, cash…",
+ "Referência de mercado": "Market reference",
+ "Checkout": "Checkout",
+ "Stripe e outros meios de recebimento ficam em Conexões.": "Stripe and other payment methods are in Connections.",
+ "sem checkout, cobranças ficam desativadas": "without checkout, charges stay off"
 }

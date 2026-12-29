@@ -6114,5 +6114,17 @@
  "NPS ({{count}} resposta(s))_one": "NPS ({{count}} відповідь)",
  "NPS ({{count}} resposta(s))_few": "NPS ({{count}} відповіді)",
  "NPS ({{count}} resposta(s))_many": "NPS ({{count}} відповідей)",
- "NPS ({{count}} resposta(s))_other": "NPS ({{count}} відповіді)"
+ "NPS ({{count}} resposta(s))_other": "NPS ({{count}} відповіді)",
+ "País da empresa": "Країна компанії",
+ "Brasil": "Бразилія",
+ "Outro país": "Інша країна",
+ "Fora do Brasil, Pix, busca de CEP, DataJud, índices do Banco Central e gateways brasileiros ficam escondidos.": "Поза Бразилією Pix, пошук за CEP, DataJud, індекси Центрального банку та бразильські платіжні шлюзи приховано.",
+ "Código postal": "Поштовий індекс",
+ "Estado / região": "Штат / регіон",
+ "IA, voz e e-mail: usa o padrão da empresa ou o da unidade.": "ШІ, голос і e-mail: стандарт компанії або власні налаштування підрозділу.",
+ "Cartão, transferência, dinheiro…": "Картка, переказ, готівка…",
+ "Referência de mercado": "Ринкові орієнтири",
+ "Checkout": "Оплата",
+ "Stripe e outros meios de recebimento ficam em Conexões.": "Stripe та інші способи отримання оплати — у розділі «Підключення».",
+ "sem checkout, cobranças ficam desativadas": "без оплати рахунки вимкнено"
 }

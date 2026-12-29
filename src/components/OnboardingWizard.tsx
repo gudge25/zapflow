@@ -5,6 +5,7 @@ import { RingGauge } from './BentoWidgets';
 import { ZapFlowLogo } from './ZapFlowLogo';
 import { Trans } from 'react-i18next';
 import { tr } from '../i18n';
+import { useNoBrasil } from '../lib/pais';
 
 type StepId = 'perfil' | 'whatsapp' | 'ia' | 'checkout' | 'pronto';
 
@@ -37,6 +38,9 @@ type Props = {
 
 export function OnboardingWizard({ data, initialStep = 'perfil', onClose, onFinishTo, refreshBootstrap, onToast }: Props) {
   const [step, setStep] = useState<StepId>(initialStep);
+  // Fora do Brasil o passo de recebimento não tem Pix (o servidor bloqueia): só aponta para Conexões.
+  const noBrasil = useNoBrasil();
+  const rotuloCheckout = noBrasil ? tr('Checkout / Pix') : tr('Checkout');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -227,7 +231,7 @@ export function OnboardingWizard({ data, initialStep = 'perfil', onClose, onFini
                   >
                     <span className="onb-step-ico">{isDone && i !== idx ? <Check size={14} /> : s.icon}</span>
                     <span className="onb-step-txt">
-                      <strong>{s.label}</strong>
+                      <strong>{s.id === 'checkout' ? rotuloCheckout : s.label}</strong>
                       <small>{s.sub}</small>
                     </span>
                   </button>
@@ -381,6 +385,16 @@ export function OnboardingWizard({ data, initialStep = 'perfil', onClose, onFini
             <section className="onb-stage">
               <p className="onb-kicker mono">{tr('PASSO 4 DE 4 · RECEBIMENTO')}</p>
               <h1>{tr('Como você recebe pelas propostas?')}</h1>
+              {!noBrasil && (
+                <>
+                  <p className="onb-sub">{tr('Stripe e outros meios de recebimento ficam em Conexões.')}</p>
+                  <div className="onb-actions">
+                    <button type="button" className="btn btn-acao" onClick={goNext}>{tr('Continuar')}</button>
+                  </div>
+                </>
+              )}
+              {noBrasil && (
+              <>
               <p className="onb-sub">
                 {tr('Informe sua chave Pix para gerar QR Codes EMVCo direto no CRM. Mercado Pago, Stripe e Asaas ficam em Conexões.')}
               </p>
@@ -406,6 +420,8 @@ export function OnboardingWizard({ data, initialStep = 'perfil', onClose, onFini
                   </button>
                 </div>
               </form>
+              </>
+              )}
             </section>
           )}
 
@@ -419,7 +435,7 @@ export function OnboardingWizard({ data, initialStep = 'perfil', onClose, onFini
                   { key: 'whatsapp' as const, label: 'WhatsApp', ok: waReady, missing: tr('sem WhatsApp, propostas ficam em rascunho até conectar'), jump: 'whatsapp' as StepId },
                   { key: 'ia' as const, label: tr('IA (BYOK)'), ok: iaReady, missing: tr('sem chave BYOK, respostas e propostas usam motor local'), jump: 'ia' as StepId },
                   { key: 'voz' as const, label: tr('Voz PT-BR'), ok: true, missing: '', jump: 'pronto' as StepId },
-                  { key: 'checkout' as const, label: tr('Checkout / Pix'), ok: pixReady, missing: tr('sem Pix/Checkout, cobranças ficam desativadas'), jump: 'checkout' as StepId },
+                  { key: 'checkout' as const, label: rotuloCheckout, ok: pixReady, missing: noBrasil ? tr('sem Pix/Checkout, cobranças ficam desativadas') : tr('sem checkout, cobranças ficam desativadas'), jump: 'checkout' as StepId },
                 ].map((item) => (
                   <li key={item.key}>
                     <span className="onb-check-left">

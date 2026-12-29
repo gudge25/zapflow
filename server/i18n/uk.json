@@ -866,5 +866,8 @@
  "{{nome}}: escolha uma das opções.": "{{nome}}: виберіть один із варіантів.",
  "{{nome}}: sim ou não.": "{{nome}}: так чи ні.",
  "Esta etapa espera {{alvo}}.": "Цей етап чекає на {{alvo}}.",
- "q curto.": "Запит q закороткий."
+ "q curto.": "Запит q закороткий.",
+ "Este recurso só existe para empresas no Brasil. Quem é dono pode mudar o país da empresa em Central › Empresas.": "Ця функція доступна лише для компаній у Бразилії. Власник може змінити країну компанії в Централь › Компанії.",
+ "País inválido.": "Недійсна країна.",
+ "Esta consulta só existe para empresas no Brasil.": "Цей запит доступний лише для компаній у Бразилії."
 }

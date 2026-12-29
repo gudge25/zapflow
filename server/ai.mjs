@@ -1,6 +1,7 @@
 import { db, getSetting, operationTimezone, setSetting, uid } from './db.mjs';
 import { combinadosEmTexto } from './combinados.mjs';
 import { queryDataJudProcess, auditLeadWebsite } from './packs.mjs';
+import { ehBrasil } from './pais.mjs';
 import { attributeFromText } from './tracking.mjs';
 import { listCatalogProducts } from './catalog-v3.mjs';
 import { AGENT_SKILL_INSTRUCTIONS } from './agent-skills.mjs';
@@ -624,7 +625,7 @@ export async function processIncomingMessage(contactId, text, { live = false } =
   const packs = getSetting('active_packs', []);
   const isPackActive = (id) => Array.isArray(packs) && packs.includes(id);
   const looksLikePix = /^0002\d{2}01/.test(text.trim()) || /br\.gov\.bcb\.pix/i.test(text);
-  const cnjMatch = isPackActive('advogado') && !looksLikePix ? text.match(/\d{7}-?\d{2}\.?\d{4}\.?\d\.?\d{2}\.?\d{4}/) : null;
+  const cnjMatch = isPackActive('advogado') && !looksLikePix && ehBrasil() ? text.match(/\d{7}-?\d{2}\.?\d{4}\.?\d\.?\d{2}\.?\d{4}/) : null;
   const urlMatch = isPackActive('agencia') ? text.match(/https?:\/\/[^\s]+/i) : null;
 
   if (cnjMatch) {

@@ -9,6 +9,7 @@ import { buscarCep, digitosDoCep, mascaraCep, podeTrocar, type EnderecoDoCep } f
 import { AuditoriaRede } from './AuditoriaRede';
 import { AssistentePadroes } from './ConexoesDaEmpresa';
 import { tr } from '../i18n';
+import { carregarPais, useNoBrasil, type Pais } from '../lib/pais';
 import { nomePadrao } from '../lib/nomes-padrao';
 
 type Props = { onToast: (msg: string) => void; secao: 'empresas' | 'pessoas' | 'cargos' | 'auditoria'; /** Dentro da unidade: só a equipe e a auditoria dela. */ soDaUnidade?: boolean };
@@ -31,15 +32,22 @@ const CORES = ['#16a34a', '#2563eb', '#9333ea', '#ea580c', '#db2777', '#0891b2',
 type FormUnidade = { nome: string; cep: string; endereco: string; cidade: string; uf: string; raioKm: string; copiarDe: string };
 const unidadeVazia: FormUnidade = { nome: '', cep: '', endereco: '', cidade: '', uf: '', raioKm: '10', copiarDe: '' };
 
-function CamposUnidade({ v, set, unidades, comCopia }: { v: FormUnidade; set: (v: FormUnidade) => void; unidades?: Unidade[]; comCopia?: boolean }) {
+function CamposUnidade({ v, set, unidades, comCopia, pais = 'BR' }: { v: FormUnidade; set: (v: FormUnidade) => void; unidades?: Unidade[]; comCopia?: boolean; pais?: Pais }) {
   // CEP com 8 dígitos: preenche endereço, cidade e UF (só o que está vazio ou veio do CEP anterior).
+  // Fora do Brasil (empresa do formulário): código postal livre, sem máscara nem busca, e estado em texto.
+  // A busca também depende da empresa aberta, porque o servidor bloqueia /api/mapa/cep fora do Brasil.
+  const abertaNoBrasil = useNoBrasil();
+  const brasil = pais === 'BR';
+  const comBusca = brasil && abertaNoBrasil;
   const atual = useRef({ v, set });
   atual.current = { v, set };
   const doCep = useRef<(EnderecoDoCep & { cep: string }) | null>(null);
   const [cepAviso, setCepAviso] = useState<{ tipo: 'buscando' | 'ok' | 'erro'; texto: string } | null>(null);
   async function mudarCep(valor: string) {
+    if (!brasil) return set({ ...v, cep: valor });
     const cep = mascaraCep(valor);
     set({ ...v, cep });
+    if (!comBusca) return;
     const d = digitosDoCep(cep);
     if (d.length !== 8) return setCepAviso(null);
     if (doCep.current?.cep === d) return;
@@ -68,8 +76,8 @@ function CamposUnidade({ v, set, unidades, comCopia }: { v: FormUnidade; set: (v
         <input className="input" value={v.nome} placeholder={tr('Ex.: Savassi')} onChange={(e) => set({ ...v, nome: e.target.value })} />
       </label>
       <label className="rede-campo">
-        <span>{tr('CEP')}</span>
-        <input className="input mono" inputMode="numeric" autoComplete="postal-code" value={v.cep} placeholder="00000-000" onChange={(e) => mudarCep(e.target.value)} />
+        <span>{brasil ? tr('CEP') : tr('Código postal')}</span>
+        <input className="input mono" inputMode={brasil ? 'numeric' : 'text'} autoComplete="postal-code" value={v.cep} placeholder={brasil ? '00000-000' : undefined} onChange={(e) => mudarCep(e.target.value)} />
         {cepAviso && <small className={`cli360-cep-status ${cepAviso.tipo}`} aria-live="polite">{cepAviso.texto}</small>}
       </label>
       <label className="rede-campo rede-campo-largo">
@@ -80,17 +88,24 @@ function CamposUnidade({ v, set, unidades, comCopia }: { v: FormUnidade; set: (v
         <span>{tr('Cidade')}</span>
         <input className="input" value={v.cidade} onChange={(e) => set({ ...v, cidade: e.target.value })} />
       </label>
-      <label className="rede-campo">
-        <span>{tr('UF')}</span>
-        <select className="input" value={v.uf} onChange={(e) => set({ ...v, uf: e.target.value })}>
-          <option value="">—</option>
-          {UFS.map((u) => (
-            <option key={u} value={u}>
-              {u}
-            </option>
-          ))}
-        </select>
-      </label>
+      {brasil ? (
+        <label className="rede-campo">
+          <span>{tr('UF')}</span>
+          <select className="input" value={v.uf} onChange={(e) => set({ ...v, uf: e.target.value })}>
+            <option value="">—</option>
+            {UFS.map((u) => (
+              <option key={u} value={u}>
+                {u}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : (
+        <label className="rede-campo">
+          <span>{tr('Estado / região')}</span>
+          <input className="input" value={v.uf} onChange={(e) => set({ ...v, uf: e.target.value })} />
+        </label>
+      )}
       <label className="rede-campo">
         <span>{tr('Raio (km)')}</span>
         <input className="input mono" inputMode="decimal" value={v.raioKm} onChange={(e) => set({ ...v, raioKm: e.target.value })} />
@@ -113,6 +128,19 @@ function CamposUnidade({ v, set, unidades, comCopia }: { v: FormUnidade; set: (v
   );
 }
 
+function CampoPais({ valor, mudar }: { valor: Pais; mudar: (p: Pais) => void }) {
+  return (
+    <label className="rede-campo rede-campo-largo">
+      <span>{tr('País da empresa')}</span>
+      <select className="input" value={valor} onChange={(e) => mudar(e.target.value === 'OUTRO' ? 'OUTRO' : 'BR')}>
+        <option value="BR">{tr('Brasil')}</option>
+        <option value="OUTRO">{tr('Outro país')}</option>
+      </select>
+      <small>{tr('Fora do Brasil, Pix, busca de CEP, DataJud, índices do Banco Central e gateways brasileiros ficam escondidos.')}</small>
+    </label>
+  );
+}
+
 function corpoUnidade(v: FormUnidade) {
   return { nome: v.nome, cep: v.cep, endereco: v.endereco, cidade: v.cidade, uf: v.uf, raioKm: Number(v.raioKm.replace(',', '.')) || 10 };
 }
@@ -125,11 +153,11 @@ export function RedeModule({ onToast, secao, soDaUnidade = false }: Props) {
   const [ocupado, setOcupado] = useState(false);
   const [assistente, setAssistente] = useState<{ empresaId: string; empresaNome: string; origemId: string } | null>(null);
   const [erro, setErro] = useState('');
-  const [novaEmpresa, setNovaEmpresa] = useState<null | { nome: string; segmento: string; cor: string; unidade: FormUnidade }>(null);
+  const [novaEmpresa, setNovaEmpresa] = useState<null | { nome: string; segmento: string; cor: string; pais: Pais; unidade: FormUnidade }>(null);
   const [novaUnidadeEm, setNovaUnidadeEm] = useState<string>('');
   const [formUnidade, setFormUnidade] = useState<FormUnidade>(unidadeVazia);
   const [editando, setEditando] = useState<null | { id: string; v: FormUnidade }>(null);
-  const [editandoEmpresa, setEditandoEmpresa] = useState<null | { id: string; nome: string; segmento: string; cor: string }>(null);
+  const [editandoEmpresa, setEditandoEmpresa] = useState<null | { id: string; nome: string; segmento: string; cor: string; pais: Pais }>(null);
   const [novaPessoa, setNovaPessoa] = useState<null | { nome: string; email: string; senha: string; acessos: Pessoa['acessos'] }>(null);
   const [acessosDe, setAcessosDe] = useState<null | { id: string; acessos: Pessoa['acessos'] }>(null);
   const [desligarDe, setDesligarDe] = useState<string | null>(null);
@@ -383,7 +411,7 @@ export function RedeModule({ onToast, secao, soDaUnidade = false }: Props) {
           {tr('{{count}} empresas', { count: rede.empresas.length })} · {tr('{{count}} unidades ativas', { count: unidadesAtivas })}
         </span>
         {!novaEmpresa && (
-          <button className="pg-btn is-primario" type="button" data-guia="nova-empresa" onClick={() => setNovaEmpresa({ nome: '', segmento: '', cor: CORES[0], unidade: { ...unidadeVazia, nome: 'Matriz' } })}>
+          <button className="pg-btn is-primario" type="button" data-guia="nova-empresa" onClick={() => setNovaEmpresa({ nome: '', segmento: '', cor: CORES[0], pais: rede.empresaAtual?.pais === 'OUTRO' ? 'OUTRO' : 'BR', unidade: { ...unidadeVazia, nome: 'Matriz' } })}>
             <Plus size={15} /> {tr('Nova empresa')}
           </button>
         )}
@@ -396,7 +424,7 @@ export function RedeModule({ onToast, secao, soDaUnidade = false }: Props) {
           onSubmit={async (e) => {
             e.preventDefault();
             const ok = await agir(
-              () => chamarRede('/api/rede/empresas', 'POST', { nome: novaEmpresa.nome, segmento: novaEmpresa.segmento, cor: novaEmpresa.cor, unidade: corpoUnidade(novaEmpresa.unidade) }),
+              () => chamarRede('/api/rede/empresas', 'POST', { nome: novaEmpresa.nome, segmento: novaEmpresa.segmento, cor: novaEmpresa.cor, pais: novaEmpresa.pais, unidade: corpoUnidade(novaEmpresa.unidade) }),
               tr('Empresa criada.')
             );
             if (ok) setNovaEmpresa(null);
@@ -416,9 +444,10 @@ export function RedeModule({ onToast, secao, soDaUnidade = false }: Props) {
               <span>{tr('Cor no mapa')}</span>
               <Cores valor={novaEmpresa.cor} mudar={(cor) => setNovaEmpresa({ ...novaEmpresa, cor })} />
             </div>
+            <CampoPais valor={novaEmpresa.pais} mudar={(pais) => setNovaEmpresa({ ...novaEmpresa, pais })} />
           </div>
           <h4>{tr('Primeira unidade')}</h4>
-          <CamposUnidade v={novaEmpresa.unidade} set={(u) => setNovaEmpresa({ ...novaEmpresa, unidade: u })} />
+          <CamposUnidade v={novaEmpresa.unidade} set={(u) => setNovaEmpresa({ ...novaEmpresa, unidade: u })} pais={novaEmpresa.pais} />
           <div className="pg-form-acoes">
             <button className="pg-btn" type="button" onClick={() => setNovaEmpresa(null)}>
               {tr('Cancelar')}
@@ -437,8 +466,14 @@ export function RedeModule({ onToast, secao, soDaUnidade = false }: Props) {
               className="pg-form is-embutido"
               onSubmit={async (e) => {
                 e.preventDefault();
+                const mudouPais = editandoEmpresa.pais !== (emp.pais === 'OUTRO' ? 'OUTRO' : 'BR');
                 const ok = await agir(() => chamarRede(`/api/rede/empresas/${emp.id}`, 'PATCH', editandoEmpresa), tr('Empresa atualizada.'));
                 if (ok) setEditandoEmpresa(null);
+                // País da empresa aberta mudou: recarrega para todas as telas esconderem ou mostrarem o que é do Brasil.
+                if (ok && mudouPais && emp.id === rede.empresaAtual?.id) {
+                  await carregarPais(true);
+                  window.location.reload();
+                }
               }}
             >
               <div className="rede-form-grade">
@@ -454,6 +489,7 @@ export function RedeModule({ onToast, secao, soDaUnidade = false }: Props) {
                   <span>{tr('Cor no mapa')}</span>
                   <Cores valor={editandoEmpresa.cor} mudar={(cor) => setEditandoEmpresa({ ...editandoEmpresa, cor })} />
                 </div>
+                <CampoPais valor={editandoEmpresa.pais} mudar={(pais) => setEditandoEmpresa({ ...editandoEmpresa, pais })} />
               </div>
               <div className="pg-form-acoes">
                 <button className="pg-btn" type="button" onClick={() => setEditandoEmpresa(null)}>
@@ -474,7 +510,7 @@ export function RedeModule({ onToast, secao, soDaUnidade = false }: Props) {
                   {tr('{{count}} unidades', { count: emp.unidades.length })}
                 </small>
               </div>
-              <button className="pg-btn is-quieto" type="button" onClick={() => setEditandoEmpresa({ id: emp.id, nome: emp.nome, segmento: emp.segmento, cor: emp.cor })}>
+              <button className="pg-btn is-quieto" type="button" onClick={() => setEditandoEmpresa({ id: emp.id, nome: emp.nome, segmento: emp.segmento, cor: emp.cor, pais: emp.pais === 'OUTRO' ? 'OUTRO' : 'BR' })}>
                 <Pencil size={14} /> {tr('Editar')}
               </button>
               <button
@@ -509,7 +545,7 @@ export function RedeModule({ onToast, secao, soDaUnidade = false }: Props) {
                     if (ok) setEditando(null);
                   }}
                 >
-                  <CamposUnidade v={editando.v} set={(v) => setEditando({ id: u.id, v })} />
+                  <CamposUnidade v={editando.v} set={(v) => setEditando({ id: u.id, v })} pais={emp.pais === 'OUTRO' ? 'OUTRO' : 'BR'} />
                   <div className="pg-form-acoes">
                     <button className="pg-btn" type="button" onClick={() => setEditando(null)}>
                       {tr('Cancelar')}
@@ -579,7 +615,7 @@ export function RedeModule({ onToast, secao, soDaUnidade = false }: Props) {
               }}
             >
               <h3>{tr('Nova unidade em {{empresa}}', { empresa: nomePadrao(emp.nome) })}</h3>
-              <CamposUnidade v={formUnidade} set={setFormUnidade} unidades={todasUnidades.filter((u) => u.status === 'ativa')} comCopia />
+              <CamposUnidade v={formUnidade} set={setFormUnidade} unidades={todasUnidades.filter((u) => u.status === 'ativa')} comCopia pais={emp.pais === 'OUTRO' ? 'OUTRO' : 'BR'} />
               <div className="pg-form-acoes">
                 <button className="pg-btn" type="button" onClick={() => setNovaUnidadeEm('')}>
                   {tr('Cancelar')}

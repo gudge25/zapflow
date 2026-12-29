@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { ehBrasil, provedorSoBrasil } from './pais.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -789,7 +790,9 @@ function buildConnectionsSummary(deps, req) {
     zapi: [`${base}/api/webhooks/zapi`],
   };
 
-  return { groups: CONNECTION_GROUPS, resumo, webhooks, base };
+  // Fora do Brasil, os provedores brasileiros (Pix, Asaas, Mercado Pago, Z-API, UAZAPI) somem da lista.
+  const groups = ehBrasil() ? CONNECTION_GROUPS : CONNECTION_GROUPS.map((g) => ({ ...g, provedores: g.provedores.filter((p) => !provedorSoBrasil(g.id, p.id)) }));
+  return { groups, resumo, webhooks, base, pais: ehBrasil() ? 'BR' : 'OUTRO' };
 }
 
 function syncToNativeConfig(groupId, providerId, plainValues) {

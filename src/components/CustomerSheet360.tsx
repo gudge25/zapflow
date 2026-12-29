@@ -32,6 +32,7 @@ import {
 } from 'lucide-react';
 import type { BootstrapData, Contact, MeetingItem, OrderItem, ProposalItem } from '../types';
 import { buscarCep, digitosDoCep, mascaraCep, podeTrocar } from '../lib/cep';
+import { useNoBrasil } from '../lib/pais';
 import { LinhaDoTempoCliente } from './LinhaDoTempoCliente';
 import { CabineCliente } from './CabineCliente';
 import { CamposProprios } from './CamposProprios';
@@ -240,9 +241,15 @@ export function CustomerSheet360({
 
   // CEP: com 8 dígitos, busca cidade, UF e rua e preenche o que estiver vazio
   // (ou o que veio do CEP anterior). Ao salvar, o cliente entra no mapa por esse endereço.
+  // Fora do Brasil: código postal livre, sem máscara nem busca (o servidor bloqueia /api/mapa/cep).
+  const noBrasil = useNoBrasil();
   const [cepStatus, setCepStatus] = useState<{ tipo: 'buscando' | 'ok' | 'erro'; texto: string } | null>(null);
   const cepConsultado = React.useRef<{ cep: string; city: string; state: string; address: string } | null>(null);
   const mudarCep = async (valor: string) => {
+    if (!noBrasil) {
+      setForm((f) => ({ ...f, cep: valor }));
+      return;
+    }
     const comMascara = mascaraCep(valor);
     const digitos = digitosDoCep(comMascara);
     setForm((f) => ({ ...f, cep: comMascara }));
@@ -752,7 +759,7 @@ export function CustomerSheet360({
                 <dl>
                   <dt>{tr('Cidade / UF')}</dt><dd>{[c.city, d.state].filter(Boolean).join(' / ') || '—'}</dd>
                   <dt>{tr('Endereço')}</dt><dd>{d.address || '—'}</dd>
-                  <dt>{tr('CEP')}</dt><dd className="mono">{d.cep || '—'}</dd>
+                  <dt>{noBrasil ? tr('CEP') : tr('Código postal')}</dt><dd className="mono">{d.cep || '—'}</dd>
                   <dt>{tr('Website')}</dt><dd>{d.website || '—'}</dd>
                   <dt>{tr('Instagram / Social')}</dt><dd>{d.instagram || '—'}</dd>
                   <dt>{tr('Tags')}</dt><dd>{tags.length ? tags.map((t) => `#${t}`).join(' ') : '—'}</dd>
@@ -812,10 +819,14 @@ export function CustomerSheet360({
               <label className="trk-field"><span>{tr('E-mail')}</span><input className="input" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></label>
               <label className="trk-field"><span>{tr('Cargo / Decisor')}</span><input className="input" value={form.decisionMaker} onChange={(e) => setForm({ ...form, decisionMaker: e.target.value })} placeholder={tr('Ex.: Sócio-diretor')} /></label>
               <label className="trk-field"><span>{tr('Cidade')}</span><input className="input" value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} /></label>
-              <label className="trk-field"><span>{tr('UF / Estado')}</span><input className="input" maxLength={2} value={form.state} onChange={(e) => setForm({ ...form, state: e.target.value.toUpperCase() })} placeholder="SP" /></label>
+              {noBrasil ? (
+                <label className="trk-field"><span>{tr('UF / Estado')}</span><input className="input" maxLength={2} value={form.state} onChange={(e) => setForm({ ...form, state: e.target.value.toUpperCase() })} placeholder="SP" /></label>
+              ) : (
+                <label className="trk-field"><span>{tr('Estado / região')}</span><input className="input" value={form.state} onChange={(e) => setForm({ ...form, state: e.target.value })} /></label>
+              )}
               <label className="trk-field">
-                <span>{tr('CEP')}</span>
-                <input className="input mono" inputMode="numeric" autoComplete="postal-code" placeholder="00000-000" value={form.cep} onChange={(e) => mudarCep(e.target.value)} />
+                <span>{noBrasil ? tr('CEP') : tr('Código postal')}</span>
+                <input className="input mono" inputMode={noBrasil ? 'numeric' : 'text'} autoComplete="postal-code" placeholder={noBrasil ? '00000-000' : undefined} value={form.cep} onChange={(e) => mudarCep(e.target.value)} />
                 {cepStatus && <small className={`cli360-cep-status ${cepStatus.tipo}`} aria-live="polite">{cepStatus.texto}</small>}
               </label>
               <label className="trk-field span-2"><span>{tr('Endereço completo')}</span><input className="input" value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} /></label>
@@ -825,7 +836,7 @@ export function CustomerSheet360({
               <label className="trk-field"><span>{tr('Instagram / Social')}</span><input className="input" value={form.instagram} onChange={(e) => setForm({ ...form, instagram: e.target.value })} placeholder={tr('@empresa')} /></label>
               <label className="trk-field"><span>{tr('Valor do negócio (R$)')}</span><input className="input mono" type="number" min="0" step="0.01" value={form.deal_value} onChange={(e) => setForm({ ...form, deal_value: e.target.value })} /></label>
               <label className="trk-field"><span>{tr('Orçamento estimado')}</span><input className="input" value={form.budget} onChange={(e) => setForm({ ...form, budget: e.target.value })} placeholder={tr('Ex.: R$ 3.000/mês')} /></label>
-              <label className="trk-field"><span>{tr('Preferência de pagamento')}</span><input className="input" value={form.paymentPref} onChange={(e) => setForm({ ...form, paymentPref: e.target.value })} placeholder={tr('Pix, Cartão, Boleto…')} /></label>
+              <label className="trk-field"><span>{tr('Preferência de pagamento')}</span><input className="input" value={form.paymentPref} onChange={(e) => setForm({ ...form, paymentPref: e.target.value })} placeholder={noBrasil ? tr('Pix, Cartão, Boleto…') : tr('Cartão, transferência, dinheiro…')} /></label>
               <label className="trk-field">{/* i18n-ignore */}<span>utm_source</span><input className="input mono" value={form.origin_source} onChange={(e) => setForm({ ...form, origin_source: e.target.value })} /></label>
               <label className="trk-field">{/* i18n-ignore */}<span>utm_medium</span><input className="input mono" value={form.origin_medium} onChange={(e) => setForm({ ...form, origin_medium: e.target.value })} /></label>
               <label className="trk-field"><span>{tr('Campanha')}</span><input className="input" value={form.origin_campaign} onChange={(e) => setForm({ ...form, origin_campaign: e.target.value })} /></label>

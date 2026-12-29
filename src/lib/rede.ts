@@ -29,6 +29,8 @@ export type Empresa = {
   cor: string;
   icone: string;
   status: string;
+  /** País da empresa (server/pais.mjs): fora do Brasil, Pix, CEP e afins ficam escondidos. */
+  pais?: 'BR' | 'OUTRO';
   criadoEm: string;
   unidades: Unidade[];
 };

@@ -10,6 +10,7 @@
 //   com mensagem pronta. Vêm do modelo do processo (ao concluir), do item recorrente do catálogo
 //   e dos contratos perto do fim (renovação com reajuste pelo índice do contrato).
 import { db, uid, localDate, naUnidade, unidadeAtualId, aoAbrirUnidade } from './db.mjs';
+import { ehBrasil } from './pais.mjs';
 import { redeDb, ehDono, idsDasUnidadesAtivas } from './rede.mjs';
 import { registrarEvento, autorDaRequisicao, aoRegistrarEvento, ligar } from './rastro.mjs';
 import { permissoesNaUnidade, pode, temEspecial } from './permissoes.mjs';
@@ -446,7 +447,8 @@ function qualIndice(texto) {
 
 /** Variação acumulada dos últimos 12 meses (Banco Central, SGS). null se não conseguiu. */
 export async function indiceAcumulado(tipo) {
-  if (!SERIES_BCB[tipo] || process.env.NODE_ENV === 'test') return null;
+  // Índices do Banco Central só para empresas no Brasil; fora daqui vale só o reajuste fixo (%).
+  if (!SERIES_BCB[tipo] || process.env.NODE_ENV === 'test' || !ehBrasil()) return null;
   const c = cacheIndice.get(tipo);
   if (c && Date.now() - c.em < 12 * 3600_000) return c.pct;
   try {

@@ -4,6 +4,7 @@
  * Camada intel: dossiê multi-API, vínculo CRM, typos, mapa mental.
  */
 import { PUBLIC_API_CATALOG } from './api-catalog.mjs';
+import { apiSoBrasil, ehBrasil } from './pais.mjs';
 import { safeFetch } from './net-guard.mjs';
 import { queryDataJudProcess } from './packs.mjs';
 import {
@@ -533,6 +534,7 @@ const UA = 'ZapFlowOS/1.0 Consulta (+https://zapflow.local)';
 async function hitCatalog(id, input = '') {
   const tool = PUBLIC_API_CATALOG.find((c) => c.id === id);
   if (!tool) return { ok: false, error: `Ferramenta ${id} não encontrada.` };
+  if (!ehBrasil() && apiSoBrasil(tool)) return { ok: false, error: 'Esta consulta só existe para empresas no Brasil.' };
   const param = String(input ?? tool.sampleInput ?? '').trim();
   if (String(tool.url).includes('{{input}}') && !param) {
     return {

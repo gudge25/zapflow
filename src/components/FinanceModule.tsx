@@ -39,6 +39,7 @@ import { CashflowPillChart, HorizontalRankBars, RadialSegmentedGauge } from './F
 import { emitZapFlowSync, subscribeZapFlowSync } from '../lib/liveSync';
 import { copyToClipboard } from '../lib/clipboard';
 import { tr } from '../i18n';
+import { paisAtual, useNoBrasil } from '../lib/pais';
 
 type FinSubTab = 'visao' | 'fluxo' | 'lancamentos' | 'contratos' | 'ia' | 'rentabilidade' | 'fechamento';
 type DrawerKind =
@@ -138,6 +139,9 @@ export function FinanceModule({
   openExecutiveReport: () => void;
 }) {
   const [sub, setSub] = useState<FinSubTab>('visao');
+  // Empresa fora do Brasil: sem Pix (chave, nova cobrança, confirmação), sem SELIC e sem IPCA.
+  // Cobranças Pix antigas continuam visíveis, só para leitura.
+  const noBrasil = useNoBrasil();
   const [days, setDays] = useState(30);
   const [ov, setOv] = useState<any>(null);
   const [prof, setProf] = useState<any>(null);
@@ -176,7 +180,7 @@ export function FinanceModule({
 
   const [payAmount, setPayAmount] = useState('');
   const [payNote, setPayNote] = useState('');
-  const [payMethod, setPayMethod] = useState('pix');
+  const [payMethod, setPayMethod] = useState(() => (paisAtual() === 'BR' ? 'pix' : 'transfer'));
 
   // Forms
   const [entryForm, setEntryForm] = useState({
@@ -210,7 +214,7 @@ export function FinanceModule({
     start_date: new Date().toISOString().slice(0, 10),
     due_day: '10',
     auto_renew: false,
-    readjustment_index: 'IPCA',
+    readjustment_index: paisAtual() === 'BR' ? 'IPCA' : '',
     owner_name: '',
     generate_entries: true,
   });
@@ -531,6 +535,12 @@ export function FinanceModule({
   const contacts: any[] = bootstrapData?.contacts || [];
   const suppliers: any[] = bootstrapData?.suppliers || [];
   const lowStock: any[] = bootstrapData?.dailyClose?.lowStock || [];
+  // Fora do Brasil a aba Pix só aparece se já houver cobranças antigas (só leitura).
+  const temPix = noBrasil || (ov?.pixCharges || []).length > 0;
+  useEffect(() => {
+    if (!temPix && lancSection === 'pix') setLancSection('ledger');
+    if (!noBrasil && payMethod === 'pix') setPayMethod('transfer');
+  }, [temPix, noBrasil, lancSection, payMethod]);
   const projectsList: any[] = prof?.projects || [];
   const accountsList: any[] = ov?.accounts || [];
   const cashSeries: any[] = ov?.cashflowSeries || [];
@@ -828,20 +838,24 @@ export function FinanceModule({
             {/* Referência Macro (secundária, discreta, como pedido no item 3) */}
             <aside className="fin-macro-bar">
               <div className="fin-macro-head">
-                <span>{tr('Referência de mercado (BCB)')}</span>
-                <button type="button" className="btn btn-quieto" disabled={marketPulse.loading} onClick={loadMarketPulse}>
-                  <RefreshCw size={12} /> {marketPulse.loading ? tr('Atualizando…') : tr('Atualizar')}
-                </button>
+                <span>{noBrasil ? tr('Referência de mercado (BCB)') : tr('Referência de mercado')}</span>
+                {noBrasil && (
+                  <button type="button" className="btn btn-quieto" disabled={marketPulse.loading} onClick={loadMarketPulse}>
+                    <RefreshCw size={12} /> {marketPulse.loading ? tr('Atualizando…') : tr('Atualizar')}
+                  </button>
+                )}
               </div>
               <div className="fin-macro-metrics">
                 <div>
                   <span>USD / BRL</span>{/* i18n-ignore */}
-                  <strong className="mono">{marketPulse.usd || (fxRates[0] ? `R$ ${Number(fxRates[0].rate).toFixed(2)}` : '—')}</strong>
+                  <strong className="mono">{(noBrasil && marketPulse.usd) || (fxRates[0] ? `R$ ${Number(fxRates[0].rate).toFixed(2)}` : '—')}</strong>
                 </div>
-                <div>
-                  <span>{tr('Taxa SELIC')}</span>
-                  <strong className="mono">{marketPulse.selic || '—'}</strong>
-                </div>
+                {noBrasil && (
+                  <div>
+                    <span>{tr('Taxa SELIC')}</span>
+                    <strong className="mono">{marketPulse.selic || '—'}</strong>
+                  </div>
+                )}
                 <div>
                   <span>{tr('Negociado (propostas)')}</span>
                   <strong className="mono">{fmtMoney(s.negotiatedBrl ?? 0)}</strong>
@@ -1025,16 +1039,18 @@ export function FinanceModule({
               <button type="button" className={`cli-chip ${lancSection === 'ledger' ? 'on' : ''}`} onClick={() => setLancSection('ledger')}>
                 {tr('Lançamentos')} ({(ov?.entries || []).length})
               </button>
-              <button type="button" className={`cli-chip ${lancSection === 'pix' ? 'on' : ''}`} onClick={() => setLancSection('pix')}>
-                {tr('Pix Real EMVCo')} ({(ov?.pixCharges || []).length})
-              </button>
+              {temPix && (
+                <button type="button" className={`cli-chip ${lancSection === 'pix' ? 'on' : ''}`} onClick={() => setLancSection('pix')}>
+                  {tr('Pix Real EMVCo')} ({(ov?.pixCharges || []).length})
+                </button>
+              )}
               <button type="button" className={`cli-chip ${lancSection === 'stock' ? 'on' : ''}`} onClick={() => setLancSection('stock')}>
                 {tr('Fornecedores & Reposição')} ({lowStock.length})
               </button>
             </div>
 
             <div className="trk-inline-actions">
-              {lancSection === 'pix' && (
+              {lancSection === 'pix' && noBrasil && (
                 <>
                   <button type="button" className="btn" onClick={() => setDrawer('pix_config')}><QrCode size={14} /> {tr('Chave Pix')}</button>
                   <button type="button" className="btn btn-acao" onClick={() => setDrawer('pix_charge')}><Plus size={14} /> {tr('Nova cobrança Pix')}</button>
@@ -1230,16 +1246,18 @@ export function FinanceModule({
             </>
           )}
 
-          {lancSection === 'pix' && (
+          {lancSection === 'pix' && temPix && (
             <div className="trk-flat-list">
-              <div className="trk-flat-item">
-                <div className="trk-flat-main">
-                  <strong>{tr('Chave Pix EMVCo BACEN')}</strong>
-                  <span>{pixCfg.key ? `${pixCfg.key} · ${pixCfg.merchantName} (${pixCfg.city})` : tr('Nenhuma chave configurada.')}</span>
+              {noBrasil && (
+                <div className="trk-flat-item">
+                  <div className="trk-flat-main">
+                    <strong>{tr('Chave Pix EMVCo BACEN')}</strong>
+                    <span>{pixCfg.key ? `${pixCfg.key} · ${pixCfg.merchantName} (${pixCfg.city})` : tr('Nenhuma chave configurada.')}</span>
+                  </div>
+                  <span className={`fin-status-dot tone-${pixCfg.key ? 'ok' : 'alerta'}`}>{pixCfg.key ? tr('Ativa') : tr('Pendente')}</span>
                 </div>
-                <span className={`fin-status-dot tone-${pixCfg.key ? 'ok' : 'alerta'}`}>{pixCfg.key ? tr('Ativa') : tr('Pendente')}</span>
-              </div>
-              {lastGeneratedPix?.brCode && (
+              )}
+              {noBrasil && lastGeneratedPix?.brCode && (
                 <div className="trk-code">
                   <code className="mono">{lastGeneratedPix.brCode}</code>
                   <button
@@ -1263,7 +1281,7 @@ export function FinanceModule({
                       <strong>{p.description || tr('Cobrança Pix')} · {fmtMoney(p.amountBrl)}</strong>
                       <span className="mono">{tr('Recebido: {{valor}}', { valor: fmtMoney(p.paidBrl) })} · {p.status === 'confirmed' ? tr('Confirmado') : tr('Aguardando confirmação')} · {fmtDate(p.created_at)}</span>
                     </div>
-                    {p.status !== 'confirmed' && p.status !== 'refunded' && (
+                    {noBrasil && p.status !== 'confirmed' && p.status !== 'refunded' && (
                       <button
                         type="button"
                         className="btn btn-acao"
@@ -2329,6 +2347,7 @@ export function FinanceModule({
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                       ...contractForm,
+                      readjustment_index: noBrasil ? contractForm.readjustment_index : '',
                       total: Number(contractForm.total),
                       installments: Number(contractForm.installments || 1),
                       due_day: Number(contractForm.due_day || 10),
@@ -2649,7 +2668,7 @@ export function FinanceModule({
             )}
 
             {/* Drawers Pix, Fornecedor, Pagamento e Estorno */}
-            {drawer === 'pix_config' && (
+            {drawer === 'pix_config' && noBrasil && (
               <form
                 className="proposal-fields"
                 onSubmit={async (e) => {
@@ -2672,7 +2691,7 @@ export function FinanceModule({
               </form>
             )}
 
-            {drawer === 'pix_charge' && (
+            {drawer === 'pix_charge' && noBrasil && (
               <form
                 className="proposal-fields"
                 onSubmit={async (e) => {
@@ -2742,7 +2761,7 @@ export function FinanceModule({
                 <p className="trk-subcopy">{tr('Saldo em aberto:')} <b className="mono">{fmtMoney(targetEntry.openBrl)}</b></p>
                 <div className="sys-form-grid">
                   <label>{tr('Valor (R$)')}<input required type="number" min="0.01" step="0.01" className="mono" value={payAmount} onChange={(e) => setPayAmount(e.target.value)} /></label>
-                  <label>{tr('Meio')}<select value={payMethod} onChange={(e) => setPayMethod(e.target.value)}><option value="pix">Pix</option><option value="transfer">{tr('Transferência')}</option><option value="card">{tr('Cartão')}</option><option value="boleto">{tr('Boleto')}</option><option value="cash">{tr('Dinheiro')}</option></select></label>
+                  <label>{tr('Meio')}<select value={payMethod} onChange={(e) => setPayMethod(e.target.value)}>{noBrasil && <option value="pix">Pix</option>}<option value="transfer">{tr('Transferência')}</option><option value="card">{tr('Cartão')}</option><option value="boleto">{tr('Boleto')}</option><option value="cash">{tr('Dinheiro')}</option></select></label>
                 </div>
                 <label>{tr('Observação')}<input value={payNote} onChange={(e) => setPayNote(e.target.value)} placeholder={tr('Opcional')} /></label>
                 <div className="proposal-drawer-actions">

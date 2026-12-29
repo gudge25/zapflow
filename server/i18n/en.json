@@ -866,5 +866,8 @@
  "{{nome}}: escolha uma das opções.": "{{nome}}: choose one of the options.",
  "{{nome}}: sim ou não.": "{{nome}}: yes or no.",
  "Esta etapa espera {{alvo}}.": "This stage is waiting for {{alvo}}.",
- "q curto.": "q too short."
+ "q curto.": "q too short.",
+ "Este recurso só existe para empresas no Brasil. Quem é dono pode mudar o país da empresa em Central › Empresas.": "This feature is only available for companies in Brazil. The owner can change the company’s country in Central › Companies.",
+ "País inválido.": "Invalid country.",
+ "Esta consulta só existe para empresas no Brasil.": "This lookup is only available for companies in Brazil."
 }

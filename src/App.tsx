@@ -176,6 +176,7 @@ import {
 } from './components/BentoWidgets';
 import { LanguageSwitcher } from './components/LanguageSwitcher';
 import { tr, dateLocale } from './i18n';
+import { useNoBrasil } from './lib/pais';
 
 type NavTab = 'mesa' | 'equipe' | 'dashboard' | 'gestao' | 'contratos' | 'inbox' | 'kanban' | 'proposals' | 'customers' | 'processos' | 'tracking' | 'cash' | 'workflow' | 'agents' | 'operations' | 'catalog' | 'meetings' | 'connections' | 'pedagio' | 'rede' | 'chat';
 type AgentsSubTab = 'consulta' | 'mapa' | 'biblioteca' | 'conectadas' | 'agentes' | 'skills';
@@ -386,6 +387,8 @@ export default function App() {
   const [contactSearch, setContactSearch] = useState('');
   const [sendingAudio, setSendingAudio] = useState(false);
   const [showPixBar, setShowPixBar] = useState(false);
+  // Empresa fora do Brasil: sem Pix (o servidor bloqueia as rotas).
+  const noBrasil = useNoBrasil();
   const [pixAmount, setPixAmount] = useState('');
   const [pixDesc, setPixDesc] = useState('');
 
@@ -447,6 +450,11 @@ export default function App() {
   const [showNewAgentForm, setShowNewAgentForm] = useState(false);
   const [showNewProdForm, setShowNewProdForm] = useState(false);
   const [cashSubTab, setCashSubTab] = useState<CashSubTab>(initialNav.cashSubTab);
+  // Fora do Brasil não existe a sub-aba Pix do caixa: volta para a visão geral.
+  const cashSubsVisiveis = noBrasil ? CASH_SUBS : CASH_SUBS.filter((s) => s !== 'pix');
+  useEffect(() => {
+    if (!cashSubsVisiveis.includes(cashSubTab)) setCashSubTab('visao');
+  }, [noBrasil, cashSubTab]);
   const [connSubTab, setConnSubTab] = useState<ConnSubTab>(initialNav.connSubTab);
   const [showNewExpForm, setShowNewExpForm] = useState(false);
   const [showNewSupForm, setShowNewSupForm] = useState(false);
@@ -495,7 +503,7 @@ export default function App() {
     { id: 'meeting', label: tr('Nova reunião') },
     { id: 'pix', label: tr('Pix & Caixa') },
     { id: 'api', label: tr('Conectar API') },
-  ];
+  ].filter((qa) => noBrasil || qa.id !== 'pix');
   const [quickActionIds, setQuickActionIds] = useState<string[]>(() => {
     try {
       const saved = JSON.parse(localStorage.getItem('zapflow-quick-actions') || '[]');
@@ -520,7 +528,7 @@ export default function App() {
     } else if (id === 'meeting') {
       setTab('meetings');
       setShowNewMeetForm(true);
-    } else if (id === 'pix') {
+    } else if (id === 'pix' && noBrasil) {
       setTab('cash');
       setCashSubTab('pix');
     } else if (id === 'api') {
@@ -2587,9 +2595,11 @@ export default function App() {
                         })()}
                       </div>
                       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
-                        <button className="btn" type="button" style={{ minHeight: 34, padding: '4px 11px', fontSize: 12.5 }} onClick={() => setShowPixBar((v) => !v)}>
-                          <CreditCard size={14} /> Pix
-                        </button>
+                        {noBrasil && (
+                          <button className="btn" type="button" style={{ minHeight: 34, padding: '4px 11px', fontSize: 12.5 }} onClick={() => setShowPixBar((v) => !v)}>
+                            <CreditCard size={14} /> Pix
+                          </button>
+                        )}
                         <button className="btn" type="button" style={{ minHeight: 34, padding: '4px 11px', fontSize: 12.5 }} onClick={() => handleFollowup(selectedContact.id)} disabled={draftingFollowup} title={tr('Monta uma mensagem de follow-up no campo abaixo para você revisar antes de enviar')}>
                           <Sparkles size={14} /> {draftingFollowup ? tr('Escrevendo…') : 'Follow-up'}
                         </button>
@@ -2609,7 +2619,7 @@ export default function App() {
                       </div>
                     </div>
 
-                    {showPixBar && (
+                    {showPixBar && noBrasil && (
                       <div className="pix-drawer">
                         <div style={{ flex: '1 1 130px' }}>
                           <label className="rotulo">{tr('Valor (R$)')}</label>
@@ -2918,9 +2928,11 @@ export default function App() {
                     </div>
 
                     <div className="ficha-acoes-row">
-                      <button className="btn" type="button" style={{ padding: 0, minHeight: 36 }} title={tr('Cobrar Pix')} onClick={() => setShowPixBar((v) => !v)}>
-                        <QrCode size={15} />
-                      </button>
+                      {noBrasil && (
+                        <button className="btn" type="button" style={{ padding: 0, minHeight: 36 }} title={tr('Cobrar Pix')} onClick={() => setShowPixBar((v) => !v)}>
+                          <QrCode size={15} />
+                        </button>
+                      )}
                       <button className="btn" type="button" style={{ padding: 0, minHeight: 36 }} title={tr('Agendar Meet')} onClick={() => { setTab('meetings'); setMeetContactId(selectedContact.id); setShowNewMeetForm(true); }}>
                         <Video size={15} />
                       </button>
