@@ -10,6 +10,7 @@ import { db, uid, localDate, unidadeAtualId, naUnidade, aoAbrirUnidade, operatio
 import { ehDono, idsDasUnidadesAtivas, redeDb } from './rede.mjs';
 import { permissoesNaUnidade, temEspecial } from './permissoes.mjs';
 import { lerAjuste } from './ajustes.mjs';
+import { ehBrasil } from './pais.mjs';
 import { listarProcessos } from './processos.mjs';
 
 db.exec(`
@@ -267,7 +268,9 @@ export function registerAvisosRoutes(app) {
     const tel = soDigitos(b.telefone);
     const ativo = Boolean(b.ativo);
     if (ativo && (tel.length < 10 || tel.length > 13)) return res.status(400).json({ error: 'Telefone com DDD (ex.: 31 99999-8888).' });
-    const fone = tel && tel.length <= 11 ? `55${tel}` : tel;
+    // O 55 só completa número brasileiro. Com "+" ou fora do Brasil, o número já vem com o código do país.
+    const comCodigo = String(b.telefone || '').trim().startsWith('+');
+    const fone = !comCodigo && ehBrasil() && tel && tel.length <= 11 ? `55${tel}` : tel;
     redeDb
       .prepare('INSERT INTO rede_avisos_whats (user_id, telefone, ativo, todos, atualizado_em) VALUES (?, ?, ?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET telefone = excluded.telefone, ativo = excluded.ativo, todos = excluded.todos, atualizado_em = excluded.atualizado_em')
       .run(req.authUser.id, fone, ativo ? 1 : 0, b.todos ? 1 : 0, new Date().toISOString());

@@ -27,6 +27,10 @@ try {
   assert.equal(pref.telefone, '5531988887777');
   assert.equal(pref.podeTodos, false);
 
+  // Número de outro país, com "+": fica como foi digitado, sem o 55.
+  assert.equal((await ok('/api/avisos/whatsapp', { method: 'PUT', body: { ativo: true, telefone: '+48 727 000 000' } }, vd)).telefone, '48727000000');
+  await ok('/api/avisos/whatsapp', { method: 'PUT', body: { ativo: true, telefone: '(31) 98888-7777' } }, vd);
+
   // Aviso de um cliente da Vera (pacote acabando → responsável = vendedora).
   const cli = await ok('/api/contacts', { method: 'POST', body: { name: 'Rui', phone: '5531944443333' } });
   await ok(`/api/contacts/${cli.id}/vendedor`, { method: 'POST', body: { vendedor_id: vera, motivo: 'teste' } });
