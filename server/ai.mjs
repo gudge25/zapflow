@@ -1,4 +1,5 @@
 import { db, getSetting, operationTimezone, setSetting, uid } from './db.mjs';
+import { pedePreco } from './pede-preco.mjs';
 import { simbolo } from './moeda.mjs';
 import { combinadosEmTexto } from './combinados.mjs';
 import { queryDataJudProcess, auditLeadWebsite } from './packs.mjs';
@@ -642,7 +643,7 @@ export async function processIncomingMessage(contactId, text, { live = false } =
     if (audit.ok) {
       packInsight = `[Auditoria de Site] ${audit.pitchHook}`;
     }
-  } else if (/pre[çc]o|valor|proposta|quanto custa|or[çc]amento/i.test(text)) {
+  } else if (pedePreco(text)) {
     chosenAgent = agents.find((a) => a.role === 'closer') || chosenAgent;
   }
 
@@ -761,7 +762,7 @@ ${combinados ? `Combinados da equipe com este cliente (siga sempre; são para vo
     // Clean deterministic fallback when user hasn't pasted an API key yet
     if (packInsight) {
       replyText = packInsight + (live ? '' : `\n\n(Dica: conecte sua chave de IA na aba Conexões para respostas 100% personalizadas pelo agente ${chosenAgent?.name || 'IA'}.)`);
-    } else if (/pre[çc]o|valor|proposta|quanto/i.test(text)) {
+    } else if (pedePreco(text) || /quanto/i.test(text)) {
       // Mesma regra do resumo do catálogo: não oferecer insumo, item pausado ou sem estoque.
       const canOffer = (p) =>
         p.item_type !== 'raw_material' &&
