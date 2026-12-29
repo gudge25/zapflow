@@ -4,6 +4,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ClipboardList, MessageCircle, UsersRound } from 'lucide-react';
 import { chamarRede } from '../lib/rede';
+import { nomePadrao } from '../lib/nomes-padrao';
+import { tr } from '../i18n';
 
 type Destino = { id: string; nome: string };
 type Tipo = 'carteira' | 'conversas' | 'processos';
@@ -11,11 +13,24 @@ type Un = { id: string; nome: string; carteira: number; conversas: number; proce
 type Resumo = { pessoa: { id: string; nome: string }; unidades: Un[]; total: number };
 type Escolhas = Record<string, Partial<Record<Tipo, string>>>;
 
-const TIPOS: { id: Tipo; icone: React.ReactNode; um: string; varios: string }[] = [
-  { id: 'carteira', icone: <UsersRound size={14} />, um: 'cliente na carteira', varios: 'clientes na carteira' },
-  { id: 'conversas', icone: <MessageCircle size={14} />, um: 'conversa em aberto', varios: 'conversas em aberto' },
-  { id: 'processos', icone: <ClipboardList size={14} />, um: 'processo ou etapa', varios: 'processos e etapas' },
+const TIPOS: { id: Tipo; icone: React.ReactNode; qtd: (n: number) => string; varios: string }[] = [
+  { id: 'carteira', icone: <UsersRound size={14} />, qtd: (count) => tr('{{count}} clientes na carteira', { count }), varios: tr('clientes na carteira') },
+  { id: 'conversas', icone: <MessageCircle size={14} />, qtd: (count) => tr('{{count}} conversas em aberto', { count }), varios: tr('conversas em aberto') },
+  { id: 'processos', icone: <ClipboardList size={14} />, qtd: (count) => tr('{{count}} processos e etapas', { count }), varios: tr('processos e etapas') },
 ];
+
+/** O número em negrito dentro da frase já traduzida. */
+function comNumero(texto: string, n: number) {
+  const i = texto.indexOf(String(n));
+  if (i < 0) return texto;
+  return (
+    <>
+      {texto.slice(0, i)}
+      <b className="num">{n}</b>
+      {texto.slice(i + String(n).length)}
+    </>
+  );
+}
 
 export function Desligamento({ pessoaId, onFeito, onCancelar }: { pessoaId: string; onFeito: (msg: string) => void; onCancelar: () => void }) {
   const [r, setR] = useState<Resumo | null>(null);
@@ -28,10 +43,10 @@ export function Desligamento({ pessoaId, onFeito, onCancelar }: { pessoaId: stri
     fetch(`/api/rede/pessoas/${pessoaId}/desligamento`)
       .then(async (x) => {
         const j = await x.json();
-        if (!x.ok) throw new Error(j.error || 'Falha ao carregar.');
+        if (!x.ok) throw new Error(j.error || tr('Falha ao carregar.'));
         setR(j);
       })
-      .catch((e) => setErro(e instanceof Error ? e.message : 'Falha ao carregar.'));
+      .catch((e) => setErro(e instanceof Error ? e.message : tr('Falha ao carregar.')));
   }, [pessoaId]);
 
   // "Passar tudo para": quem pode receber alguma coisa em alguma unidade.
@@ -50,7 +65,7 @@ export function Desligamento({ pessoaId, onFeito, onCancelar }: { pessoaId: stri
     setEsc(novo);
   };
 
-  if (!r) return <div className="pg-linha-edicao">{erro ? <p className="proposal-error" role="alert">{erro}</p> : <span className="pg-mudo">Vendo o que está com essa pessoa…</span>}</div>;
+  if (!r) return <div className="pg-linha-edicao">{erro ? <p className="proposal-error" role="alert">{erro}</p> : <span className="pg-mudo">{tr('Vendo o que está com essa pessoa…')}</span>}</div>;
   const nome = r.pessoa.nome.split(' ')[0];
   const bloqueada = r.unidades.find((u) => !u.podeMexer);
   const faltando = r.unidades.some((u) => TIPOS.some((t) => u[t.id] && !esc[u.id]?.[t.id]));
@@ -64,10 +79,18 @@ export function Desligamento({ pessoaId, onFeito, onCancelar }: { pessoaId: stri
     try {
       const out = await chamarRede<{ feito: { carteira: number; conversas: number; processos: number }[] }>(`/api/rede/pessoas/${pessoaId}/desligar`, 'POST', { destinos: esc, motivo: motivo.trim() });
       const soma = (k: Tipo) => out.feito.reduce((s, f) => s + f[k], 0);
-      const partes = [soma('carteira') && `${soma('carteira')} cliente(s)`, soma('conversas') && `${soma('conversas')} conversa(s)`, soma('processos') && `${soma('processos')} processo(s)/etapa(s)`].filter(Boolean);
-      onFeito(`${r.pessoa.nome} foi desligada${partes.length ? `. Passou: ${partes.join(', ')}` : ''}. O histórico fica guardado.`);
+      const partes = [
+        soma('carteira') && tr('{{count}} cliente(s)', { count: soma('carteira') }),
+        soma('conversas') && tr('{{count}} conversa(s)', { count: soma('conversas') }),
+        soma('processos') && tr('{{count}} processo(s)/etapa(s)', { count: soma('processos') }),
+      ].filter(Boolean);
+      onFeito(
+        partes.length
+          ? tr('{{nome}} foi desligada. Passou: {{itens}}. O histórico fica guardado.', { nome: r.pessoa.nome, itens: partes.join(', ') })
+          : tr('{{nome}} foi desligada. O histórico fica guardado.', { nome: r.pessoa.nome }),
+      );
     } catch (e) {
-      setErro(e instanceof Error ? e.message : 'Não deu para desligar.');
+      setErro(e instanceof Error ? e.message : tr('Não deu para desligar.'));
     } finally {
       setOcupado(false);
     }
@@ -76,17 +99,17 @@ export function Desligamento({ pessoaId, onFeito, onCancelar }: { pessoaId: stri
   return (
     <form className="pg-linha-edicao dsl" onSubmit={desligar}>
       <div className="dsl-cab">
-        <strong>Desligar {r.pessoa.nome}</strong>
-        <small>{r.total ? `Antes de o acesso cair, o que está com ${nome} precisa ir para alguém.` : `Nada está na mão de ${nome}. O acesso cai na hora e o histórico fica guardado.`}</small>
+        <strong>{tr('Desligar {{nome}}', { nome: r.pessoa.nome })}</strong>
+        <small>{r.total ? tr('Antes de o acesso cair, o que está com {{nome}} precisa ir para alguém.', { nome }) : tr('Nada está na mão de {{nome}}. O acesso cai na hora e o histórico fica guardado.', { nome })}</small>
       </div>
 
       {r.unidades.length > 0 && (
         <>
           {todos.length > 1 && (
             <label className="dsl-tudo">
-              <span>Passar tudo para</span>
+              <span>{tr('Passar tudo para')}</span>
               <select className="input" defaultValue="" onChange={(e) => passarTudo(e.target.value)}>
-                <option value="">escolher por item…</option>
+                <option value="">{tr('escolher por item…')}</option>
                 {todos.map((d) => (
                   <option key={d.id} value={d.id}>
                     {d.nome}
@@ -97,24 +120,24 @@ export function Desligamento({ pessoaId, onFeito, onCancelar }: { pessoaId: stri
           )}
           {r.unidades.map((u) => (
             <section key={u.id} className="dsl-un">
-              <h4>{u.nome}</h4>
+              <h4>{nomePadrao(u.nome)}</h4>
               {!u.podeMexer ? (
-                <p className="dsl-aviso">Você não gerencia esta unidade. Só o dono pode passar o que está aqui.</p>
+                <p className="dsl-aviso">{tr('Você não gerencia esta unidade. Só o dono pode passar o que está aqui.')}</p>
               ) : (
                 TIPOS.filter((t) => u[t.id]).map((t) => (
                   <label key={t.id} className="dsl-item">
                     <span className="dsl-qtd">
                       {t.icone}
-                      <b className="num">{u[t.id]}</b> {u[t.id] === 1 ? t.um : t.varios}
+                      {comNumero(t.qtd(u[t.id]), u[t.id])}
                     </span>
                     <select
                       className="input"
-                      aria-label={`Para quem vão ${t.varios} em ${u.nome}`}
+                      aria-label={tr('Para quem vão {{itens}} em {{unidade}}', { itens: t.varios, unidade: nomePadrao(u.nome) })}
                       value={esc[u.id]?.[t.id] || ''}
                       onChange={(e) => setEsc({ ...esc, [u.id]: { ...esc[u.id], [t.id]: e.target.value } })}
                     >
-                      <option value="">para quem?</option>
-                      {t.id === 'conversas' && <option value="fila">Voltar para a fila</option>}
+                      <option value="">{tr('para quem?')}</option>
+                      {t.id === 'conversas' && <option value="fila">{tr('Voltar para a fila')}</option>}
                       {u.destinos[t.id].map((d) => (
                         <option key={d.id} value={d.id}>
                           {d.nome}
@@ -130,8 +153,8 @@ export function Desligamento({ pessoaId, onFeito, onCancelar }: { pessoaId: stri
       )}
 
       <label className="dsl-motivo">
-        <span>Motivo</span>
-        <input className="input" value={motivo} onChange={(e) => setMotivo(e.target.value)} placeholder="Ex.: pediu demissão" maxLength={500} />
+        <span>{tr('Motivo')}</span>
+        <input className="input" value={motivo} onChange={(e) => setMotivo(e.target.value)} placeholder={tr('Ex.: pediu demissão')} maxLength={500} />
       </label>
       {erro && (
         <p className="proposal-error" role="alert">
@@ -140,10 +163,10 @@ export function Desligamento({ pessoaId, onFeito, onCancelar }: { pessoaId: stri
       )}
       <div className="pg-form-acoes">
         <button className="pg-btn" type="button" onClick={onCancelar}>
-          Cancelar
+          {tr('Cancelar')}
         </button>
-        <button className="pg-btn is-perigo" type="submit" disabled={!pronto || ocupado} title={bloqueada ? 'Há coisas numa unidade que você não gerencia' : faltando ? 'Escolha para quem vai cada coisa' : motivo.trim().length < 3 ? 'Diga o motivo' : undefined}>
-          Desligar e tirar o acesso
+        <button className="pg-btn is-perigo" type="submit" disabled={!pronto || ocupado} title={bloqueada ? tr('Há coisas numa unidade que você não gerencia') : faltando ? tr('Escolha para quem vai cada coisa') : motivo.trim().length < 3 ? tr('Diga o motivo') : undefined}>
+          {tr('Desligar e tirar o acesso')}
         </button>
       </div>
     </form>

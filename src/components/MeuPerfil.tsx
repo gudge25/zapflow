@@ -6,6 +6,7 @@ import { carregarEu, useEu } from '../lib/rede';
 import { carregarFotos } from '../lib/fotos';
 import { BackupUnidade } from './BackupUnidade';
 import { definirAnimacoes, useAnimacoes } from '../lib/animacoes';
+import { tr } from '../i18n';
 
 type Perfil = {
   id: string;
@@ -21,8 +22,8 @@ type Perfil = {
   unidades: { id: string; nome: string }[];
 };
 
-const NOME_ALCANCE: Record<string, string> = { meus: 'Só os seus', equipe: 'Você e sua equipe', unidade: 'A unidade toda' };
-const NOME_MODULO: Record<string, string> = { conversas: 'Conversas', clientes: 'Clientes', funil: 'Funil', propostas: 'Propostas', contratos: 'Contratos', processos: 'Processos', agenda: 'Agenda' };
+const NOME_ALCANCE: Record<string, string> = { meus: tr('Só os seus'), equipe: tr('Você e sua equipe'), unidade: tr('A unidade toda') };
+const NOME_MODULO: Record<string, string> = { conversas: tr('Conversas'), clientes: tr('Clientes'), funil: tr('Funil'), propostas: tr('Propostas'), contratos: tr('Contratos'), processos: tr('Processos'), agenda: tr('Agenda') };
 
 /** Reduz a foto para 320×320 (corte quadrado no centro) antes de enviar. */
 function prepararFoto(arquivo: File): Promise<string> {
@@ -37,7 +38,7 @@ function prepararFoto(arquivo: File): Promise<string> {
       URL.revokeObjectURL(url);
       ok(c.toDataURL('image/jpeg', 0.88));
     };
-    img.onerror = () => falha(new Error('Não deu para ler essa imagem.'));
+    img.onerror = () => falha(new Error(tr('Não deu para ler essa imagem.')));
     img.src = url;
   });
 }
@@ -45,7 +46,7 @@ function prepararFoto(arquivo: File): Promise<string> {
 async function chamar<T>(url: string, method: string, body?: unknown): Promise<T> {
   const r = await fetch(url, { method, headers: body ? { 'Content-Type': 'application/json' } : undefined, body: body ? JSON.stringify(body) : undefined });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error || 'Não foi possível salvar.');
+  if (!r.ok) throw new Error(j.error || tr('Não foi possível salvar.'));
   return j as T;
 }
 
@@ -109,7 +110,7 @@ export function MeuPerfil({
       const { perfil } = await chamar<{ perfil: Perfil }>('/api/perfil', 'PATCH', rascunho);
       setP(perfil);
       await carregarEu();
-      onToast('Perfil salvo.');
+      onToast(tr('Perfil salvo.'));
     } catch (err) {
       setErro((err as Error).message);
     } finally {
@@ -120,7 +121,7 @@ export function MeuPerfil({
   async function mudarWhats(ativo: boolean) {
     if (!p || !whats) return;
     const telefone = (p.telefone || whats.telefone || '').replace(/\D/g, '');
-    if (ativo && telefone.length < 10) return setErro('Coloque seu telefone com DDD em "Seus dados" e salve antes de ligar.');
+    if (ativo && telefone.length < 10) return setErro(tr('Coloque seu telefone com DDD em "Seus dados" e salve antes de ligar.'));
     setErro('');
     try {
       const w = await chamar<{ ativo: boolean; telefone: string; ligadoNaEmpresa: boolean }>('/api/avisos/whatsapp', 'PUT', { ativo, telefone });
@@ -139,7 +140,7 @@ export function MeuPerfil({
       const { foto } = await chamar<{ foto: string }>('/api/perfil/foto', 'POST', { dataUrl });
       setP({ ...p, foto });
       await Promise.all([carregarEu(), carregarFotos(true)]);
-      onToast('Foto atualizada.');
+      onToast(tr('Foto atualizada.'));
     } catch (err) {
       setErro((err as Error).message);
     } finally {
@@ -172,7 +173,7 @@ export function MeuPerfil({
       setP({ ...p, email: r.perfil.email });
       setNovoEmail(null);
       await carregarEu();
-      onToast('E-mail trocado. Use o novo para entrar.');
+      onToast(tr('E-mail trocado. Use o novo para entrar.'));
     } catch (err) {
       setErro((err as Error).message);
     } finally {
@@ -182,13 +183,13 @@ export function MeuPerfil({
 
   async function trocarSenha(e: React.FormEvent) {
     e.preventDefault();
-    if (senha.nova !== senha.confirma) return setErro('A senha nova e a confirmação não batem.');
+    if (senha.nova !== senha.confirma) return setErro(tr('A senha nova e a confirmação não batem.'));
     setOcupado('senha');
     setErro('');
     try {
       await chamar('/api/auth/change-password', 'POST', { currentPassword: senha.atual, newPassword: senha.nova });
       setSenha({ atual: '', nova: '', confirma: '' });
-      onToast('Senha trocada. Os outros aparelhos saíram da conta.');
+      onToast(tr('Senha trocada. Os outros aparelhos saíram da conta.'));
     } catch (err) {
       setErro((err as Error).message);
     } finally {
@@ -201,22 +202,22 @@ export function MeuPerfil({
 
   return (
     <div className="mp-fundo" onClick={fechar}>
-      <aside className="mp" role="dialog" aria-modal="true" aria-label="Meu perfil" onClick={(e) => e.stopPropagation()}>
+      <aside className="mp" role="dialog" aria-modal="true" aria-label={tr('Meu perfil')} onClick={(e) => e.stopPropagation()}>
         <header className="mp-topo">
-          <span className="mp-rotulo">Meu perfil</span>
-          <button className="mp-fechar" type="button" onClick={fechar} aria-label="Fechar">
+          <span className="mp-rotulo">{tr('Meu perfil')}</span>
+          <button className="mp-fechar" type="button" onClick={fechar} aria-label={tr('Fechar')}>
             <X size={16} />
           </button>
         </header>
 
         {!p ? (
-          <div className="mp-carregando">{erro || 'Carregando…'}</div>
+          <div className="mp-carregando">{erro || tr('Carregando…')}</div>
         ) : (
           <div className="mp-corpo">
             <section className="mp-quem">
               <div className="mp-foto">
                 <Avatar nome={p.nome} foto={p.foto} tamanho={88} />
-                <button className="mp-foto-btn" type="button" onClick={() => arquivo.current?.click()} disabled={ocupado === 'foto'} aria-label="Trocar foto" title="Trocar foto">
+                <button className="mp-foto-btn" type="button" onClick={() => arquivo.current?.click()} disabled={ocupado === 'foto'} aria-label={tr('Trocar foto')} title={tr('Trocar foto')}>
                   <Camera size={15} />
                 </button>
                 <input ref={arquivo} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={(e) => trocarFoto(e.target.files?.[0])} />
@@ -231,11 +232,11 @@ export function MeuPerfil({
                       {c.nome}
                     </span>
                   ))}
-                  {!p.dono && p.nivel !== null && <span className="mp-nivel" title="Nível na hierarquia (1 é o topo)">Nível {p.nivel}</span>}
+                  {!p.dono && p.nivel !== null && <span className="mp-nivel" title={tr('Nível na hierarquia (1 é o topo)')}>{tr('Nível {{nivel}}', { nivel: p.nivel })}</span>}
                 </div>
                 {p.foto && (
                   <button className="mp-link" type="button" onClick={tirarFoto} disabled={ocupado === 'foto'}>
-                    <Trash2 size={12} /> Tirar foto
+                    <Trash2 size={12} /> {tr('Tirar foto')}
                   </button>
                 )}
               </div>
@@ -248,54 +249,54 @@ export function MeuPerfil({
             )}
 
             <form className="mp-bloco" onSubmit={salvarDados}>
-              <h3>Seus dados</h3>
+              <h3>{tr('Seus dados')}</h3>
               <label className="mp-campo">
-                <span>Nome</span>
+                <span>{tr('Nome')}</span>
                 <input className="input" value={rascunho.nome} onChange={(e) => setRascunho({ ...rascunho, nome: e.target.value })} />
               </label>
               <label className="mp-campo">
-                <span>Telefone</span>
+                <span>{tr('Telefone')}</span>
                 <input className="input" inputMode="tel" placeholder="(31) 99999-0000" value={rascunho.telefone} onChange={(e) => setRascunho({ ...rascunho, telefone: e.target.value })} />
               </label>
               <label className="mp-campo">
-                <span>Assinatura</span>
-                <textarea className="input" rows={2} placeholder="Ex.: Ana · Recepção · Unidade Centro" value={rascunho.assinatura} onChange={(e) => setRascunho({ ...rascunho, assinatura: e.target.value })} />
-                <small>Vai no fim das mensagens que você escolher assinar.</small>
+                <span>{tr('Assinatura')}</span>
+                <textarea className="input" rows={2} placeholder={tr('Ex.: Ana · Recepção · Unidade Centro')} value={rascunho.assinatura} onChange={(e) => setRascunho({ ...rascunho, assinatura: e.target.value })} />
+                <small>{tr('Vai no fim das mensagens que você escolher assinar.')}</small>
               </label>
               <div className="mp-acoes">
                 <button className="pg-btn is-primario" type="submit" disabled={!mudou || ocupado === 'dados'}>
-                  Salvar
+                  {tr('Salvar')}
                 </button>
               </div>
             </form>
 
             <form className="mp-bloco" onSubmit={trocarEmail}>
               <h3>
-                <AtSign size={14} /> E-mail de login
+                <AtSign size={14} /> {tr('E-mail de login')}
               </h3>
               {!novoEmail ? (
                 <div className="mp-linha-email">
                   <span>{p.email}</span>
                   <button className="pg-btn" type="button" onClick={() => setNovoEmail({ email: '', senha: '' })}>
-                    Trocar
+                    {tr('Trocar')}
                   </button>
                 </div>
               ) : (
                 <>
                   <label className="mp-campo">
-                    <span>Novo e-mail</span>
+                    <span>{tr('Novo e-mail')}</span>
                     <input className="input" type="email" autoComplete="email" value={novoEmail.email} onChange={(e) => setNovoEmail({ ...novoEmail, email: e.target.value })} autoFocus />
                   </label>
                   <label className="mp-campo">
-                    <span>Sua senha atual (para confirmar)</span>
+                    <span>{tr('Sua senha atual (para confirmar)')}</span>
                     <input className="input" type="password" autoComplete="current-password" value={novoEmail.senha} onChange={(e) => setNovoEmail({ ...novoEmail, senha: e.target.value })} />
                   </label>
                   <div className="mp-acoes">
                     <button className="pg-btn" type="button" onClick={() => setNovoEmail(null)}>
-                      Cancelar
+                      {tr('Cancelar')}
                     </button>
                     <button className="pg-btn is-primario" type="submit" disabled={!novoEmail.email || !novoEmail.senha || ocupado === 'email'}>
-                      Trocar e-mail
+                      {tr('Trocar e-mail')}
                     </button>
                   </div>
                 </>
@@ -304,49 +305,49 @@ export function MeuPerfil({
 
             <form className="mp-bloco" onSubmit={trocarSenha}>
               <h3>
-                <KeyRound size={14} /> Senha
+                <KeyRound size={14} /> {tr('Senha')}
               </h3>
               <input type="text" name="username" autoComplete="username" value={p.email} readOnly hidden />
               <label className="mp-campo">
-                <span>Senha atual</span>
+                <span>{tr('Senha atual')}</span>
                 <input className="input" type="password" autoComplete="current-password" value={senha.atual} onChange={(e) => setSenha({ ...senha, atual: e.target.value })} />
               </label>
               <div className="mp-duas">
                 <label className="mp-campo">
-                  <span>Nova senha</span>
+                  <span>{tr('Nova senha')}</span>
                   <input className="input" type="password" autoComplete="new-password" value={senha.nova} onChange={(e) => setSenha({ ...senha, nova: e.target.value })} />
                 </label>
                 <label className="mp-campo">
-                  <span>Repita a nova</span>
+                  <span>{tr('Repita a nova')}</span>
                   <input className="input" type="password" autoComplete="new-password" value={senha.confirma} onChange={(e) => setSenha({ ...senha, confirma: e.target.value })} />
                 </label>
               </div>
               <div className="mp-acoes">
                 <button className="pg-btn" type="submit" disabled={!senha.atual || !senha.nova || ocupado === 'senha'}>
-                  Trocar senha
+                  {tr('Trocar senha')}
                 </button>
               </div>
             </form>
 
             <section className="mp-bloco">
               <h3>
-                <Bell size={14} /> Avisos
+                <Bell size={14} /> {tr('Avisos')}
               </h3>
               <div className="mp-lista">
                 <div className="mp-linha">
                   <span>
-                    <b>Sino do ZapFlow</b>
-                    <small>Sempre ligado: tudo que é seu aparece no sino.</small>
+                    <b>{tr('Sino do ZapFlow')}</b>
+                    <small>{tr('Sempre ligado: tudo que é seu aparece no sino.')}</small>
                   </span>
-                  <span className="mp-fixo">Ligado</span>
+                  <span className="mp-fixo">{tr('Ligado')}</span>
                 </div>
                 <label className="mp-linha">
                   <span>
-                    <b>No meu WhatsApp</b>
+                    <b>{tr('No meu WhatsApp')}</b>
                     <small>
                       {whats && !whats.ligadoNaEmpresa
-                        ? 'A empresa ainda não ligou os avisos por WhatsApp.'
-                        : 'O que for urgente chega no telefone dos seus dados.'}
+                        ? tr('A empresa ainda não ligou os avisos por WhatsApp.')
+                        : tr('O que for urgente chega no telefone dos seus dados.')}
                     </small>
                   </span>
                   <input type="checkbox" className="mp-chave" disabled={!whats} checked={Boolean(whats?.ativo)} onChange={(e) => mudarWhats(e.target.checked)} />
@@ -356,24 +357,24 @@ export function MeuPerfil({
 
             <section className="mp-bloco">
               <h3>
-                {tema === 'dark' ? <Moon size={14} /> : <Sun size={14} />} Aparência
+                {tema === 'dark' ? <Moon size={14} /> : <Sun size={14} />} {tr('Aparência')}
               </h3>
-              <div className="mp-tema" role="radiogroup" aria-label="Tema">
+              <div className="mp-tema" role="radiogroup" aria-label={tr('Tema')}>
                 <button type="button" role="radio" aria-checked={tema === 'light'} className={tema === 'light' ? 'on' : ''} onClick={() => tema !== 'light' && trocarTema()}>
-                  <Sun size={14} /> Claro
+                  <Sun size={14} /> {tr('Claro')}
                 </button>
                 <button type="button" role="radio" aria-checked={tema === 'dark'} className={tema === 'dark' ? 'on' : ''} onClick={() => tema !== 'dark' && trocarTema()}>
-                  <Moon size={14} /> Escuro
+                  <Moon size={14} /> {tr('Escuro')}
                 </button>
               </div>
               <div className="mp-lista">
                 <label className="mp-linha">
                   <span>
-                    <b>Animações</b>
+                    <b>{tr('Animações')}</b>
                     <small>
                       {animacoes.sistemaPedeMenos
-                        ? 'Seu computador pede menos movimento, então elas ficam desligadas.'
-                        : 'Na entrada e na troca entre o CRM e a Central. Desligadas, tudo aparece na hora.'}
+                        ? tr('Seu computador pede menos movimento, então elas ficam desligadas.')
+                        : tr('Na entrada e na troca entre o CRM e a Central. Desligadas, tudo aparece na hora.')}
                     </small>
                   </span>
                   <input
@@ -390,7 +391,7 @@ export function MeuPerfil({
             {!p.dono && (
               <section className="mp-bloco">
                 <h3>
-                  <Eye size={14} /> O que você vê aqui
+                  <Eye size={14} /> {tr('O que você vê aqui')}
                 </h3>
                 <dl className="mp-ve">
                   {alcances.map(([m, a]) => (
@@ -400,11 +401,11 @@ export function MeuPerfil({
                     </div>
                   ))}
                   <div>
-                    <dt>Valores em R$</dt>
-                    <dd>{p.verValores ? 'Visíveis' : 'Escondidos'}</dd>
+                    <dt>{tr('Valores em R$')}</dt>
+                    <dd>{p.verValores ? tr('Visíveis') : tr('Escondidos')}</dd>
                   </div>
                 </dl>
-                <small className="mp-nota">Quem define é o seu cargo. Precisa de mais? Fale com quem gerencia sua unidade.</small>
+                <small className="mp-nota">{tr('Quem define é o seu cargo. Precisa de mais? Fale com quem gerencia sua unidade.')}</small>
               </section>
             )}
             {(p.dono || (eu.permissoes?.especiais || []).includes('backup_unidade')) && <BackupUnidade />}
@@ -412,11 +413,11 @@ export function MeuPerfil({
             <footer className="mp-pe">
               {p.dono && abrirConfiguracoes && (
                 <button className="pg-btn" type="button" onClick={abrirConfiguracoes}>
-                  <Settings2 size={14} /> Configurações do sistema
+                  <Settings2 size={14} /> {tr('Configurações do sistema')}
                 </button>
               )}
               <button className="pg-btn" type="button" onClick={sair}>
-                <LogOut size={14} /> Sair da conta
+                <LogOut size={14} /> {tr('Sair da conta')}
               </button>
             </footer>
           </div>

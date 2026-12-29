@@ -2,6 +2,8 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type Pointer
 import { ArrowLeft, ArrowRight, Building2, Check, ListChecks, MessageCircle, MousePointerClick, Workflow, Zap } from 'lucide-react';
 import { Mascote, type PoseMascote } from './Mascote';
 import { abrirCortina, useBoasVindas } from '../lib/animacoes';
+import { tr } from '../i18n';
+import { nomePadrao } from '../lib/nomes-padrao';
 
 /**
  * "O que mudou": uma tela inteira entre o login e o painel, uma vez por edição, para quem atualizou.
@@ -31,45 +33,45 @@ const NOVIDADES: Novidade[] = [
   {
     id: 'mesa',
     pose: 'acena',
-    fala: 'Seu dia começa aqui!',
-    titulo: 'Minha mesa',
-    texto: 'Cada pessoa abre o sistema no que é dela: quem espera resposta, a agenda, o que travou e como estão as vendas.',
+    fala: tr('Seu dia começa aqui!'),
+    titulo: tr('Minha mesa'),
+    texto: tr('Cada pessoa abre o sistema no que é dela: quem espera resposta, a agenda, o que travou e como estão as vendas.'),
     foto: '/novidades/mesa.jpg',
     marca: [17.6, 28.6],
-    rotulo: 'Minha mesa',
+    rotulo: tr('Minha mesa'),
     lado: 'direita',
   },
   {
     id: 'central',
     pose: 'aponta',
-    fala: 'Tem mais de uma empresa?',
-    titulo: 'Central para várias empresas',
-    texto: 'Todas as unidades num lugar só: placar, fila, mapa e equipe. Um clique e você entra em qualquer uma.',
+    fala: tr('Tem mais de uma empresa?'),
+    titulo: tr('Central para várias empresas'),
+    texto: tr('Todas as unidades num lugar só: placar, fila, mapa e equipe. Um clique e você entra em qualquer uma.'),
     foto: '/novidades/central.jpg',
     marca: [63.6, 31],
-    rotulo: 'Entrar na unidade',
+    rotulo: tr('Entrar na unidade'),
     lado: 'esquerda',
   },
   {
     id: 'processos',
     pose: 'pensa',
-    fala: 'Ninguém mais se perde.',
-    titulo: 'O cliente no centro',
-    texto: 'A proposta aceita vira contrato, e o contrato vira processo com etapas, prazos e travas. Tudo na ficha do cliente.',
+    fala: tr('Ninguém mais se perde.'),
+    titulo: tr('O cliente no centro'),
+    texto: tr('A proposta aceita vira contrato, e o contrato vira processo com etapas, prazos e travas. Tudo na ficha do cliente.'),
     foto: '/novidades/processos.jpg',
     marca: [17.6, 61.2],
-    rotulo: 'Processos',
+    rotulo: tr('Processos'),
     lado: 'direita',
   },
   {
     id: 'construtor',
     pose: 'feliz',
-    fala: 'E fica do seu jeito!',
-    titulo: 'Do jeito da sua empresa',
-    texto: 'Automações que agem sozinhas, campos próprios e o calendário da empresa. Você monta, o ZapFlow segue.',
+    fala: tr('E fica do seu jeito!'),
+    titulo: tr('Do jeito da sua empresa'),
+    texto: tr('Automações que agem sozinhas, campos próprios e o calendário da empresa. Você monta, o ZapFlow segue.'),
     foto: '/novidades/construtor.jpg',
     marca: [69, 13.6],
-    rotulo: 'Construtor',
+    rotulo: tr('Construtor'),
     lado: 'baixo',
   },
 ];
@@ -179,10 +181,10 @@ export function Novidades() {
             <span className="nv-marca">
               <Mascote pose="normal" tamanho={26} seguirMouse={false} />
               <b>ZapFlow</b>
-              <span>Novidades de dezembro</span>
+              <span>{tr('Novidades de dezembro')}</span>
             </span>
             <button type="button" className="nv-pular" onClick={() => fechar(false)}>
-              Pular
+              {tr('Pular')}
             </button>
           </header>
 
@@ -214,11 +216,11 @@ export function Novidades() {
             <div className="nv-pe-lado">
               {i > 0 && (
                 <button type="button" className="nv-btn nv-btn-ghost" onClick={() => ir(i - 1)}>
-                  <ArrowLeft size={16} /> Voltar
+                  <ArrowLeft size={16} /> {tr('Voltar')}
                 </button>
               )}
             </div>
-            <div className="nv-passos" role="tablist" aria-label="Novidades">
+            <div className="nv-passos" role="tablist" aria-label={tr('Novidades')}>
               {NOVIDADES.map((x, k) => (
                 <button
                   key={x.id}
@@ -233,12 +235,12 @@ export function Novidades() {
                 </button>
               ))}
               <span className="nv-conta">
-                {i + 1} de {NOVIDADES.length}
+                {tr('{{atual}} de {{total}}', { atual: i + 1, total: NOVIDADES.length })}
               </span>
             </div>
             <div className="nv-pe-lado nv-pe-dir">
               <button type="button" className="nv-btn nv-btn-acao" onClick={avancar}>
-                {ultima ? 'Começar' : 'Próximo'} {ultima ? <Check size={16} /> : <ArrowRight size={16} />}
+                {ultima ? tr('Começar') : tr('Próximo')} {ultima ? <Check size={16} /> : <ArrowRight size={16} />}
               </button>
             </div>
           </footer>
@@ -282,7 +284,7 @@ function Janela({ n, i }: { n: Novidade; i: number }) {
             <img
               key={x.id}
               src={x.foto}
-              alt={k === i ? `Tela: ${x.titulo}` : ''}
+              alt={k === i ? tr('Tela: {{titulo}}', { titulo: x.titulo }) : ''}
               aria-hidden={k !== i}
               className={k === i ? 'is-atual' : ''}
               style={{ transformOrigin: `${x.marca[0]}% ${x.marca[1]}%` }}
@@ -304,10 +306,10 @@ function Janela({ n, i }: { n: Novidade; i: number }) {
 }
 
 const CHIP: Record<Pecas, { icone: ReactNode; texto: string }> = {
-  mesa: { icone: <MessageCircle size={13} />, texto: '1 nova conversa' },
-  central: { icone: <Building2 size={13} />, texto: '3 unidades' },
-  processos: { icone: <ListChecks size={13} />, texto: '7 no prazo' },
-  construtor: { icone: <Workflow size={13} />, texto: 'Sem código' },
+  mesa: { icone: <MessageCircle size={13} />, texto: tr('1 nova conversa') },
+  central: { icone: <Building2 size={13} />, texto: tr('3 unidades') },
+  processos: { icone: <ListChecks size={13} />, texto: tr('7 no prazo') },
+  construtor: { icone: <Workflow size={13} />, texto: tr('Sem código') },
 };
 
 /** Peças de interface que flutuam em volta da janela, no estilo do próprio ZapFlow. */
@@ -317,45 +319,45 @@ function PecasDe({ id }: { id: Pecas }) {
       <div className="nv-peca nv-peca-clara">
         <span className="nv-avatar">CE</span>
         <span className="nv-peca-txt">
-          <b>Carlos Eduardo</b>
-          <small>esperando resposta</small>
+          <b>Carlos Eduardo</b>{/* i18n-ignore */}
+          <small>{tr('esperando resposta')}</small>
         </span>
-        <span className="nv-pilula nv-pilula-alerta">8 dias</span>
+        <span className="nv-pilula nv-pilula-alerta">{tr('8 dias')}</span>
       </div>
     ),
     central: (
       <div className="nv-peca nv-peca-clara nv-peca-lista">
         <span>
-          <i className="nv-bolinha verde" /> Unidade principal <small>1 esperando</small>
+          <i className="nv-bolinha verde" /> {nomePadrao('Unidade principal')} <small>{tr('1 esperando')}</small>
         </span>
         <span>
-          <i className="nv-bolinha ambar" /> Filial Centro <small>em dia</small>
+          <i className="nv-bolinha ambar" /> {tr('Filial Centro')} <small>{tr('em dia')}</small>
         </span>
         <span>
-          <i className="nv-bolinha verde" /> Filial Norte <small>em dia</small>
+          <i className="nv-bolinha verde" /> {tr('Filial Norte')} <small>{tr('em dia')}</small>
         </span>
       </div>
     ),
     processos: (
       <div className="nv-peca nv-peca-clara nv-peca-fluxo">
         <span className="feito">
-          <Check size={12} /> Proposta aceita
+          <Check size={12} /> {tr('Proposta aceita')}
         </span>
         <span className="feito">
-          <Check size={12} /> Contrato
+          <Check size={12} /> {tr('Contrato')}
         </span>
         <span className="agora">
-          <i /> Processo
+          <i /> {tr('Processo')}
         </span>
       </div>
     ),
     construtor: (
       <div className="nv-peca nv-peca-clara nv-peca-regra">
         <span>
-          <small>Quando</small> o cliente aceita a proposta
+          <small>{tr('Quando')}</small> {tr('o cliente aceita a proposta')}
         </span>
         <span>
-          <small>Então</small> abre o processo
+          <small>{tr('Então')}</small> {tr('abre o processo')}
         </span>
         <span className="nv-chave" />
       </div>
@@ -364,8 +366,8 @@ function PecasDe({ id }: { id: Pecas }) {
   const direita: Record<Pecas, ReactNode> = {
     mesa: (
       <div className="nv-peca nv-peca-escura">
-        <small>Caixa do mês</small>
-        <b>R$ 96 mil</b>
+        <small>{tr('Caixa do mês')}</small>
+        <b>{tr('R$ 96 mil')}</b>
         <svg viewBox="0 0 140 40" className="nv-linha">
           <path d="M2 34 C 22 30, 30 22, 46 24 S 74 12, 90 16 S 118 6, 136 4" />
           <circle cx="136" cy="4" r="3.5" />
@@ -374,7 +376,7 @@ function PecasDe({ id }: { id: Pecas }) {
     ),
     central: (
       <div className="nv-peca nv-peca-escura">
-        <small>Meta do mês</small>
+        <small>{tr('Meta do mês')}</small>
         <b>118%</b>
         <span className="nv-barras">
           <i style={{ height: '40%' }} />
@@ -387,8 +389,8 @@ function PecasDe({ id }: { id: Pecas }) {
     ),
     processos: (
       <div className="nv-peca nv-peca-escura">
-        <small>Projeto de site</small>
-        <b>Etapa 3 de 5</b>
+        <small>{tr('Projeto de site')}</small>
+        <b>{tr('Etapa 3 de 5')}</b>
         <span className="nv-etapas">
           <i className="on" />
           <i className="on" />
@@ -402,8 +404,8 @@ function PecasDe({ id }: { id: Pecas }) {
       <div className="nv-peca nv-peca-escura nv-peca-raio">
         <Zap size={16} />
         <span>
-          <small>Automação</small>
-          <b>Ligada</b>
+          <small>{tr('Automação')}</small>
+          <b>{tr('Ligada')}</b>
         </span>
       </div>
     ),

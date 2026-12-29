@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import { CalendarClock, MapPin, MessageSquare, Plug, Scale, Target } from 'lucide-react';
 import { chamar } from '../lib/processos';
 import { buscarCep, digitosDoCep, mascaraCep } from '../lib/cep';
+import { nomePadrao } from '../lib/nomes-padrao';
+import { tr } from '../i18n';
 
 type Unidade = { id: string; nome: string; cep: string; endereco: string; cidade: string; uf: string; raioKm: number; metaMes: number | null; principal: boolean };
 type Resposta = { unidade: Unidade; empresa: string; podeEditar: boolean; podeRenomear: boolean };
@@ -31,11 +33,11 @@ export function AjustesDaUnidade({ onToast, irPara }: { onToast: (m: string) => 
         setR(x);
         setF(paraForm(x.unidade));
       },
-      (e) => setErro(e instanceof Error ? e.message : 'Falha ao carregar.')
+      (e) => setErro(e instanceof Error ? e.message : tr('Falha ao carregar.'))
     );
   }, []);
 
-  if (!r || !f) return <p className="cab-vazio">{erro || 'Carregando…'}</p>;
+  if (!r || !f) return <p className="cab-vazio">{erro || tr('Carregando…')}</p>;
   const pode = r.podeEditar;
   const mudou = JSON.stringify(f) !== JSON.stringify(paraForm(r.unidade));
   const campo = (k: keyof Form) => ({ value: f[k], onChange: (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value }), disabled: !pode || ocupado });
@@ -67,9 +69,9 @@ export function AjustesDaUnidade({ onToast, irPara }: { onToast: (m: string) => 
       const x = await chamar<Resposta>('/api/rede/unidade-atual/ajustes', { method: 'PATCH', body: corpo });
       setR(x);
       setF(paraForm(x.unidade));
-      onToast('Ajustes da unidade salvos');
+      onToast(tr('Ajustes da unidade salvos'));
     } catch (e) {
-      setErro(e instanceof Error ? e.message : 'Não deu para salvar.');
+      setErro(e instanceof Error ? e.message : tr('Não deu para salvar.'));
     } finally {
       setOcupado(false);
     }
@@ -80,45 +82,45 @@ export function AjustesDaUnidade({ onToast, irPara }: { onToast: (m: string) => 
       <form className="au-card" onSubmit={salvar}>
         <header className="au-cab">
           <div>
-            <span className="au-kicker">{r.empresa || 'Unidade'}</span>
-            <h2>{r.unidade.nome}</h2>
+            <span className="au-kicker">{nomePadrao(r.empresa) || tr('Unidade')}</span>
+            <h2>{nomePadrao(r.unidade.nome)}</h2>
           </div>
-          {!pode && <span className="au-so-ver">Só o dono ou o gestor desta unidade muda estes dados.</span>}
+          {!pode && <span className="au-so-ver">{tr('Só o dono ou o gestor desta unidade muda estes dados.')}</span>}
         </header>
 
         <fieldset className="au-grade" disabled={!pode || ocupado}>
           <label className="au-largo">
-            <span>Nome da unidade</span>
-            <input className="input" {...campo('nome')} disabled={!r.podeRenomear || ocupado} title={r.podeRenomear ? undefined : 'Só o dono muda o nome'} />
+            <span>{tr('Nome da unidade')}</span>
+            <input className="input" {...campo('nome')} disabled={!r.podeRenomear || ocupado} title={r.podeRenomear ? undefined : tr('Só o dono muda o nome')} />
           </label>
           <label>
             <span>CEP</span>
             <input className="input" inputMode="numeric" {...campo('cep')} onChange={(e) => setF({ ...f, cep: mascaraCep(e.target.value) })} onBlur={completarPeloCep} placeholder="00000-000" />
           </label>
           <label className="au-largo">
-            <span>Endereço</span>
-            <input className="input" {...campo('endereco')} placeholder="Rua, número, bairro" />
+            <span>{tr('Endereço')}</span>
+            <input className="input" {...campo('endereco')} placeholder={tr('Rua, número, bairro')} />
           </label>
           <label>
-            <span>Cidade</span>
+            <span>{tr('Cidade')}</span>
             <input className="input" {...campo('cidade')} />
           </label>
           <label className="au-curto">
-            <span>UF</span>
+            <span>{tr('UF')}</span>
             <input className="input" maxLength={2} {...campo('uf')} onChange={(e) => setF({ ...f, uf: e.target.value.toUpperCase() })} />
           </label>
           <label>
             <span>
-              <MapPin size={13} aria-hidden /> Área atendida (raio em km)
+              <MapPin size={13} aria-hidden /> {tr('Área atendida (raio em km)')}
             </span>
             <input className="input num" inputMode="decimal" {...campo('raioKm')} />
           </label>
           {r.unidade.metaMes !== null && (
             <label>
               <span>
-                <Target size={13} aria-hidden /> Meta do mês (R$)
+                <Target size={13} aria-hidden /> {tr('Meta do mês (R$)')}
               </span>
-              <input className="input num" inputMode="decimal" {...campo('metaMes')} placeholder="sem meta" />
+              <input className="input num" inputMode="decimal" {...campo('metaMes')} placeholder={tr('sem meta')} />
             </label>
           )}
         </fieldset>
@@ -127,43 +129,43 @@ export function AjustesDaUnidade({ onToast, irPara }: { onToast: (m: string) => 
         {pode && (
           <div className="pg-form-acoes">
             <button className="pg-btn" type="button" disabled={!mudou || ocupado} onClick={() => setF(paraForm(r.unidade))}>
-              Desfazer
+              {tr('Desfazer')}
             </button>
             <button className="pg-btn is-primario" type="submit" disabled={!mudou || ocupado}>
-              Salvar
+              {tr('Salvar')}
             </button>
           </div>
         )}
       </form>
 
-      <section className="au-atalhos" aria-label="Outros ajustes desta unidade">
-        <h3>Também é desta unidade</h3>
+      <section className="au-atalhos" aria-label={tr('Outros ajustes desta unidade')}>
+        <h3>{tr('Também é desta unidade')}</h3>
         <button type="button" onClick={() => irPara('provedores', 'whatsapp')}>
           <MessageSquare size={16} aria-hidden />
           <span>
-            <strong>Números de WhatsApp</strong>
-            <small>Cada unidade conecta os seus.</small>
+            <strong>{tr('Números de WhatsApp')}</strong>
+            <small>{tr('Cada unidade conecta os seus.')}</small>
           </span>
         </button>
         <button type="button" onClick={() => irPara('provedores', 'ia')}>
           <Plug size={16} aria-hidden />
           <span>
-            <strong>Conexões</strong>
-            <small>IA, voz, Pix e e-mail: usa o padrão da empresa ou o da unidade.</small>
+            <strong>{tr('Conexões')}</strong>
+            <small>{tr('IA, voz, Pix e e-mail: usa o padrão da empresa ou o da unidade.')}</small>
           </span>
         </button>
         <button type="button" onClick={() => irPara('travas')}>
           <CalendarClock size={16} aria-hidden />
           <span>
-            <strong>Horário e limites de envio</strong>
-            <small>Quando a unidade responde e quanto manda por dia.</small>
+            <strong>{tr('Horário e limites de envio')}</strong>
+            <small>{tr('Quando a unidade responde e quanto manda por dia.')}</small>
           </span>
         </button>
         <button type="button" onClick={() => irPara('regras')}>
           <Scale size={16} aria-hidden />
           <span>
-            <strong>Regras de trabalho</strong>
-            <small>O que a empresa liberou para a unidade ajustar.</small>
+            <strong>{tr('Regras de trabalho')}</strong>
+            <small>{tr('O que a empresa liberou para a unidade ajustar.')}</small>
           </span>
         </button>
       </section>

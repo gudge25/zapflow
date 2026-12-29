@@ -5,6 +5,7 @@
 import React, { useMemo } from 'react';
 import { ReactFlow, Background, Controls, MarkerType, type Edge, type Node } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
+import { tr } from '../i18n';
 
 type Gatilho = { tipo: string; modelo_id?: string; etapa?: string; dias?: number };
 type Acao = { tipo: string; para?: string; texto?: string; etapa?: string; modelo_id?: string };
@@ -57,7 +58,7 @@ export function RegrasCanvas({
       if (!gatilhos.has(k)) {
         const id = `g:${k}`;
         gatilhos.set(k, { id, y });
-        nodes.push({ id, position: { x: 0, y }, data: { label: `Quando ${nomeGatilho(r.gatilho)}` }, style: caixa(COR.gatilho), sourcePosition: 'right' as never, targetPosition: 'left' as never, type: 'default' });
+        nodes.push({ id, position: { x: 0, y }, data: { label: tr('Quando {{gatilho}}', { gatilho: nomeGatilho(r.gatilho) }) }, style: caixa(COR.gatilho), sourcePosition: 'right' as never, targetPosition: 'left' as never, type: 'default' });
       }
       const g = gatilhos.get(k)!;
       const rid = `r:${r.id}`;
@@ -65,7 +66,7 @@ export function RegrasCanvas({
       nodes.push({
         id: rid,
         position: { x: 300, y },
-        data: { label: `${r.nome}${r.ativa ? '' : ' (desligada)'}${r.execucoes ? ` · rodou ${r.execucoes}x` : ''}`, regraId: r.id },
+        data: { label: `${r.nome}${r.ativa ? '' : ` ${tr('(desligada)')}`}${r.execucoes ? ` · ${tr('rodou {{n}}x', { n: r.execucoes })}` : ''}`, regraId: r.id },
         style: { ...caixa(r.ativa ? COR.regra : COR.desligada), cursor: 'pointer' },
         sourcePosition: 'right' as never,
         targetPosition: 'left' as never,
@@ -85,7 +86,7 @@ export function RegrasCanvas({
         for (const [k, g] of gatilhos) {
           const [tipo, modelo] = k.split('|');
           if (tipo === 'processo.criado' && (!modelo || modelo === a.modelo_id))
-            edges.push({ id: `c:${r.id}:${i}:${g.id}`, source: `a:${r.id}:${i}`, target: g.id, type: 'smoothstep', label: `dispara (${nomeModelo(a.modelo_id)})`, style: { stroke: '#8b5cf6', strokeDasharray: '6 4' }, markerEnd: { type: MarkerType.ArrowClosed, color: '#8b5cf6' } });
+            edges.push({ id: `c:${r.id}:${i}:${g.id}`, source: `a:${r.id}:${i}`, target: g.id, type: 'smoothstep', label: tr('dispara ({{modelo}})', { modelo: nomeModelo(a.modelo_id) }), style: { stroke: '#8b5cf6', strokeDasharray: '6 4' }, markerEnd: { type: MarkerType.ArrowClosed, color: '#8b5cf6' } });
         }
       })
     );
@@ -110,7 +111,7 @@ export function RegrasCanvas({
         <Background />
         <Controls showInteractive={false} />
       </ReactFlow>
-      <p className="ng-nota rgc-legenda">Verde: quando acontece · azul: a automação (clique para editar) · laranja: o que ela faz · roxo tracejado: uma automação que dispara outra.</p>
+      <p className="ng-nota rgc-legenda">{tr('Verde: quando acontece · azul: a automação (clique para editar) · laranja: o que ela faz · roxo tracejado: uma automação que dispara outra.')}</p>
     </div>
   );
 }

@@ -1,39 +1,40 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { tr } from '../i18n';
 
 const OPEN_LINES = [
-  'Tira que vou cagar',
-  'Aí tá gostoso',
-  'Para de me cutucar',
-  'Sai pra lá, chefe',
-  'Eita porra',
-  'Me respeita, irmão',
-  'Olha o dedo!',
-  'Quase derrubei o CRM',
-  'Isso aí é assédio kkkk',
-  'Vou chamar o Matheus',
+  tr('Tira que vou cagar'),
+  tr('Aí tá gostoso'),
+  tr('Para de me cutucar'),
+  tr('Sai pra lá, chefe'),
+  tr('Eita porra'),
+  tr('Me respeita, irmão'),
+  tr('Olha o dedo!'),
+  tr('Quase derrubei o CRM'),
+  tr('Isso aí é assédio kkkk'),
+  tr('Vou chamar o Matheus'),
 ];
 
 /** Se o mouse ficar em cima: só essa escada, sem repetir o cardápio inteiro */
 const HOLD_LINES = [
-  'Tira…',
-  'Tira tira…',
-  'Tira tira tira',
-  'Tira tira tira por favor',
-  'CHEFE TIRA KKKK',
+  tr('Tira…'),
+  tr('Tira tira…'),
+  tr('Tira tira tira'),
+  tr('Tira tira tira por favor'),
+  tr('CHEFE TIRA KKKK'),
 ];
 
 const RAGE_LINES = [
-  'TÁ ME TESTANDO?!',
-  'VOU DESTRUIR SEU CRM OTÁRIO',
-  'Apagando leads…',
-  'Formatando o banco…',
+  tr('TÁ ME TESTANDO?!'),
+  tr('VOU DESTRUIR SEU CRM OTÁRIO'),
+  tr('Apagando leads…'),
+  tr('Formatando o banco…'),
   '3… 2… 1… BOOM',
 ];
 
-const JOKE_LINE = 'Foi só brincadeira, lindão 😌';
+const JOKE_LINE = tr('Foi só brincadeira, lindão 😌');
 
-const LEAVE_LINES = ['LÁ ELEEEE', 'LÁ ELE', 'FOI EMBORA', 'SUMIU KKKK', 'FLW CHEFE'];
+const LEAVE_LINES = [tr('LÁ ELEEEE'), tr('LÁ ELE'), tr('FOI EMBORA'), tr('SUMIU KKKK'), tr('FLW CHEFE')];
 
 type Mood = 'idle' | 'hover' | 'rage' | 'nuke' | 'boom' | 'joke';
 type BubbleKind = 'hover' | 'leave' | 'rage' | 'joke' | null;
@@ -358,7 +359,7 @@ export function ZapFlowLogo({
           <>
             <div className={`zf-rage-veil ${boom ? 'boom' : mood === 'nuke' ? 'nuke' : ''}`} aria-hidden="true">
               <div className="zf-rage-scan" />
-              {mood === 'nuke' && <div className="zf-rage-banner">DESTRUINDO CRM…</div>}
+              {mood === 'nuke' && <div className="zf-rage-banner">{tr('DESTRUINDO CRM…')}</div>}
               {boom && <div className="zf-rage-banner boom">💥</div>}
             </div>
             <div className="zf-meltdown-stage">{logoInner}</div>

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type Pointer
 import { ArrowLeft, ArrowRight, Building2, Check, MessageCircle, MousePointerClick, Network, Sparkles, Store, Wallet } from 'lucide-react';
 import { Mascote, type PoseMascote } from './Mascote';
 import { abrirCortina, fecharCortina, useBoasVindas } from '../lib/animacoes';
+import { tr } from '../i18n';
 
 /**
  * Primeira conta: depois de criar a conta (e do "Olá, Nome"), uma tela inteira antes do painel.
@@ -50,8 +51,8 @@ type Passo = 'pergunta' | Escolha;
 type Foto = { src: string; marca: [number, number]; rotulo: string; lado: 'direita' | 'esquerda' | 'baixo'; alt: string };
 
 // Onde clicar, em % da foto (1440×900): na beirada do botão, para o ponto não cobrir o texto.
-const FOTO_UMA: Foto = { src: '/primeira-conta/conexoes.jpg', marca: [86.6, 69.8], rotulo: 'Novo número', lado: 'esquerda', alt: 'Configurações › Conexões com o botão Novo número marcado' };
-const FOTO_VARIAS: Foto = { src: '/primeira-conta/empresas.jpg', marca: [89.8, 29.8], rotulo: 'Unidade', lado: 'esquerda', alt: 'Tela Abrir outra unidade com o botão Unidade marcado' };
+const FOTO_UMA: Foto = { src: '/primeira-conta/conexoes.jpg', marca: [86.6, 69.8], rotulo: tr('Novo número'), lado: 'esquerda', alt: tr('Configurações › Conexões com o botão Novo número marcado') };
+const FOTO_VARIAS: Foto = { src: '/primeira-conta/empresas.jpg', marca: [89.8, 29.8], rotulo: tr('Unidade'), lado: 'esquerda', alt: tr('Tela Abrir outra unidade com o botão Unidade marcado') };
 
 const SAIDA_MS = 520;
 
@@ -141,10 +142,10 @@ export function PrimeiraConta() {
             <span className="nv-marca">
               <Mascote pose="normal" tamanho={26} seguirMouse={false} />
               <b>ZapFlow</b>
-              <span>Primeiros passos</span>
+              <span>{tr('Primeiros passos')}</span>
             </span>
             <button type="button" className="nv-pular" onClick={pular}>
-              Pular
+              {tr('Pular')}
             </button>
           </header>
 
@@ -152,20 +153,20 @@ export function PrimeiraConta() {
             <>
               <div className="nv-cabeca">
                 <h1 id="pc-titulo" key="t-pergunta" className="nv-titulo">
-                  {nome ? `${nome}, como é a sua operação?` : 'Como é a sua operação?'}
+                  {nome ? tr('{{nome}}, como é a sua operação?', { nome }) : tr('Como é a sua operação?')}
                 </h1>
                 <p key="p-pergunta" className="nv-desc">
-                  Assim o ZapFlow já abre do jeito certo. Dá para mudar quando quiser.
+                  {tr('Assim o ZapFlow já abre do jeito certo. Dá para mudar quando quiser.')}
                 </p>
               </div>
               <div className="pc-cena">
                 <div className="pc-fundo" aria-hidden="true">
                   <img src="/primeira-conta/fundo.jpg" alt="" draggable={false} />
                 </div>
-                <div className="pc-escolhas" role="radiogroup" aria-label="Quantas empresas">
+                <div className="pc-escolhas" role="radiogroup" aria-label={tr('Quantas empresas')}>
                   <div className="nv-boneco pc-boneco">
                     <Mascote key="pensa" pose="pensa" tamanho={96} className="entra" />
-                    <span className="nv-fala">Me conta rapidinho?</span>
+                    <span className="nv-fala">{tr('Me conta rapidinho?')}</span>
                   </div>
                   <Opcao
                     marcada={escolha === 'uma'}
@@ -174,8 +175,8 @@ export function PrimeiraConta() {
                       setPasso('uma');
                     }}
                     icone={<Store size={20} />}
-                    titulo="Uma empresa"
-                    texto="Um lugar, uma equipe. Conversas, vendas e financeiro ficam no painel."
+                    titulo={tr('Uma empresa')}
+                    texto={tr('Um lugar, uma equipe. Conversas, vendas e financeiro ficam no painel.')}
                     desenho={<DesenhoUma />}
                   />
                   <Opcao
@@ -185,8 +186,8 @@ export function PrimeiraConta() {
                       setPasso('varias');
                     }}
                     icone={<Network size={20} />}
-                    titulo="Mais de uma"
-                    texto="Filiais ou empresas diferentes. Você ganha a Central, que junta todas num lugar só."
+                    titulo={tr('Mais de uma')}
+                    texto={tr('Filiais ou empresas diferentes. Você ganha a Central, que junta todas num lugar só.')}
                     desenho={<DesenhoVarias />}
                   />
                 </div>
@@ -198,29 +199,29 @@ export function PrimeiraConta() {
             <>
               <div className="nv-cabeca">
                 <h1 id="pc-titulo" key="t-uma" className="nv-titulo">
-                  Agora é ligar o WhatsApp
+                  {tr('Agora é ligar o WhatsApp')}
                 </h1>
                 <p key="p-uma" className="nv-desc">
-                  As conversas chegam quando o número estiver conectado. IA e Pix ficam no mesmo lugar, para quando você quiser.
+                  {tr('As conversas chegam quando o número estiver conectado. IA e Pix ficam no mesmo lugar, para quando você quiser.')}
                 </p>
               </div>
-              <Cena pose="aponta" fala="Fica aqui, ó!" foto={FOTO_UMA}>
+              <Cena pose="aponta" fala={tr('Fica aqui, ó!')} foto={FOTO_UMA}>
                 <div className="nv-peca-pos nv-pos-esq pc-pos-esq">
                   <div className="nv-peca nv-peca-clara nv-peca-lista pc-lista">
                     <span>
-                      <MessageCircle size={15} /> WhatsApp <small>o primeiro</small>
+                      <MessageCircle size={15} /> WhatsApp <small>{tr('o primeiro')}</small>
                     </span>
                     <span>
-                      <Sparkles size={15} /> IA <small>quando quiser</small>
+                      <Sparkles size={15} /> {tr('IA')} <small>{tr('quando quiser')}</small>
                     </span>
                     <span>
-                      <Wallet size={15} /> Pix <small>quando quiser</small>
+                      <Wallet size={15} /> Pix <small>{tr('quando quiser')}</small>
                     </span>
                   </div>
                 </div>
                 <div className="nv-peca-pos nv-pos-chip">
                   <span className="nv-chip-flut">
-                    <Check size={13} /> Leva 2 minutos
+                    <Check size={13} /> {tr('Leva 2 minutos')}
                   </span>
                 </div>
               </Cena>
@@ -231,26 +232,26 @@ export function PrimeiraConta() {
             <>
               <div className="nv-cabeca">
                 <h1 id="pc-titulo" key="t-varias" className="nv-titulo">
-                  A segunda você cadastra aqui
+                  {tr('A segunda você cadastra aqui')}
                 </h1>
                 <p key="p-varias" className="nv-desc">
-                  Quando houver duas, a Central liga sozinha. Cada unidade tem o próprio banco: o que é de uma nunca aparece na outra.
+                  {tr('Quando houver duas, a Central liga sozinha. Cada unidade tem o próprio banco: o que é de uma nunca aparece na outra.')}
                 </p>
               </div>
-              <Cena pose="aponta" fala="É só clicar aqui!" foto={FOTO_VARIAS}>
+              <Cena pose="aponta" fala={tr('É só clicar aqui!')} foto={FOTO_VARIAS}>
                 <div className="nv-peca-pos nv-pos-esq pc-pos-esq">
                   <div className="nv-peca nv-peca-clara nv-peca-lista pc-lista">
                     <span>
-                      <Store size={15} /> Filial da mesma empresa <small>Unidade</small>
+                      <Store size={15} /> {tr('Filial da mesma empresa')} <small>{tr('Unidade')}</small>
                     </span>
                     <span>
-                      <Building2 size={15} /> Outra empresa <small>Nova empresa</small>
+                      <Building2 size={15} /> {tr('Outra empresa')} <small>{tr('Nova empresa')}</small>
                     </span>
                   </div>
                 </div>
                 <div className="nv-peca-pos nv-pos-chip">
                   <span className="nv-chip-flut">
-                    <Network size={13} /> Central com 2 ou mais
+                    <Network size={13} /> {tr('Central com 2 ou mais')}
                   </span>
                 </div>
               </Cena>
@@ -261,7 +262,7 @@ export function PrimeiraConta() {
             <div className="nv-pe-lado">
               {passo !== 'pergunta' && (
                 <button type="button" className="nv-btn nv-btn-ghost" onClick={voltar}>
-                  <ArrowLeft size={16} /> Voltar
+                  <ArrowLeft size={16} /> {tr('Voltar')}
                 </button>
               )}
             </div>
@@ -276,20 +277,20 @@ export function PrimeiraConta() {
               {passo === 'uma' && (
                 <>
                   <button type="button" className="nv-btn nv-btn-ghost" onClick={() => terminar({ escolha: 'uma', depois: 'whatsapp' })}>
-                    Conectar agora
+                    {tr('Conectar agora')}
                   </button>
                   <button type="button" className="nv-btn nv-btn-acao" onClick={() => terminar({ escolha: 'uma', depois: 'painel' })}>
-                    Abrir meu painel <ArrowRight size={16} />
+                    {tr('Abrir meu painel')} <ArrowRight size={16} />
                   </button>
                 </>
               )}
               {passo === 'varias' && (
                 <>
                   <button type="button" className="nv-btn nv-btn-ghost" onClick={() => terminar({ escolha: 'varias', depois: 'painel' })}>
-                    Faço depois
+                    {tr('Faço depois')}
                   </button>
                   <button type="button" className="nv-btn nv-btn-acao" onClick={() => terminar({ escolha: 'varias', depois: 'cadastrar' })}>
-                    Me leva lá <ArrowRight size={16} />
+                    {tr('Me leva lá')} <ArrowRight size={16} />
                   </button>
                 </>
               )}

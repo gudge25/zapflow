@@ -3,6 +3,7 @@ import { Calendar, CheckCircle2, Copy, ExternalLink, RefreshCw, Unlink } from 'l
 import type { GoogleCalendarStatus } from '../types';
 import { emitZapFlowSync } from '../lib/liveSync';
 import { copyToClipboard } from '../lib/clipboard';
+import { tr } from '../i18n';
 
 interface Props {
   initialStatus?: GoogleCalendarStatus;
@@ -36,10 +37,10 @@ export function GoogleCalendarConnectionPanel({ initialStatus, refreshBootstrap,
     loadStatus();
     const params = new URLSearchParams(window.location.search);
     if (params.get('gcal') === 'connected') {
-      onToast('Conta Google Calendar conectada com sucesso!');
+      onToast(tr('Conta Google Calendar conectada com sucesso!'));
       refreshBootstrap();
     } else if (params.get('gcal') === 'error') {
-      onToast(`Erro na conexão Google: ${params.get('reason') || 'autorização cancelada'}`);
+      onToast(tr('Erro na conexão Google: {{motivo}}', { motivo: params.get('reason') || tr('autorização cancelada') }));
     }
   }, [loadStatus, onToast, refreshBootstrap]);
 
@@ -60,13 +61,13 @@ export function GoogleCalendarConnectionPanel({ initialStatus, refreshBootstrap,
       });
       const out = await r.json();
       if (!r.ok || !out.ok) {
-        onToast(out.error || 'Erro ao salvar configuração Google Calendar.');
+        onToast(out.error || tr('Erro ao salvar configuração Google Calendar.'));
       } else {
         setStatus(out);
         setClientSecret('');
         await refreshBootstrap();
         emitZapFlowSync(['agenda', 'connections']);
-        onToast('Configuração do Google Calendar salva.');
+        onToast(tr('Configuração do Google Calendar salva.'));
       }
     } finally {
       setSaving(false);
@@ -78,12 +79,12 @@ export function GoogleCalendarConnectionPanel({ initialStatus, refreshBootstrap,
       const r = await fetch('/api/integrations/google-calendar/auth-url');
       const out = await r.json();
       if (!r.ok || !out.ok || !out.url) {
-        onToast(out.error || 'Informe Client ID e Client Secret antes de conectar.');
+        onToast(out.error || tr('Informe Client ID e Client Secret antes de conectar.'));
         return;
       }
       window.open(out.url, '_self');
     } catch {
-      onToast('Não foi possível iniciar o fluxo OAuth2 do Google.');
+      onToast(tr('Não foi possível iniciar o fluxo OAuth2 do Google.'));
     }
   };
 
@@ -94,10 +95,10 @@ export function GoogleCalendarConnectionPanel({ initialStatus, refreshBootstrap,
       const r = await fetch('/api/integrations/google-calendar/test', { method: 'POST' });
       const out = await r.json();
       if (out.ok) {
-        setTestResult({ ok: true, msg: `Conectado a "${out.calendarSummary}" (${out.timeZone}) · ${out.ms}ms` });
-        onToast('Integração Google Calendar validada!');
+        setTestResult({ ok: true, msg: tr('Conectado a "{{calendario}}" ({{fuso}}) · {{ms}}ms', { calendario: out.calendarSummary, fuso: out.timeZone, ms: out.ms }) });
+        onToast(tr('Integração Google Calendar validada!'));
       } else {
-        setTestResult({ ok: false, msg: out.error || 'Falha ao testar integração.' });
+        setTestResult({ ok: false, msg: out.error || tr('Falha ao testar integração.') });
       }
     } finally {
       setTesting(false);
@@ -116,9 +117,9 @@ export function GoogleCalendarConnectionPanel({ initialStatus, refreshBootstrap,
       if (out.ok) {
         await Promise.all([loadStatus(), refreshBootstrap()]);
         emitZapFlowSync(['agenda']);
-        onToast(`Sincronizado: +${out.created} novo(s), ${out.updated} atualizado(s), ${out.canceled} cancelado(s).`);
+        onToast(tr('Sincronizado: +{{novos}} novo(s), {{atualizados}} atualizado(s), {{cancelados}} cancelado(s).', { novos: out.created, atualizados: out.updated, cancelados: out.canceled }));
       } else {
-        onToast(out.error || 'Falha ao sincronizar Google Calendar.');
+        onToast(out.error || tr('Falha ao sincronizar Google Calendar.'));
       }
     } finally {
       setSyncing(false);
@@ -133,7 +134,7 @@ export function GoogleCalendarConnectionPanel({ initialStatus, refreshBootstrap,
       setTestResult(null);
       await refreshBootstrap();
       emitZapFlowSync(['agenda', 'connections']);
-      onToast('Conta Google Calendar desconectada. Você pode reconectar quando quiser.');
+      onToast(tr('Conta Google Calendar desconectada. Você pode reconectar quando quiser.'));
     }
   };
 
@@ -148,7 +149,7 @@ export function GoogleCalendarConnectionPanel({ initialStatus, refreshBootstrap,
       setStatus(out);
       await refreshBootstrap();
       emitZapFlowSync(['agenda']);
-      onToast(`Calendário ativo alterado para ${out.selectedCalendarSummary}.`);
+      onToast(tr('Calendário ativo alterado para {{calendario}}.', { calendario: out.selectedCalendarSummary }));
     }
   };
 
@@ -156,33 +157,33 @@ export function GoogleCalendarConnectionPanel({ initialStatus, refreshBootstrap,
     <div className="sys-native-box" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
       <div className="sys-native-row">
         <div>
-          <strong>Status do Google Calendar & Google Meet</strong>
+          <strong>{tr('Status do Google Calendar & Google Meet')}</strong>
           <p>
             {status?.connected
-              ? `Conectado como ${status.email || 'conta Google'} · Calendário ativo: ${status.selectedCalendarSummary}`
+              ? tr('Conectado como {{conta}} · Calendário ativo: {{calendario}}', { conta: status.email || tr('conta Google'), calendario: status.selectedCalendarSummary })
               : status?.configured
-                ? 'Credenciais OAuth salvas — clique em "Conectar conta Google" para autorizar acesso ao calendário.'
-                : 'Informe o Client ID e Client Secret do Google Cloud Console (Google Calendar API ativada).'}
+                ? tr('Credenciais OAuth salvas — clique em "Conectar conta Google" para autorizar acesso ao calendário.')
+                : tr('Informe o Client ID e Client Secret do Google Cloud Console (Google Calendar API ativada).')}
           </p>
         </div>
         <div className="sys-detail-actions">
           {!status?.connected ? (
             <button type="button" className="btn btn-acao" disabled={!status?.configured} onClick={startOAuth}>
-              <ExternalLink size={14} /> Conectar conta Google
+              <ExternalLink size={14} /> {tr('Conectar conta Google')}
             </button>
           ) : (
             <>
               <button type="button" className="btn" disabled={testing} onClick={testConnection}>
-                <CheckCircle2 size={14} /> {testing ? 'Testando...' : 'Testar integração'}
+                <CheckCircle2 size={14} /> {testing ? tr('Testando...') : tr('Testar integração')}
               </button>
               <button type="button" className="btn" disabled={syncing} onClick={syncNow}>
-                <RefreshCw size={14} /> {syncing ? 'Sincronizando...' : 'Sincronizar'}
+                <RefreshCw size={14} /> {syncing ? tr('Sincronizando...') : tr('Sincronizar')}
               </button>
               <button type="button" className="btn" onClick={startOAuth}>
-                <Calendar size={14} /> Reconectar
+                <Calendar size={14} /> {tr('Reconectar')}
               </button>
               <button type="button" className="btn btn-perigo" onClick={disconnect}>
-                <Unlink size={14} /> Desconectar
+                <Unlink size={14} /> {tr('Desconectar')}
               </button>
             </>
           )}
@@ -199,7 +200,7 @@ export function GoogleCalendarConnectionPanel({ initialStatus, refreshBootstrap,
       {status?.connected && (
         <div className="sys-form-grid">
           <div className="ag-field">
-            <label className="rotulo">Calendário sincronizado</label>
+            <label className="rotulo">{tr('Calendário sincronizado')}</label>
             <select
               className="select"
               value={status.selectedCalendarId}
@@ -207,10 +208,10 @@ export function GoogleCalendarConnectionPanel({ initialStatus, refreshBootstrap,
             >
               {(status.calendars?.length
                 ? status.calendars
-                : [{ id: 'primary', summary: 'Calendário principal' }]
+                : [{ id: 'primary', summary: tr('Calendário principal') }]
               ).map((cal) => (
                 <option key={cal.id} value={cal.id}>
-                  {cal.summary} {cal.primary ? '(Principal)' : ''}
+                  {cal.summary} {cal.primary ? tr('(Principal)') : ''}
                 </option>
               ))}
             </select>
@@ -224,13 +225,13 @@ export function GoogleCalendarConnectionPanel({ initialStatus, refreshBootstrap,
                 const out = await r.json();
                 if (out.ok) {
                   await loadStatus();
-                  onToast(`${out.calendars.length} calendário(s) carregado(s).`);
+                  onToast(tr('{{n}} calendário(s) carregado(s).', { n: out.calendars.length }));
                 } else {
-                  onToast(out.error || 'Falha ao listar calendários.');
+                  onToast(out.error || tr('Falha ao listar calendários.'));
                 }
               }}
             >
-              <RefreshCw size={13} /> Atualizar calendários
+              <RefreshCw size={13} /> {tr('Atualizar calendários')}
             </button>
           </div>
         </div>
@@ -239,38 +240,38 @@ export function GoogleCalendarConnectionPanel({ initialStatus, refreshBootstrap,
       {/* Credenciais OAuth2 oficiais */}
       <div className="sys-form-grid">
         <div className="ag-field">
-          <label className="rotulo">OAuth Client ID (Google Cloud)</label>
+          <label className="rotulo">OAuth Client ID (Google Cloud)</label>{/* i18n-ignore */}
           <input
             className="input"
             value={clientId}
             onChange={(e) => setClientId(e.target.value)}
-            placeholder="xxxx.apps.googleusercontent.com"
+            placeholder="xxxx.apps.googleusercontent.com" // i18n-ignore
           />
         </div>
         <div className="ag-field">
-          <label className="rotulo">OAuth Client Secret {status?.hasClientSecret ? '(salvo e cifrado)' : ''}</label>
+          <label className="rotulo">OAuth Client Secret {status?.hasClientSecret ? tr('(salvo e cifrado)') : ''}</label>{/* i18n-ignore */}
           <input
             className="input"
             type="password"
             value={clientSecret}
             onChange={(e) => setClientSecret(e.target.value)}
-            placeholder={status?.hasClientSecret ? '•••••••• (deixe vazio para manter)' : 'GOCSPX-...'}
+            placeholder={status?.hasClientSecret ? tr('•••••••• (deixe vazio para manter)') : 'GOCSPX-...'}
           />
         </div>
       </div>
 
       <div className="sys-webhook-bar">
-        <span>Redirect URI (Google Cloud)</span>
+        <span>Redirect URI (Google Cloud)</span>{/* i18n-ignore */}
         <code className="mono">{redirectUri || status?.redirectUri || 'http://127.0.0.1:4180/api/integrations/google-calendar/callback'}</code>
         <button
           type="button"
           className="btn btn-quieto"
           onClick={async () => {
             const ok = await copyToClipboard(redirectUri || status?.redirectUri || '');
-            onToast(ok ? 'Redirect URI copiada' : 'Não foi possível copiar');
+            onToast(ok ? tr('Redirect URI copiada') : tr('Não foi possível copiar'));
           }}
         >
-          <Copy size={13} /> Copiar
+          <Copy size={13} /> {tr('Copiar')}
         </button>
       </div>
 
@@ -278,14 +279,14 @@ export function GoogleCalendarConnectionPanel({ initialStatus, refreshBootstrap,
       {auto && (
         <div className="ag-auto-grid">
           <div className="ag-auto-col">
-            <h4 className="fin-subhead">Automação da Agenda & WhatsApp</h4>
+            <h4 className="fin-subhead">{tr('Automação da Agenda & WhatsApp')}</h4>
             <label className="trk-check-row">
               <input
                 type="checkbox"
                 checked={auto.autoCreateMeet}
                 onChange={(e) => saveConfig({ autoCreateMeet: e.target.checked })}
               />
-              Criar link Google Meet automaticamente
+              {tr('Criar link Google Meet automaticamente')}
             </label>
             <label className="trk-check-row">
               <input
@@ -293,7 +294,7 @@ export function GoogleCalendarConnectionPanel({ initialStatus, refreshBootstrap,
                 checked={auto.autoSendConfirmation}
                 onChange={(e) => saveConfig({ autoSendConfirmation: e.target.checked })}
               />
-              Enviar confirmação automática no WhatsApp
+              {tr('Enviar confirmação automática no WhatsApp')}
             </label>
             <label className="trk-check-row">
               <input
@@ -301,7 +302,7 @@ export function GoogleCalendarConnectionPanel({ initialStatus, refreshBootstrap,
                 checked={auto.autoSendReschedule}
                 onChange={(e) => saveConfig({ autoSendReschedule: e.target.checked })}
               />
-              Comunicar reagendamento e novo link
+              {tr('Comunicar reagendamento e novo link')}
             </label>
             <label className="trk-check-row">
               <input
@@ -309,19 +310,19 @@ export function GoogleCalendarConnectionPanel({ initialStatus, refreshBootstrap,
                 checked={auto.autoSendCancel}
                 onChange={(e) => saveConfig({ autoSendCancel: e.target.checked })}
               />
-              Comunicar cancelamento ao cliente
+              {tr('Comunicar cancelamento ao cliente')}
             </label>
           </div>
 
           <div className="ag-auto-col">
-            <h4 className="fin-subhead">Permissões de Agentes & Horário Comercial</h4>
+            <h4 className="fin-subhead">{tr('Permissões de Agentes & Horário Comercial')}</h4>
             <label className="trk-check-row">
               <input
                 type="checkbox"
                 checked={auto.allowAgentsReadAvailability}
                 onChange={(e) => saveConfig({ allowAgentsReadAvailability: e.target.checked })}
               />
-              Agentes podem consultar disponibilidade
+              {tr('Agentes podem consultar disponibilidade')}
             </label>
             <label className="trk-check-row">
               <input
@@ -329,7 +330,7 @@ export function GoogleCalendarConnectionPanel({ initialStatus, refreshBootstrap,
                 checked={auto.allowAgentsSchedule}
                 onChange={(e) => saveConfig({ allowAgentsSchedule: e.target.checked })}
               />
-              Agentes podem criar agendamentos
+              {tr('Agentes podem criar agendamentos')}
             </label>
             <label className="trk-check-row">
               <input
@@ -337,11 +338,11 @@ export function GoogleCalendarConnectionPanel({ initialStatus, refreshBootstrap,
                 checked={auto.allowAgentsReschedule}
                 onChange={(e) => saveConfig({ allowAgentsReschedule: e.target.checked })}
               />
-              Agentes podem reagendar reuniões
+              {tr('Agentes podem reagendar reuniões')}
             </label>
             <div className="sys-form-grid" style={{ marginTop: 6 }}>
               <div className="ag-field">
-                <label className="rotulo">Início expediente</label>
+                <label className="rotulo">{tr('Início expediente')}</label>
                 <input
                   type="time"
                   className="input mono"
@@ -350,7 +351,7 @@ export function GoogleCalendarConnectionPanel({ initialStatus, refreshBootstrap,
                 />
               </div>
               <div className="ag-field">
-                <label className="rotulo">Fim expediente</label>
+                <label className="rotulo">{tr('Fim expediente')}</label>
                 <input
                   type="time"
                   className="input mono"
@@ -365,7 +366,7 @@ export function GoogleCalendarConnectionPanel({ initialStatus, refreshBootstrap,
 
       <div className="sys-detail-actions">
         <button type="button" className="btn btn-acao" disabled={saving} onClick={() => saveConfig()}>
-          {saving ? 'Salvando...' : 'Salvar credenciais OAuth'}
+          {saving ? tr('Salvando...') : tr('Salvar credenciais OAuth')}
         </button>
       </div>
     </div>

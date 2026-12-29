@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { ArrowRight, X } from 'lucide-react';
 import { Mascote } from './Mascote';
+import { tr } from '../i18n';
 
 /**
  * Destaque no botão de verdade: depois que a primeira conta mostra a foto de onde clicar, o anel
@@ -156,7 +157,7 @@ export function DestaqueNaTela() {
             </button>
           )}
         </div>
-        <button type="button" className="dq-fechar" aria-label="Fechar a dica" onClick={fecharDestaque}>
+        <button type="button" className="dq-fechar" aria-label={tr('Fechar a dica')} onClick={fecharDestaque}>
           <X size={14} />
         </button>
       </div>

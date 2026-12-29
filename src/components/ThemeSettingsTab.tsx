@@ -12,6 +12,7 @@ import {
   type FontPair,
   type ThemePalette,
 } from '../lib/pagecraft-themes';
+import { tr } from '../i18n';
 
 type Props = {
   onToast: (msg: string) => void;
@@ -81,7 +82,7 @@ export function ThemeSettingsTab({ onToast }: Props) {
     setSaved(next);
     saveThemePreset(next);
     applyPaletteVars(p);
-    onToast(`Paleta "${p.name}" aplicada`);
+    onToast(tr('Paleta "{{nome}}" aplicada', { nome: p.name }));
   };
 
   const commitFont = (f: FontPair) => {
@@ -91,7 +92,7 @@ export function ThemeSettingsTab({ onToast }: Props) {
     setSaved(next);
     saveThemePreset(next);
     applyFontPairVars(f);
-    onToast(`Tipografia "${f.display}" aplicada`);
+    onToast(tr('Tipografia "{{nome}}" aplicada', { nome: f.display }));
   };
 
   const handleReset = () => {
@@ -99,7 +100,7 @@ export function ThemeSettingsTab({ onToast }: Props) {
     previewing.current = false;
     resetZapFlowTheme();
     setSaved({});
-    onToast('Tema padrão do ZapFlow restaurado');
+    onToast(tr('Tema padrão do ZapFlow restaurado'));
   };
 
   return (
@@ -109,29 +110,29 @@ export function ThemeSettingsTab({ onToast }: Props) {
         <article className="bento-card">
           <div className="bento-head">
             <div>
-              <div className="bento-title">Paleta de cores</div>
-              <div className="bento-sub">{PALETTES.length} paletas prontas</div>
+              <div className="bento-title">{tr('Paleta de cores')}</div>
+              <div className="bento-sub">{tr('{{n}} paletas prontas', { n: PALETTES.length })}</div>
             </div>
             <Palette size={17} />
           </div>
-          <div className="bento-big theme-big-label">{activePalette ? activePalette.name : 'ZapFlow Padrão'}</div>
+          <div className="bento-big theme-big-label">{activePalette ? activePalette.name : tr('ZapFlow Padrão')}</div>
           <div className="bento-meta-row">
-            <span className="bento-meta-k">Passe o mouse para testar</span>
-            <span className="bento-meta-v">{activePalette ? 'Personalizada' : 'Original'}</span>
+            <span className="bento-meta-k">{tr('Passe o mouse para testar')}</span>
+            <span className="bento-meta-v">{activePalette ? tr('Personalizada') : tr('Original')}</span>
           </div>
         </article>
 
         <article className="bento-card">
           <div className="bento-head">
             <div>
-              <div className="bento-title">Tipografia</div>
-              <div className="bento-sub">{FONT_PAIRS.length} pares de fontes</div>
+              <div className="bento-title">{tr('Tipografia')}</div>
+              <div className="bento-sub">{tr('{{n}} pares de fontes', { n: FONT_PAIRS.length })}</div>
             </div>
             <Type size={17} />
           </div>
           <div className="bento-big theme-big-label">{activeFont ? activeFont.display : 'Plus Jakarta Sans'}</div>
           <div className="bento-meta-row">
-            <span className="bento-meta-k">Texto corrido</span>
+            <span className="bento-meta-k">{tr('Texto corrido')}</span>
             <span className="bento-meta-v">{activeFont ? activeFont.body : 'Plus Jakarta Sans'}</span>
           </div>
         </article>
@@ -139,16 +140,16 @@ export function ThemeSettingsTab({ onToast }: Props) {
         <article className="bento-card bento-dark-accent">
           <div className="bento-head">
             <div>
-              <div className="bento-title">Aplicação global</div>
-              <div className="bento-sub">Salvo localmente no navegador</div>
+              <div className="bento-title">{tr('Aplicação global')}</div>
+              <div className="bento-sub">{tr('Salvo localmente no navegador')}</div>
             </div>
             <button type="button" className="btn theme-reset-btn" onClick={handleReset} disabled={!activePalette && !activeFont}>
-              <RotateCcw size={14} /> Restaurar padrão
+              <RotateCcw size={14} /> {tr('Restaurar padrão')}
             </button>
           </div>
           <div className="theme-live-sample">
             <strong>Aa Bb Cc</strong>
-            <span>Preview instantâneo em todo o CRM ao passar o mouse ou clicar.</span>
+            <span>{tr('Preview instantâneo em todo o CRM ao passar o mouse ou clicar.')}</span>
           </div>
         </article>
       </div>
@@ -157,13 +158,13 @@ export function ThemeSettingsTab({ onToast }: Props) {
       <section className="theme-section-card">
         <div className="theme-section-head">
           <div>
-            <h3>Paletas prontas</h3>
-            <p>Passe o mouse para pré-visualizar no ZapFlow inteiro; clique para salvar.</p>
+            <h3>{tr('Paletas prontas')}</h3>
+            <p>{tr('Passe o mouse para pré-visualizar no ZapFlow inteiro; clique para salvar.')}</p>
           </div>
           <label className="proposal-search theme-search-box">
             <Search size={15} />
             <input
-              placeholder="Buscar por negócio (clínica, padaria, advocacia, loja…)"
+              placeholder={tr('Buscar por negócio (clínica, padaria, advocacia, loja…)')}
               value={q}
               onChange={(e) => {
                 setQ(e.target.value);
@@ -174,7 +175,7 @@ export function ThemeSettingsTab({ onToast }: Props) {
         </div>
 
         {filteredPalettes.length === 0 ? (
-          <p className="theme-empty">Nenhuma paleta encontrada com esse nome.</p>
+          <p className="theme-empty">{tr('Nenhuma paleta encontrada com esse nome.')}</p>
         ) : (
           <div className="theme-pal-grid">
             {filteredPalettes.slice(0, nPal).map((p) => {
@@ -208,7 +209,7 @@ export function ThemeSettingsTab({ onToast }: Props) {
         {filteredPalettes.length > nPal && (
           <div className="theme-more-row">
             <button type="button" className="btn" onClick={() => setNPal((n) => n + 36)}>
-              Ver mais paletas ({filteredPalettes.length - nPal})
+              {tr('Ver mais paletas ({{n}})', { n: filteredPalettes.length - nPal })}
             </button>
           </div>
         )}
@@ -218,8 +219,8 @@ export function ThemeSettingsTab({ onToast }: Props) {
       <section className="theme-section-card">
         <div className="theme-section-head">
           <div>
-            <h3>Pares de fontes</h3>
-            <p>Uma fonte para títulos e outra para o texto do painel. Passe o mouse para testar ao vivo.</p>
+            <h3>{tr('Pares de fontes')}</h3>
+            <p>{tr('Uma fonte para títulos e outra para o texto do painel. Passe o mouse para testar ao vivo.')}</p>
           </div>
         </div>
 
@@ -241,7 +242,7 @@ export function ThemeSettingsTab({ onToast }: Props) {
                 <span className="theme-font-txt">
                   <strong style={{ fontFamily: `"${f.display}", sans-serif` }}>{f.display}</strong>
                   <small style={{ fontFamily: `"${f.body}", sans-serif` }}>
-                    {f.display === f.body ? 'a mesma no texto' : `texto em ${f.body}`}
+                    {f.display === f.body ? tr('a mesma no texto') : tr('texto em {{fonte}}', { fonte: f.body })}
                   </small>
                 </span>
                 {isSelected && <Check size={15} className="theme-font-check" />}
@@ -253,7 +254,7 @@ export function ThemeSettingsTab({ onToast }: Props) {
         {FONT_PAIRS.length > nFont && (
           <div className="theme-more-row">
             <button type="button" className="btn" onClick={() => setNFont((n) => n + 24)}>
-              Ver mais fontes ({FONT_PAIRS.length - nFont})
+              {tr('Ver mais fontes ({{n}})', { n: FONT_PAIRS.length - nFont })}
             </button>
           </div>
         )}

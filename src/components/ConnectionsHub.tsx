@@ -46,6 +46,8 @@ import { ThemeSettingsTab } from './ThemeSettingsTab';
 import { GoogleCalendarConnectionPanel } from './GoogleCalendarConnectionPanel';
 import { emitZapFlowSync } from '../lib/liveSync';
 import { copyToClipboard } from '../lib/clipboard';
+import { tr, dateLocale } from '../i18n';
+import { nomePadrao } from '../lib/nomes-padrao';
 
 export type SystemSubTab = 'provedores' | 'unidade' | 'chaves' | 'configuracoes' | 'regras' | 'construtor' | 'travas' | 'tema';
 
@@ -190,6 +192,24 @@ const GROUP_ICONS: Record<string, React.ReactNode> = {
   mcp: <Plug size={17} />,
 };
 
+/** O catálogo de conexões vem do servidor em português (lista fixa): traduz só os textos de tela; ids ficam iguais. */
+const trOpc = (s?: string) => (s ? tr(s) : s);
+function traduzirCatalogo(g: GroupDef): GroupDef {
+  return {
+    ...g,
+    nome: tr(g.nome),
+    pergunta: tr(g.pergunta),
+    provedores: g.provedores.map((p) => ({
+      ...p,
+      nome: tr(p.nome),
+      resumo: tr(p.resumo),
+      badge: trOpc(p.badge),
+      ondePegar: p.ondePegar ? { ...p.ondePegar, texto: tr(p.ondePegar.texto) } : p.ondePegar,
+      campos: p.campos.map((c) => ({ ...c, rotulo: tr(c.rotulo), dica: trOpc(c.dica), exemplo: trOpc(c.exemplo) })),
+    })),
+  };
+}
+
 const GROUP_ORDER = ['ia', 'whatsapp', 'agenda', 'midia', 'checkout', 'voz', 'transcricao', 'email', 'apis_externas', 'mcp'];
 
 const PROVIDER_MONOGRAM: Record<string, string> = {
@@ -220,7 +240,7 @@ const PROVIDER_MONOGRAM: Record<string, string> = {
   mcp_local: 'MCP',
 };
 
-const DAYS_PT = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+const DAYS_PT = [tr('dom'), tr('seg'), tr('ter'), tr('qua'), tr('qui'), tr('sex'), tr('sáb')];
 
 function initials(name: string) {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -229,9 +249,9 @@ function initials(name: string) {
 }
 
 function formatDateShort(iso: string | null) {
-  if (!iso) return 'nunca usada';
+  if (!iso) return tr('nunca usada');
   try {
-    return new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+    return new Date(iso).toLocaleDateString(dateLocale(), { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
   } catch {
     return iso;
   }
@@ -333,7 +353,7 @@ export function ConnectionsHub({
           (GROUP_ORDER.indexOf(a.id) === -1 ? 99 : GROUP_ORDER.indexOf(a.id)) -
           (GROUP_ORDER.indexOf(b.id) === -1 ? 99 : GROUP_ORDER.indexOf(b.id))
       );
-      setGroups(sorted);
+      setGroups(sorted.map(traduzirCatalogo));
       setResumo(out.resumo || {});
       setWebhooks(out.webhooks || {});
     }
@@ -422,7 +442,7 @@ export function ConnectionsHub({
   }, [activeGroup, activeProvider, resumo]);
 
   const copyText = async (text: string, label: string) => {
-    onToast((await copyToClipboard(text)) ? `${label} copiado` : 'Não foi possível copiar');
+    onToast((await copyToClipboard(text)) ? tr('{{item}} copiado', { item: label }) : tr('Não foi possível copiar'));
   };
 
   // --- Connection Actions ---
@@ -437,18 +457,18 @@ export function ConnectionsHub({
         body: JSON.stringify({ fields: fieldValues, activate: true }),
       });
       const out = await r.json();
-      if (!r.ok || !out.ok) throw new Error(out.error || 'Falha ao salvar.');
+      if (!r.ok || !out.ok) throw new Error(out.error || tr('Falha ao salvar.'));
       setResumo(out.resumo || {});
       setConfigOpen(false);
       await refreshBootstrap();
       onPadraoSalvo?.();
-      onToast(nivelEmpresa ? `${activeProvider.nome} agora é o padrão da empresa` : `${activeProvider.nome} salvo e ativado`);
+      onToast(nivelEmpresa ? tr('{{provedor}} agora é o padrão da empresa', { provedor: activeProvider.nome }) : tr('{{provedor}} salvo e ativado', { provedor: activeProvider.nome }));
       // Auto-test right after saving
-      const tr = await fetch(`/api/system/connections/${activeGroup.id}/${activeProvider.id}/test${nivelQ}`, { method: 'POST' });
-      const tout = await tr.json();
+      const rTeste = await fetch(`/api/system/connections/${activeGroup.id}/${activeProvider.id}/test${nivelQ}`, { method: 'POST' });
+      const tout = await rTeste.json();
       setTestResult({ ok: Boolean(tout.ok), text: tout.ok ? tout.message : tout.error });
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Falha ao salvar conexão.');
+      setError(err instanceof Error ? err.message : tr('Falha ao salvar conexão.'));
     } finally {
       setBusy(false);
     }
@@ -460,13 +480,13 @@ export function ConnectionsHub({
     try {
       const r = await fetch(`/api/system/connections/${activeGroup.id}/${activeProvider.id}/activate${nivelQ}`, { method: 'POST' });
       const out = await r.json();
-      if (!r.ok || !out.ok) throw new Error(out.error || 'Falha ao ativar.');
+      if (!r.ok || !out.ok) throw new Error(out.error || tr('Falha ao ativar.'));
       setResumo(out.resumo || {});
       await refreshBootstrap();
       onPadraoSalvo?.();
-      onToast(nivelEmpresa ? `${activeProvider.nome} agora é o padrão da empresa` : `${activeProvider.nome} agora está em uso`);
+      onToast(nivelEmpresa ? tr('{{provedor}} agora é o padrão da empresa', { provedor: activeProvider.nome }) : tr('{{provedor}} agora está em uso', { provedor: activeProvider.nome }));
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Falha ao ativar.');
+      setError(err instanceof Error ? err.message : tr('Falha ao ativar.'));
     } finally {
       setBusy(false);
     }
@@ -480,7 +500,7 @@ export function ConnectionsHub({
       const out = await r.json();
       setTestResult({ ok: Boolean(out.ok), text: out.ok ? out.message : out.error });
     } catch {
-      setTestResult({ ok: false, text: 'Erro de rede ao testar.' });
+      setTestResult({ ok: false, text: tr('Erro de rede ao testar.') });
     } finally {
       setBusy(false);
     }
@@ -496,15 +516,15 @@ export function ConnectionsHub({
     try {
       const r = await fetch(`/api/system/connections/${activeGroup.id}/${activeProvider.id}${nivelQ}`, { method: 'DELETE' });
       const out = await r.json();
-      if (!r.ok || !out.ok) throw new Error(out.error || 'Falha ao apagar.');
+      if (!r.ok || !out.ok) throw new Error(out.error || tr('Falha ao apagar.'));
       setResumo(out.resumo || {});
       setConfirmRemoveProvider(false);
       setConfigOpen(false);
       await refreshBootstrap();
       onPadraoSalvo?.();
-      onToast(`Chaves de ${activeProvider.nome} removidas`);
+      onToast(tr('Chaves de {{provedor}} removidas', { provedor: activeProvider.nome }));
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Falha ao remover.');
+      setError(err instanceof Error ? err.message : tr('Falha ao remover.'));
     } finally {
       setBusy(false);
     }
@@ -522,12 +542,12 @@ export function ConnectionsHub({
         body: JSON.stringify({ name: newKeyName.trim() }),
       });
       const out = await r.json();
-      if (!r.ok || !out.ok) throw new Error(out.error || 'Não foi possível criar a chave.');
+      if (!r.ok || !out.ok) throw new Error(out.error || tr('Não foi possível criar a chave.'));
       setCreatedKeyOnce(out.key);
       setNewKeyName('');
       await loadKeys();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Falha ao criar chave.');
+      setError(err instanceof Error ? err.message : tr('Falha ao criar chave.'));
     } finally {
       setBusy(false);
     }
@@ -543,7 +563,7 @@ export function ConnectionsHub({
       await fetch(`/api/system/keys/${id}/revoke`, { method: 'POST' });
       setConfirmRevokeId(null);
       await loadKeys();
-      onToast('Chave revogada');
+      onToast(tr('Chave revogada'));
     } finally {
       setBusy(false);
     }
@@ -561,15 +581,15 @@ export function ConnectionsHub({
         body: JSON.stringify(cfgDraft),
       });
       const out = await r.json();
-      if (!r.ok || !out.ok) throw new Error(out.error || 'Não foi possível salvar.');
+      if (!r.ok || !out.ok) throw new Error(out.error || tr('Não foi possível salvar.'));
       setSysConfig(out.config);
       setCfgDraft(out.config);
       setOpenConfigSection(null);
       await refreshBootstrap();
       emitZapFlowSync(['system']);
-      onToast('Configurações salvas');
+      onToast(tr('Configurações salvas'));
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Falha ao salvar.');
+      setError(err instanceof Error ? err.message : tr('Falha ao salvar.'));
     } finally {
       setBusy(false);
     }
@@ -578,11 +598,11 @@ export function ConnectionsHub({
   const handleAvatarFile = async (file: File) => {
     setError('');
     if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
-      setError('Formato inválido. Use PNG, JPEG ou WebP.');
+      setError(tr('Formato inválido. Use PNG, JPEG ou WebP.'));
       return;
     }
     if (file.size > 2 * 1024 * 1024) {
-      setError('Imagem muito grande. O limite máximo é 2 MB.');
+      setError(tr('Imagem muito grande. O limite máximo é 2 MB.'));
       return;
     }
     setAvatarBusy(true);
@@ -590,7 +610,7 @@ export function ConnectionsHub({
       const dataUrl = await new Promise<string>((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(String(reader.result || ''));
-        reader.onerror = () => reject(new Error('Falha ao ler arquivo de imagem.'));
+        reader.onerror = () => reject(new Error(tr('Falha ao ler arquivo de imagem.')));
         reader.readAsDataURL(file);
       });
       const r = await fetch('/api/system/profile/avatar', {
@@ -599,14 +619,14 @@ export function ConnectionsHub({
         body: JSON.stringify({ dataUrl }),
       });
       const out = await r.json();
-      if (!r.ok || !out.ok) throw new Error(out.error || 'Não foi possível atualizar a foto.');
+      if (!r.ok || !out.ok) throw new Error(out.error || tr('Não foi possível atualizar a foto.'));
       setSysConfig(out.config);
       setCfgDraft(out.config);
       await refreshBootstrap();
       emitZapFlowSync(['system']);
-      onToast('Foto de perfil atualizada');
+      onToast(tr('Foto de perfil atualizada'));
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Falha ao enviar foto.');
+      setError(err instanceof Error ? err.message : tr('Falha ao enviar foto.'));
     } finally {
       setAvatarBusy(false);
     }
@@ -618,14 +638,14 @@ export function ConnectionsHub({
     try {
       const r = await fetch('/api/system/profile/avatar', { method: 'DELETE' });
       const out = await r.json();
-      if (!r.ok || !out.ok) throw new Error(out.error || 'Não foi possível remover a foto.');
+      if (!r.ok || !out.ok) throw new Error(out.error || tr('Não foi possível remover a foto.'));
       setSysConfig(out.config);
       setCfgDraft(out.config);
       await refreshBootstrap();
       emitZapFlowSync(['system']);
-      onToast('Foto de perfil removida');
+      onToast(tr('Foto de perfil removida'));
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Falha ao remover foto.');
+      setError(err instanceof Error ? err.message : tr('Falha ao remover foto.'));
     } finally {
       setAvatarBusy(false);
     }
@@ -642,13 +662,13 @@ export function ConnectionsHub({
         body: JSON.stringify(newOp),
       });
       const out = await r.json();
-      if (!r.ok || !out.ok) throw new Error(out.error || 'Não foi possível adicionar.');
+      if (!r.ok || !out.ok) throw new Error(out.error || tr('Não foi possível adicionar.'));
       setSysConfig(out.config);
       setNewOp({ name: '', email: '', role: 'operador' });
       setNewOpDrawer(false);
-      onToast('Operador adicionado');
+      onToast(tr('Operador adicionado'));
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Falha ao adicionar.');
+      setError(err instanceof Error ? err.message : tr('Falha ao adicionar.'));
     } finally {
       setBusy(false);
     }
@@ -666,7 +686,7 @@ export function ConnectionsHub({
       if (out.ok) {
         setSysConfig(out.config);
         setConfirmRemoveOpId(null);
-        onToast('Operador removido');
+        onToast(tr('Operador removido'));
       }
     } finally {
       setBusy(false);
@@ -687,7 +707,7 @@ export function ConnectionsHub({
       const out = await r.json();
       if (out.ok) {
         setGuardrails(out.guardrails);
-        onToast(nextVal ? 'Trava ligada' : 'Trava desligada');
+        onToast(nextVal ? tr('Trava ligada') : tr('Trava desligada'));
       }
     } finally {
       setBusy(false);
@@ -707,7 +727,7 @@ export function ConnectionsHub({
       if (out.ok) {
         setGuardrails(out.guardrails);
         setEditingGuardId(null);
-        onToast('Trava atualizada');
+        onToast(tr('Trava atualizada'));
       }
     } finally {
       setBusy(false);
@@ -734,20 +754,20 @@ export function ConnectionsHub({
     try {
       const r = await fetch('/api/padroes/unidade/modo', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ grupo: activeGroup.id, modo }) });
       const out = await r.json();
-      if (!r.ok || !out.ok) throw new Error(out.error || 'Não deu para mudar.');
+      if (!r.ok || !out.ok) throw new Error(out.error || tr('Não deu para mudar.'));
       setHeranca(out);
       await loadConnections();
       await refreshBootstrap();
-      onToast(modo === 'herdar' ? `${activeGroup.nome}: esta unidade volta para o padrão da empresa` : `${activeGroup.nome}: esta unidade passa a usar a própria`);
+      onToast(modo === 'herdar' ? tr('{{grupo}}: esta unidade volta para o padrão da empresa', { grupo: activeGroup.nome }) : tr('{{grupo}}: esta unidade passa a usar a própria', { grupo: activeGroup.nome }));
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Não deu para mudar.');
+      setError(err instanceof Error ? err.message : tr('Não deu para mudar.'));
     } finally {
       setBusy(false);
     }
   };
   const linkCentral = heranca?.podeEmpresa && heranca.naCentral && (
     <button type="button" className="btn rdt-mini" onClick={abrirConexoesNaCentral}>
-      Padrão na Central
+      {tr('Padrão na Central')}
     </button>
   );
   const faixaHeranca =
@@ -757,26 +777,26 @@ export function ConnectionsHub({
         <span className="sys-heranca-txt">
           {herdando ? (
             <>
-              Esta unidade usa o padrão da empresa{heranca?.empresaNome ? ` ${heranca.empresaNome}` : ''}: <strong>{nomeDoProvedor(activeGroup.id, infoGrupo.padrao)}</strong>.
-              {infoGrupo.travado ? ' A empresa travou: todas as unidades usam este.' : ' Quem muda o padrão é a empresa.'}
+              {heranca?.empresaNome ? tr('Esta unidade usa o padrão da empresa {{empresa}}:', { empresa: nomePadrao(heranca.empresaNome) }) : tr('Esta unidade usa o padrão da empresa:')} <strong>{nomeDoProvedor(activeGroup.id, infoGrupo.padrao)}</strong>.
+              {' '}{infoGrupo.travado ? tr('A empresa travou: todas as unidades usam este.') : tr('Quem muda o padrão é a empresa.')}
             </>
           ) : infoGrupo.padrao ? (
             <>
-              Esta unidade usa a própria. O padrão da empresa é <strong>{nomeDoProvedor(activeGroup.id, infoGrupo.padrao)}</strong>.
+              {tr('Esta unidade usa a própria. O padrão da empresa é')} <strong>{nomeDoProvedor(activeGroup.id, infoGrupo.padrao)}</strong>.
             </>
           ) : (
-            <>A empresa ainda não tem padrão para {activeGroup.nome}. O que você configurar aqui vale só para esta unidade.</>
+            <>{tr('A empresa ainda não tem padrão para {{grupo}}. O que você configurar aqui vale só para esta unidade.', { grupo: activeGroup.nome })}</>
           )}
         </span>
         <span className="sys-heranca-acoes">
           {herdando && !infoGrupo.travado && (
             <button type="button" className="btn rdt-mini" disabled={busy} onClick={() => mudarModo('propria')}>
-              Usar uma própria
+              {tr('Usar uma própria')}
             </button>
           )}
           {!herdando && infoGrupo.padrao && (
             <button type="button" className="btn rdt-mini" disabled={busy} onClick={() => mudarModo('herdar')}>
-              Voltar ao padrão
+              {tr('Voltar ao padrão')}
             </button>
           )}
           {linkCentral}
@@ -789,39 +809,39 @@ export function ConnectionsHub({
     <div className={`miolo sys-hub ${nivelEmpresa ? 'sys-hub-empresa' : ''}`}>
       {!nivelEmpresa && (
       <div className="toolbar-linha sys-toolbar">
-        <div className="segmentado" role="tablist" aria-label="Módulos do sistema">
+        <div className="segmentado" role="tablist" aria-label={tr('Módulos do sistema')}>
           <button type="button" role="tab" aria-selected={subTab === 'provedores'} className={subTab === 'provedores' ? 'active' : ''} onClick={() => onSubTabChange('provedores')}>
-            Conexões
+            {tr('Conexões')}
           </button>
           <button type="button" role="tab" aria-selected={subTab === 'unidade'} className={subTab === 'unidade' ? 'active' : ''} onClick={() => onSubTabChange('unidade')}>
-            Esta unidade
+            {tr('Esta unidade')}
           </button>
           <button type="button" role="tab" aria-selected={subTab === 'chaves'} className={subTab === 'chaves' ? 'active' : ''} onClick={() => onSubTabChange('chaves')}>
-            API e chaves
+            {tr('API e chaves')}
           </button>
           <button type="button" role="tab" aria-selected={subTab === 'configuracoes'} className={subTab === 'configuracoes' ? 'active' : ''} onClick={() => onSubTabChange('configuracoes')}>
-            Conta e sistema
+            {tr('Conta e sistema')}
           </button>
           <button type="button" role="tab" aria-selected={subTab === 'regras'} className={subTab === 'regras' ? 'active' : ''} onClick={() => onSubTabChange('regras')}>
-            Regras de trabalho
+            {tr('Regras de trabalho')}
           </button>
           <button type="button" role="tab" aria-selected={subTab === 'construtor'} className={subTab === 'construtor' ? 'active' : ''} onClick={() => onSubTabChange('construtor')}>
-            Construtor
+            {tr('Construtor')}
           </button>
           <button type="button" role="tab" aria-selected={subTab === 'travas'} className={subTab === 'travas' ? 'active' : ''} onClick={() => onSubTabChange('travas')}>
-            Travas ({activeGuardCount})
+            {tr('Travas ({{n}})', { n: activeGuardCount })}
           </button>
           <button type="button" role="tab" aria-selected={subTab === 'tema'} className={subTab === 'tema' ? 'active' : ''} onClick={() => onSubTabChange('tema')}>
-            Tema
+            {tr('Tema')}
           </button>
         </div>
         <div className="sys-top-actions">
           <button type="button" className="btn" onClick={onOpenOnboarding}>
-            <Rocket size={15} /> Primeiros passos
+            <Rocket size={15} /> {tr('Primeiros passos')}
           </button>
           {subTab === 'chaves' && (
             <button type="button" className="btn btn-acao" onClick={() => { setCreatedKeyOnce(null); setNewKeyName(''); setNewKeyDrawer(true); setError(''); }}>
-              <Plus size={15} /> Nova chave
+              <Plus size={15} /> {tr('Nova chave')}
             </button>
           )}
         </div>
@@ -839,13 +859,13 @@ export function ConnectionsHub({
               <div className="bento-head">
                 <div>
                   <div className="bento-title">WhatsApp</div>
-                  <div className="bento-sub">{resumo.whatsapp?.ativo ? `Ativo: ${resumo.whatsapp.ativo}` : 'Aguardando conexão'}</div>
+                  <div className="bento-sub">{resumo.whatsapp?.ativo ? tr('Ativo: {{provedor}}', { provedor: resumo.whatsapp.ativo }) : tr('Aguardando conexão')}</div>
                 </div>
                 <span className="bento-arrow"><ArrowUpRight size={15} /></span>
               </div>
               <div className="bento-big">{data.whatsapp.status === 'connected' ? 'Online' : 'Offline'}</div>
               <div className="bento-meta-row">
-                <span className="bento-meta-k">Canal principal</span>
+                <span className="bento-meta-k">{tr('Canal principal')}</span>
                 <div className={`bento-switch ${data.whatsapp.status === 'connected' || Boolean(resumo.whatsapp?.ativo) ? 'on' : ''}`}>
                   <span className="bento-switch-knob" />
                 </div>
@@ -855,23 +875,23 @@ export function ConnectionsHub({
             <article className="bento-card bento-dark-accent sys-bento-click" onClick={() => { setSelectedGroupId('voz'); setSelectedProviderId(resumo.voz?.ativo || 'builtin'); }}>
               <div className="bento-head">
                 <div>
-                  <div className="bento-title">Voz & Áudio</div>
-                  <div className="bento-sub">{resumo.voz?.ativo === 'builtin' || !resumo.voz?.ativo ? 'Neural PT-BR grátis' : resumo.voz.ativo}</div>
+                  <div className="bento-title">{tr('Voz & Áudio')}</div>
+                  <div className="bento-sub">{resumo.voz?.ativo === 'builtin' || !resumo.voz?.ativo ? tr('Neural PT-BR grátis') : resumo.voz.ativo}</div>
                 </div>
-                <span className="selo selo-ok">Pronto</span>
+                <span className="selo selo-ok">{tr('Pronto')}</span>
               </div>
               <AudioWave color="var(--pastel-lilas)" />
               <div className="bento-meta-row">
-                <span className="bento-meta-k">Transcrição</span>
-                <span className="bento-meta-v">{resumo.transcricao?.ativo || 'opcional'}</span>
+                <span className="bento-meta-k">{tr('Transcrição')}</span>
+                <span className="bento-meta-v">{resumo.transcricao?.ativo || tr('opcional')}</span>
               </div>
             </article>
 
             <article className="bento-card sys-bento-click" onClick={() => { setSelectedGroupId('ia'); setSelectedProviderId(resumo.ia?.ativo || 'anthropic'); }}>
               <div className="bento-head">
                 <div>
-                  <div className="bento-title">IA (BYOK)</div>
-                  <div className="bento-sub">{data.aiConfig.model || '7 provedores'}</div>
+                  <div className="bento-title">{tr('IA (BYOK)')}</div>
+                  <div className="bento-sub">{data.aiConfig.model || tr('7 provedores')}</div>
                 </div>
                 <span className="bento-arrow"><ArrowUpRight size={15} /></span>
               </div>
@@ -880,16 +900,16 @@ export function ConnectionsHub({
                 <RingGauge percent={resumo.ia?.ativo ? 100 : 0} label={resumo.ia?.ativo ? 'ON' : 'OFF'} color={resumo.ia?.ativo ? 'var(--ok)' : 'var(--alerta)'} />
               </div>
               <div className="bento-meta-row">
-                <span className="bento-meta-k">Cifra local</span>
-                <span className="bento-meta-v">AES-256</span>
+                <span className="bento-meta-k">{tr('Cifra local')}</span>
+                <span className="bento-meta-v">AES-256</span>{/* i18n-ignore */}
               </div>
             </article>
 
             <article className="bento-card bento-lime-accent sys-bento-click" onClick={onOpenOnboarding}>
               <div className="bento-head">
                 <div>
-                  <div className="bento-title">Prontidão</div>
-                  <div className="bento-sub">Assistente guiado</div>
+                  <div className="bento-title">{tr('Prontidão')}</div>
+                  <div className="bento-sub">{tr('Assistente guiado')}</div>
                 </div>
                 <span className="bento-arrow"><Rocket size={15} /></span>
               </div>
@@ -899,7 +919,7 @@ export function ConnectionsHub({
           </div>
           )}
 
-          <nav className="sys-group-grid" aria-label="Grupos de conexão">
+          <nav className="sys-group-grid" aria-label={tr('Grupos de conexão')}>
             {groups.map((g) => {
               const sel = g.id === activeGroup.id;
               const activeId = resumo[g.id]?.ativo;
@@ -920,8 +940,8 @@ export function ConnectionsHub({
                     <strong>{g.nome}</strong>
                     <span className="sys-group-status">
                       <span className={`sys-dot ${activeId ? 'on' : 'off'}`} />
-                      {activeName && herdaDaEmpresa(g.id) && <span title="Padrão da empresa" aria-label="padrão da empresa" style={{ display: 'inline-flex' }}><Building2 size={11} /></span>}
-                      <span>{activeName || 'não ligado'}</span>
+                      {activeName && herdaDaEmpresa(g.id) && <span title={tr('Padrão da empresa')} aria-label={tr('padrão da empresa')} style={{ display: 'inline-flex' }}><Building2 size={11} /></span>}
+                      <span>{activeName || tr('não ligado')}</span>
                     </span>
                   </span>
                 </button>
@@ -953,11 +973,11 @@ export function ConnectionsHub({
                     <span className="sys-provider-top">
                       <span className="sys-brand-tile">{PROVIDER_MONOGRAM[p.id] || p.id.slice(0, 2).toUpperCase()}</span>
                       <span style={{ display: 'inline-flex', gap: 5, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-                        {p.oficial && <span className="selo selo-ok">Oficial</span>}
+                        {p.oficial && <span className="selo selo-ok">{tr('Oficial')}</span>}
                         {emUso ? (
-                          <span className="selo selo-ok"><Check size={12} /> em uso</span>
+                          <span className="selo selo-ok"><Check size={12} /> {tr('em uso')}</span>
                         ) : temSalvo ? (
-                          <span className="selo">salvo</span>
+                          <span className="selo">{tr('salvo')}</span>
                         ) : null}
                       </span>
                     </span>
@@ -975,9 +995,9 @@ export function ConnectionsHub({
             <section className="sys-api-health-box">
               <div className="sys-api-health-head">
                 <div>
-                  <strong>Catálogo de APIs públicas ({apiHealth.total})</strong>
+                  <strong>{tr('Catálogo de APIs públicas ({{total}})', { total: apiHealth.total })}</strong>
                   <small>
-                    {apiHealth.verified} verificadas com dados reais · {apiHealth.attentionCount} em atenção externa (instabilidade/rate limit de terceiros)
+                    {tr('{{verificadas}} verificadas com dados reais · {{atencao}} em atenção externa (instabilidade/rate limit de terceiros)', { verificadas: apiHealth.verified, atencao: apiHealth.attentionCount })}
                   </small>
                 </div>
                 <span className="selo selo-ok mono">
@@ -989,12 +1009,12 @@ export function ConnectionsHub({
                   {apiHealth.attentionItems.map((it) => {
                     const statusPt =
                       it.healthStatus === 'rate_limited'
-                        ? 'limite externo'
+                        ? tr('limite externo')
                         : it.healthStatus === 'timeout'
-                          ? 'tempo limite'
+                          ? tr('tempo limite')
                           : it.healthStatus === 'requires_auth'
-                            ? 'exige credencial'
-                            : 'instável externo';
+                            ? tr('exige credencial')
+                            : tr('instável externo');
                     return (
                     <li key={it.id}>
                       <strong>{it.name}</strong>
@@ -1015,29 +1035,29 @@ export function ConnectionsHub({
                 <div className="sys-detail-title-row">
                   <h3>{activeProvider.nome}</h3>
                   {isCurrentActive ? (
-                    <span className="selo selo-ok">ligado</span>
+                    <span className="selo selo-ok">{tr('ligado')}</span>
                   ) : savedCurrent ? (
-                    <span className="selo">salvo, não está em uso</span>
+                    <span className="selo">{tr('salvo, não está em uso')}</span>
                   ) : (
-                    <span className="selo selo-alerta">não configurado</span>
+                    <span className="selo selo-alerta">{tr('não configurado')}</span>
                   )}
                 </div>
                 <p>{activeProvider.resumo}</p>
                 {activeProvider.ondePegar && (
                   <a href={activeProvider.ondePegar.link} target="_blank" rel="noreferrer" className="sys-ext-link">
-                    Onde pegar: {activeProvider.ondePegar.texto} <ExternalLink size={12} />
+                    {tr('Onde pegar: {{onde}}', { onde: activeProvider.ondePegar.texto })} <ExternalLink size={12} />
                   </a>
                 )}
               </div>
               <div className="sys-detail-actions">
                 {savedCurrent && !isCurrentActive && (
                   <button type="button" className="btn btn-acao" disabled={busy} onClick={activateProvider}>
-                    Usar este
+                    {tr('Usar este')}
                   </button>
                 )}
                 {(savedCurrent || activeProvider.nativo) && (
                   <button type="button" className="btn" disabled={busy} onClick={testProvider}>
-                    Testar
+                    {tr('Testar')}
                   </button>
                 )}
               </div>
@@ -1055,22 +1075,22 @@ export function ConnectionsHub({
               <div className="sys-native-box">
                 <div className="sys-native-row">
                   <div>
-                    <strong>URL do webhook ({activeProvider.nome})</strong>
+                    <strong>{tr('URL do webhook ({{provedor}})', { provedor: activeProvider.nome })}</strong>
                     <p>
                       {activeProvider.id === 'meta'
-                        ? 'Cadastre esta URL no Meta for Developers (WhatsApp → Configuração → Webhook) usando o mesmo Verify Token abaixo.'
-                        : 'Cadastre esta URL como webhook de mensagens recebidas no seu gateway.'}{' '}
-                      Ela tem um token secreto: não publique.
+                        ? tr('Cadastre esta URL no Meta for Developers (WhatsApp → Configuração → Webhook) usando o mesmo Verify Token abaixo.')
+                        : tr('Cadastre esta URL como webhook de mensagens recebidas no seu gateway.')}{' '}
+                      {tr('Ela tem um token secreto: não publique.')}
                     </p>
-                    <p className="mono" style={{ marginTop: 4, wordBreak: 'break-all' }}>{webhookUrl || 'Carregando…'}</p>
+                    <p className="mono" style={{ marginTop: 4, wordBreak: 'break-all' }}>{webhookUrl || tr('Carregando…')}</p>
                   </div>
                   <button
                     type="button"
                     className="btn"
                     disabled={!webhookUrl}
-                    onClick={() => copyText(webhookUrl, 'URL do webhook')}
+                    onClick={() => copyText(webhookUrl, tr('URL do webhook'))}
                   >
-                    <Copy size={14} /> Copiar Webhook
+                    <Copy size={14} /> {tr('Copiar Webhook')}
                   </button>
                 </div>
               </div>
@@ -1082,17 +1102,17 @@ export function ConnectionsHub({
                 <div className="onb-wa-warn" role="note">
                   <AlertTriangle size={18} />
                   <div>
-                    <strong>Baileys não é oficial.</strong>
+                    <strong>{tr('Baileys não é oficial.')}</strong>
                     <p>
-                      Imita o WhatsApp Web, sem aval da Meta. Disparo em massa ou muita automática para quem não te conhece pode
-                      <strong> bloquear o número</strong>. Para CRM em produção, use a <strong>Meta Cloud API (oficial)</strong>.
+                      {tr('Imita o WhatsApp Web, sem aval da Meta. Disparo em massa ou muita automática para quem não te conhece pode')}
+                      <strong> {tr('bloquear o número')}</strong>. {tr('Para CRM em produção, use a')} <strong>{tr('Meta Cloud API (oficial)')}</strong>.
                     </p>
                   </div>
                 </div>
                 <div className="sys-native-row">
                   <div>
-                    <strong>Status do Baileys local</strong>
-                    <p>{data.whatsapp.connectedUser ? `Conectado como ${data.whatsapp.connectedUser.name}` : `Estado atual: ${data.whatsapp.status}`}</p>
+                    <strong>{tr('Status do Baileys local')}</strong>
+                    <p>{data.whatsapp.connectedUser ? tr('Conectado como {{nome}}', { nome: data.whatsapp.connectedUser.name }) : tr('Estado atual: {{estado}}', { estado: data.whatsapp.status })}</p>
                   </div>
                   <div className="sys-detail-actions">
                     <button
@@ -1102,10 +1122,10 @@ export function ConnectionsHub({
                         await fetch('/api/whatsapp/connect', { method: 'POST' });
                         await refreshBootstrap();
                         await loadConnections();
-                        onToast('Gerando QR Code do WhatsApp…');
+                        onToast(tr('Gerando QR Code do WhatsApp…'));
                       }}
                     >
-                      <QrCode size={15} /> Gerar QR Code
+                      <QrCode size={15} /> {tr('Gerar QR Code')}
                     </button>
                     <button
                       type="button"
@@ -1118,17 +1138,17 @@ export function ConnectionsHub({
                         });
                         await refreshBootstrap();
                         await loadConnections();
-                        onToast('Sessão WhatsApp encerrada');
+                        onToast(tr('Sessão WhatsApp encerrada'));
                       }}
                     >
-                      Desconectar
+                      {tr('Desconectar')}
                     </button>
                   </div>
                 </div>
                 {data.whatsapp.qrDataUrl && (
                   <div className="sys-qr-wrap">
-                    <img src={data.whatsapp.qrDataUrl} alt="QR Code para parear o WhatsApp" width={200} height={200} />
-                    <span>Escaneie no WhatsApp em Aparelhos conectados</span>
+                    <img src={data.whatsapp.qrDataUrl} alt={tr('QR Code para parear o WhatsApp')} width={200} height={200} />
+                    <span>{tr('Escaneie no WhatsApp em Aparelhos conectados')}</span>
                   </div>
                 )}
                 {data.whatsapp.lastError && <p className="proposal-error">{data.whatsapp.lastError}</p>}
@@ -1149,12 +1169,12 @@ export function ConnectionsHub({
               <div className="sys-native-box">
                 <div className="sys-native-row">
                   <div>
-                    <strong>Token MCP ({data.mcp.toolsCount} ferramentas expostas)</strong>
+                    <strong>{tr('Token MCP ({{n}} ferramentas expostas)', { n: data.mcp.toolsCount })}</strong>
                     <p className="mono">{data.mcp.token}</p>
                   </div>
                   <div className="sys-detail-actions">
-                    <button type="button" className="btn" onClick={() => copyText(data.mcp.token, 'Token MCP')}>
-                      <Copy size={14} /> Copiar token
+                    <button type="button" className="btn" onClick={() => copyText(data.mcp.token, tr('Token MCP'))}>
+                      <Copy size={14} /> {tr('Copiar token')}
                     </button>
                     <button
                       type="button"
@@ -1162,10 +1182,10 @@ export function ConnectionsHub({
                       onClick={async () => {
                         await fetch('/api/mcp/rotate-token', { method: 'POST' });
                         await refreshBootstrap();
-                        onToast('Token MCP rotacionado');
+                        onToast(tr('Token MCP rotacionado'));
                       }}
                     >
-                      <RefreshCw size={14} /> Rotacionar
+                      <RefreshCw size={14} /> {tr('Rotacionar')}
                     </button>
                   </div>
                 </div>
@@ -1189,10 +1209,10 @@ export function ConnectionsHub({
 
             {webhooks[activeProvider.id] && (
               <div className="sys-webhook-bar">
-                <span>Webhook</span>
+                <span>{tr('Webhook')}</span>
                 <code className="mono">{webhooks[activeProvider.id][0]}</code>
-                <button type="button" className="btn" onClick={() => copyText(webhooks[activeProvider.id][0], 'Webhook')}>
-                  <Copy size={13} /> Copiar
+                <button type="button" className="btn" onClick={() => copyText(webhooks[activeProvider.id][0], tr('Webhook'))}>
+                  <Copy size={13} /> {tr('Copiar')}
                 </button>
               </div>
             )}
@@ -1205,16 +1225,16 @@ export function ConnectionsHub({
                 <span className="sys-expand-left">
                   <span className="sys-icon-chip sm"><Lock size={15} /></span>
                   <span>
-                    <strong>{savedCurrent ? 'Trocar as chaves' : `Configurar ${activeProvider.nome}`}</strong>
+                    <strong>{savedCurrent ? tr('Trocar as chaves') : tr('Configurar {{provedor}}', { provedor: activeProvider.nome })}</strong>
                     <small>
                       {savedCurrent
-                        ? `${activeProvider.campos.filter((c) => savedCurrent[c.id]?.preenchido).length} de ${activeProvider.campos.length} campos preenchidos · cifrados no banco`
-                        : `${activeProvider.campos.filter((c) => !c.opcional).length} campo(s) obrigatório(s)`}
+                        ? tr('{{preenchidos}} de {{total}} campos preenchidos · cifrados no banco', { preenchidos: activeProvider.campos.filter((c) => savedCurrent[c.id]?.preenchido).length, total: activeProvider.campos.length })
+                        : tr('{{n}} campo(s) obrigatório(s)', { n: activeProvider.campos.filter((c) => !c.opcional).length })}
                     </small>
                   </span>
                 </span>
                 <span className="sys-expand-right">
-                  <span>{configOpen ? 'Fechar' : savedCurrent ? 'Editar' : 'Configurar'}</span>
+                  <span>{configOpen ? tr('Fechar') : savedCurrent ? tr('Editar') : tr('Configurar')}</span>
                   <ChevronRight size={16} className="sys-chev" />
                 </span>
               </button>
@@ -1237,7 +1257,7 @@ export function ConnectionsHub({
                           <label key={c.id} className="sys-field">
                             <span>
                               {c.rotulo}
-                              {c.opcional && <small> · opcional</small>}
+                              {c.opcional && <small> · {tr('opcional')}</small>}
                             </span>
                             <input
                               type={c.secreto ? 'password' : c.tipo === 'url' ? 'url' : 'text'}
@@ -1257,7 +1277,7 @@ export function ConnectionsHub({
                             {(c.dica || (c.secreto && savedCurrent?.[c.id]?.preenchido)) && (
                               <small>
                                 {c.secreto && savedCurrent?.[c.id]?.preenchido
-                                  ? `Guardado (${savedCurrent[c.id].mostra}). Deixe vazio para manter.`
+                                  ? tr('Guardado ({{valor}}). Deixe vazio para manter.', { valor: savedCurrent[c.id].mostra })
                                   : c.dica}
                               </small>
                             )}
@@ -1267,11 +1287,11 @@ export function ConnectionsHub({
                     </div>
                     <div className="sys-form-foot">
                       <button type="submit" className="btn btn-acao" disabled={busy}>
-                        {busy ? 'Salvando…' : isCurrentActive ? 'Salvar e testar' : 'Salvar, ligar e testar'}
+                        {busy ? tr('Salvando…') : isCurrentActive ? tr('Salvar e testar') : tr('Salvar, ligar e testar')}
                       </button>
                       {savedCurrent && (
                         <button type="button" className={`btn ${confirmRemoveProvider ? 'btn-perigo' : ''}`} disabled={busy} onClick={removeProvider}>
-                          <Trash2 size={14} /> {confirmRemoveProvider ? 'Confirmar exclusão' : 'Apagar chaves'}
+                          <Trash2 size={14} /> {confirmRemoveProvider ? tr('Confirmar exclusão') : tr('Apagar chaves')}
                         </button>
                       )}
                     </div>
@@ -1292,16 +1312,16 @@ export function ConnectionsHub({
             <article className="bento-card">
               <div className="bento-head">
                 <div>
-                  <div className="bento-title">Chaves ativas</div>
-                  <div className="bento-sub">Autenticação Bearer</div>
+                  <div className="bento-title">{tr('Chaves ativas')}</div>
+                  <div className="bento-sub">{tr('Autenticação Bearer')}</div>
                 </div>
-                <span className="bento-arrow" onClick={() => { setCreatedKeyOnce(null); setNewKeyName(''); setNewKeyDrawer(true); setError(''); }} title="Criar chave">
+                <span className="bento-arrow" onClick={() => { setCreatedKeyOnce(null); setNewKeyName(''); setNewKeyDrawer(true); setError(''); }} title={tr('Criar chave')}>
                   <Plus size={15} />
                 </span>
               </div>
               <div className="bento-big">{activeKeysCount}</div>
               <div className="bento-meta-row">
-                <span className="bento-meta-k">Total emitidas</span>
+                <span className="bento-meta-k">{tr('Total emitidas')}</span>
                 <span className="bento-meta-v">{keys.length}</span>
               </div>
             </article>
@@ -1309,8 +1329,8 @@ export function ConnectionsHub({
             <article className="bento-card">
               <div className="bento-head">
                 <div>
-                  <div className="bento-title">Rotas da API v1</div>
-                  <div className="bento-sub">{apiAreas.length} módulos do CRM</div>
+                  <div className="bento-title">{tr('Rotas da API v1')}</div>
+                  <div className="bento-sub">{tr('{{n}} módulos do CRM', { n: apiAreas.length })}</div>
                 </div>
                 <span className="selo selo-ok">Online</span>
               </div>
@@ -1321,16 +1341,16 @@ export function ConnectionsHub({
             <article className="bento-card bento-dark-accent">
               <div className="bento-head">
                 <div>
-                  <div className="bento-title">Especificação OpenAPI</div>
-                  <div className="bento-sub">Pronta para agentes e SDKs</div>
+                  <div className="bento-title">{tr('Especificação OpenAPI')}</div>
+                  <div className="bento-sub">{tr('Pronta para agentes e SDKs')}</div>
                 </div>
-                <a href="/api/v1/openapi.json" target="_blank" rel="noreferrer" className="bento-arrow" title="Abrir OpenAPI JSON">
+                <a href="/api/v1/openapi.json" target="_blank" rel="noreferrer" className="bento-arrow" title={tr('Abrir OpenAPI JSON')}>
                   <ArrowUpRight size={15} />
                 </a>
               </div>
               <div className="bento-big">v3.1</div>
               <div className="bento-meta-row">
-                <span className="bento-meta-k">Endpoint mapa</span>
+                <span className="bento-meta-k">{tr('Endpoint mapa')}</span>
                 <span className="bento-meta-v">/api/v1</span>
               </div>
             </article>
@@ -1338,7 +1358,7 @@ export function ConnectionsHub({
 
           <div className="sys-keys-grid">
             <section className="sys-col">
-              <h3 className="sys-col-title">Chaves</h3>
+              <h3 className="sys-col-title">{tr('Chaves')}</h3>
               {keys.length > 0 ? (
                 <ul className="sys-list">
                   {keys.map((k) => (
@@ -1350,22 +1370,22 @@ export function ConnectionsHub({
                       </div>
                       {k.active ? (
                         <button type="button" className={`btn ${confirmRevokeId === k.id ? 'btn-perigo' : ''}`} disabled={busy} onClick={() => revokeKey(k.id)}>
-                          {confirmRevokeId === k.id ? 'Confirmar' : 'Revogar'}
+                          {confirmRevokeId === k.id ? tr('Confirmar') : tr('Revogar')}
                         </button>
                       ) : (
-                        <span className="selo">revogada</span>
+                        <span className="selo">{tr('revogada')}</span>
                       )}
                     </li>
                   ))}
                 </ul>
               ) : (
                 <div className="sys-empty-card">
-                  <strong>Nenhum agente conectado</strong>
-                  <p>Crie uma chave para Claude Code, Codex, n8n ou qualquer automação externa operar o ZapFlow.</p>
+                  <strong>{tr('Nenhum agente conectado')}</strong>
+                  <p>{tr('Crie uma chave para Claude Code, Codex, n8n ou qualquer automação externa operar o ZapFlow.')}</p>
                 </div>
               )}
 
-              <h3 className="sys-col-title spaced">O que a API alcança (clique para inspecionar)</h3>
+              <h3 className="sys-col-title spaced">{tr('O que a API alcança (clique para inspecionar)')}</h3>
               <ul className="sys-areas-grid">
                 {apiAreas.map((area) => {
                   const sel = selectedApiArea === area;
@@ -1376,8 +1396,8 @@ export function ConnectionsHub({
                         className={`sys-area-chip ${sel ? 'active' : ''}`}
                         onClick={() => setSelectedApiArea(sel ? null : area)}
                       >
-                        <strong>{area}</strong>
-                        <span className="mono">{apiRoutes.filter((r) => r.area === area).length} rotas</span>
+                        <strong>{tr(area)}</strong>
+                        <span className="mono">{tr('{{n}} rotas', { n: apiRoutes.filter((r) => r.area === area).length })}</span>
                       </button>
                     </li>
                   );
@@ -1389,7 +1409,7 @@ export function ConnectionsHub({
                     <li key={`${r.method}-${r.path}`}>
                       <span className={`sys-method ${r.method.toLowerCase()}`}>{r.method}</span>
                       <code className="mono">{r.path}</code>
-                      <span>{r.summary}</span>
+                      <span>{tr(r.summary)}</span>
                     </li>
                   ))}
                 </ul>
@@ -1400,9 +1420,9 @@ export function ConnectionsHub({
               <div className="sys-terminal">
                 <div className="sys-terminal-head">
                   <span className="sys-terminal-dots" aria-hidden><i /><i /><i /></span>
-                  <span>para colar no seu agente</span>
-                  <button type="button" className="sys-terminal-copy" onClick={() => copyText(agentPrompt, 'Prompt do agente')}>
-                    <Copy size={12} /> Copiar
+                  <span>{tr('para colar no seu agente')}</span>
+                  <button type="button" className="sys-terminal-copy" onClick={() => copyText(agentPrompt, tr('Prompt do agente'))}>
+                    <Copy size={12} /> {tr('Copiar')}
                   </button>
                 </div>
                 <pre className="mono">{agentPrompt}</pre>
@@ -1410,21 +1430,21 @@ export function ConnectionsHub({
 
               <div className="sys-terminal">
                 <div className="sys-terminal-head">
-                  <span>primeira chamada</span>
+                  <span>{tr('primeira chamada')}</span>
                   <button
                     type="button"
                     className="sys-terminal-copy"
-                    onClick={() => copyText(`curl ${apiBase}/api/v1 -H "Authorization: Bearer zf_..."`, 'Comando curl')}
+                    onClick={() => copyText(`curl ${apiBase}/api/v1 -H "Authorization: Bearer zf_..."`, tr('Comando curl'))}
                   >
-                    <Copy size={12} /> Copiar
+                    <Copy size={12} /> {tr('Copiar')}
                   </button>
                 </div>
                 <pre className="mono">{`curl ${apiBase}/api/v1 \\\n  -H "Authorization: Bearer zf_..."`}</pre>
               </div>
 
               <p className="sys-doc-note">
-                Mapa completo da API em <a href="/api/v1" target="_blank" rel="noreferrer" className="mono">/api/v1</a> e especificação OpenAPI em{' '}
-                <a href="/api/v1/openapi.json" target="_blank" rel="noreferrer" className="mono">/api/v1/openapi.json</a>.
+                {tr('Mapa completo da API em')} <a href="/api/v1" target="_blank" rel="noreferrer" className="mono">/api/v1</a> {tr('e especificação OpenAPI em')}{' '}
+                <a href="/api/v1/openapi.json" target="_blank" rel="noreferrer" className="mono">/api/v1/openapi.json</a>.{/* i18n-ignore */}
               </p>
             </section>
           </div>
@@ -1475,7 +1495,7 @@ export function ConnectionsHub({
                 disabled={avatarBusy}
                 onClick={() => avatarInputRef.current?.click()}
               >
-                <Camera size={14} /> {avatarBusy ? 'Enviando…' : sysConfig.operatorAvatar ? 'Alterar foto' : 'Adicionar foto'}
+                <Camera size={14} /> {avatarBusy ? tr('Enviando…') : sysConfig.operatorAvatar ? tr('Alterar foto') : tr('Adicionar foto')}
               </button>
               {sysConfig.operatorAvatar && (
                 <button
@@ -1484,26 +1504,26 @@ export function ConnectionsHub({
                   disabled={avatarBusy}
                   onClick={handleRemoveAvatar}
                 >
-                  <Trash2 size={14} /> Remover foto
+                  <Trash2 size={14} /> {tr('Remover foto')}
                 </button>
               )}
             </div>
           </section>
 
-          <h4 className="sys-label-caps">Você</h4>
+          <h4 className="sys-label-caps">{tr('Você')}</h4>
           <section className={`sys-expand ${openConfigSection === 'profile' ? 'open' : ''}`}>
             <button type="button" className="sys-expand-head" onClick={() => setOpenConfigSection((v) => (v === 'profile' ? null : 'profile'))}>
               <span className="sys-expand-left">
                 <span className="sys-icon-chip sm"><User size={15} /></span>
                 <span>
-                  <strong>Perfil pessoal e profissional</strong>
+                  <strong>{tr('Perfil pessoal e profissional')}</strong>
                   <small>
-                    {sysConfig.operatorName} · {sysConfig.operatorRole || 'Responsável'} · {sysConfig.operatorEmail}
+                    {sysConfig.operatorName} · {sysConfig.operatorRole || tr('Responsável')} · {sysConfig.operatorEmail}
                   </small>
                 </span>
               </span>
               <span className="sys-expand-right">
-                <span>{openConfigSection === 'profile' ? 'Fechar' : 'Editar'}</span>
+                <span>{openConfigSection === 'profile' ? tr('Fechar') : tr('Editar')}</span>
                 <ChevronRight size={16} className="sys-chev" />
               </span>
             </button>
@@ -1512,46 +1532,46 @@ export function ConnectionsHub({
                 <form onSubmit={saveConfig} className="sys-form">
                   <div className="sys-form-grid">
                     <label className="sys-field">
-                      <span>Nome</span>
+                      <span>{tr('Nome')}</span>
                       <input value={cfgDraft.operatorName || ''} onChange={(e) => setCfgDraft((p) => ({ ...p, operatorName: e.target.value }))} />
                     </label>
                     <label className="sys-field">
-                      <span>E-mail de acesso</span>
+                      <span>{tr('E-mail de acesso')}</span>
                       <input type="email" value={cfgDraft.operatorEmail || ''} onChange={(e) => setCfgDraft((p) => ({ ...p, operatorEmail: e.target.value }))} />
                     </label>
                     <label className="sys-field">
-                      <span>Cargo ou função</span>
-                      <input placeholder="Ex.: Fundador, Gestor Comercial" value={cfgDraft.operatorRole || ''} onChange={(e) => setCfgDraft((p) => ({ ...p, operatorRole: e.target.value }))} />
+                      <span>{tr('Cargo ou função')}</span>
+                      <input placeholder={tr('Ex.: Fundador, Gestor Comercial')} value={cfgDraft.operatorRole || ''} onChange={(e) => setCfgDraft((p) => ({ ...p, operatorRole: e.target.value }))} />
                     </label>
                     <label className="sys-field">
-                      <span>Telefone / WhatsApp</span>
-                      <input placeholder="Ex.: +55 11 99999-0000" value={cfgDraft.operatorPhone || ''} onChange={(e) => setCfgDraft((p) => ({ ...p, operatorPhone: e.target.value }))} />
+                      <span>{tr('Telefone / WhatsApp')}</span>
+                      <input placeholder={tr('Ex.: +55 11 99999-0000')} value={cfgDraft.operatorPhone || ''} onChange={(e) => setCfgDraft((p) => ({ ...p, operatorPhone: e.target.value }))} />
                     </label>
                   </div>
                   <label className="sys-field" style={{ marginTop: 10 }}>
-                    <span>Resumo profissional / assinatura curta</span>
-                    <input placeholder="Ex.: Operação comercial e atendimento consultivo" maxLength={240} value={cfgDraft.operatorBio || ''} onChange={(e) => setCfgDraft((p) => ({ ...p, operatorBio: e.target.value }))} />
+                    <span>{tr('Resumo profissional / assinatura curta')}</span>
+                    <input placeholder={tr('Ex.: Operação comercial e atendimento consultivo')} maxLength={240} value={cfgDraft.operatorBio || ''} onChange={(e) => setCfgDraft((p) => ({ ...p, operatorBio: e.target.value }))} />
                   </label>
                   <div className="sys-form-foot">
-                    <button type="submit" className="btn btn-acao" disabled={busy}>Salvar perfil</button>
+                    <button type="submit" className="btn btn-acao" disabled={busy}>{tr('Salvar perfil')}</button>
                   </div>
                 </form>
               </div>
             )}
           </section>
 
-          <h4 className="sys-label-caps">Sistema</h4>
+          <h4 className="sys-label-caps">{tr('Sistema')}</h4>
           <section className={`sys-expand ${openConfigSection === 'system' ? 'open' : ''}`}>
             <button type="button" className="sys-expand-head" onClick={() => setOpenConfigSection((v) => (v === 'system' ? null : 'system'))}>
               <span className="sys-expand-left">
                 <span className="sys-icon-chip sm"><Sparkles size={15} /></span>
                 <span>
-                  <strong>Nome, endereço e propostas</strong>
-                  <small>{sysConfig.systemName} · {sysConfig.appUrl || 'endereço local automático'} · propostas válidas por {sysConfig.proposalValidityDays} dias</small>
+                  <strong>{tr('Nome, endereço e propostas')}</strong>
+                  <small>{sysConfig.systemName} · {sysConfig.appUrl || tr('endereço local automático')} · {tr('propostas válidas por {{dias}} dias', { dias: sysConfig.proposalValidityDays })}</small>
                 </span>
               </span>
               <span className="sys-expand-right">
-                <span>{openConfigSection === 'system' ? 'Fechar' : 'Editar'}</span>
+                <span>{openConfigSection === 'system' ? tr('Fechar') : tr('Editar')}</span>
                 <ChevronRight size={16} className="sys-chev" />
               </span>
             </button>
@@ -1560,24 +1580,24 @@ export function ConnectionsHub({
                 <form onSubmit={saveConfig} className="sys-form">
                   <div className="sys-form-grid">
                     <label className="sys-field">
-                      <span>Nome do sistema</span>
+                      <span>{tr('Nome do sistema')}</span>
                       <input value={cfgDraft.systemName || ''} onChange={(e) => setCfgDraft((p) => ({ ...p, systemName: e.target.value }))} />
                     </label>
                     <label className="sys-field">
-                      <span>Endereço público (webhooks e links)</span>
-                      <input className="mono" placeholder="https://crm.seudominio.com" value={cfgDraft.appUrl || ''} onChange={(e) => setCfgDraft((p) => ({ ...p, appUrl: e.target.value }))} />
+                      <span>{tr('Endereço público (webhooks e links)')}</span>
+                      <input className="mono" placeholder={tr('https://crm.seudominio.com')} value={cfgDraft.appUrl || ''} onChange={(e) => setCfgDraft((p) => ({ ...p, appUrl: e.target.value }))} />
                     </label>
                     <label className="sys-field">
-                      <span>Validade padrão de propostas (dias)</span>
+                      <span>{tr('Validade padrão de propostas (dias)')}</span>
                       <input type="number" min={1} max={365} className="mono" value={cfgDraft.proposalValidityDays ?? 7} onChange={(e) => setCfgDraft((p) => ({ ...p, proposalValidityDays: Number(e.target.value) }))} />
                     </label>
                     <label className="sys-field">
-                      <span>Nicho padrão</span>
+                      <span>{tr('Nicho padrão')}</span>
                       <input value={cfgDraft.defaultNiche || 'geral'} onChange={(e) => setCfgDraft((p) => ({ ...p, defaultNiche: e.target.value }))} />
                     </label>
                   </div>
                   <div className="sys-form-foot">
-                    <button type="submit" className="btn btn-acao" disabled={busy}>Salvar</button>
+                    <button type="submit" className="btn btn-acao" disabled={busy}>{tr('Salvar')}</button>
                   </div>
                 </form>
               </div>
@@ -1587,15 +1607,15 @@ export function ConnectionsHub({
           <div className="sys-info-row">
             <span className="sys-icon-chip sm"><Database size={15} /></span>
             <div>
-              <strong>Banco de dados</strong>
-              <p>{dbInfo.engine} em <code className="mono">{dbInfo.path}</code>.</p>
+              <strong>{tr('Banco de dados')}</strong>
+              <p>{tr('{{banco}} em', { banco: dbInfo.engine })} <code className="mono">{dbInfo.path}</code>.</p>
             </div>
           </div>
 
           <div className="sys-team-head">
-            <h4 className="sys-label-caps">Quem entra no painel</h4>
+            <h4 className="sys-label-caps">{tr('Quem entra no painel')}</h4>
             <button type="button" className="btn" onClick={() => { setNewOpDrawer(true); setError(''); }}>
-              <Users size={14} /> Adicionar pessoa
+              <Users size={14} /> {tr('Adicionar pessoa')}
             </button>
           </div>
           <ul className="sys-team-list">
@@ -1613,10 +1633,10 @@ export function ConnectionsHub({
                   <small>{op.email}</small>
                 </span>
                 {op.id === 'op_owner' ? (
-                  <span className="selo">você</span>
+                  <span className="selo">{tr('você')}</span>
                 ) : (
                   <button type="button" className={`btn ${confirmRemoveOpId === op.id ? 'btn-perigo' : ''}`} onClick={() => removeOperator(op.id)}>
-                    {confirmRemoveOpId === op.id ? 'Confirmar' : 'Remover'}
+                    {confirmRemoveOpId === op.id ? tr('Confirmar') : tr('Remover')}
                   </button>
                 )}
               </li>
@@ -1648,16 +1668,16 @@ export function ConnectionsHub({
             <article className="bento-card bento-dark-accent">
               <div className="bento-head">
                 <div>
-                  <div className="bento-title">Proteção ativa</div>
-                  <div className="bento-sub">{guardrails.pausa.ligado ? 'Robôs em pausa total' : 'Operação assistida'}</div>
+                  <div className="bento-title">{tr('Proteção ativa')}</div>
+                  <div className="bento-sub">{guardrails.pausa.ligado ? tr('Robôs em pausa total') : tr('Operação assistida')}</div>
                 </div>
                 <span className={`selo ${guardrails.pausa.ligado ? 'selo-alerta' : 'selo-ok'}`}>
-                  {guardrails.pausa.ligado ? 'Pausado' : 'Ativo'}
+                  {guardrails.pausa.ligado ? tr('Pausado') : tr('Ativo')}
                 </span>
               </div>
               <div className="bento-big">{activeGuardCount}/{Object.keys(guardrails).length}</div>
               <div className="bento-meta-row">
-                <span className="bento-meta-k">Horário comercial</span>
+                <span className="bento-meta-k">{tr('Horário comercial')}</span>
                 <span className="bento-meta-v">{guardrails.horario.inicio}–{guardrails.horario.fim}</span>
               </div>
             </article>
@@ -1665,8 +1685,8 @@ export function ConnectionsHub({
             <article className="bento-card">
               <div className="bento-head">
                 <div>
-                  <div className="bento-title">Envios hoje</div>
-                  <div className="bento-sub">Limite diário configurado</div>
+                  <div className="bento-title">{tr('Envios hoje')}</div>
+                  <div className="bento-sub">{tr('Limite diário configurado')}</div>
                 </div>
                 <span className="mono">{guardMetrics.sentToday}/{guardrails.limiteDia.valor}</span>
               </div>
@@ -1677,8 +1697,8 @@ export function ConnectionsHub({
             <article className="bento-card">
               <div className="bento-head">
                 <div>
-                  <div className="bento-title">Respostas IA hoje</div>
-                  <div className="bento-sub">Consumo automático</div>
+                  <div className="bento-title">{tr('Respostas IA hoje')}</div>
+                  <div className="bento-sub">{tr('Consumo automático')}</div>
                 </div>
                 <span className="mono">{guardMetrics.aiToday}/{guardrails.iaPorDia.valor}</span>
               </div>
@@ -1687,22 +1707,22 @@ export function ConnectionsHub({
             </article>
           </div>
 
-          <h3 className="sys-col-title">Envio</h3>
+          <h3 className="sys-col-title">{tr('Envio')}</h3>
           <div className="sys-guard-grid">
             <GuardCard
               icon={<Shield size={16} />}
-              title="Pausar os robôs"
-              desc="Agentes e IA não enviam nada sozinhos. As respostas viram rascunho para aprovação."
+              title={tr('Pausar os robôs')}
+              desc={tr('Agentes e IA não enviam nada sozinhos. As respostas viram rascunho para aprovação.')}
               on={guardrails.pausa.ligado}
-              status={guardrails.pausa.ligado ? 'Pausado: nada sai sozinho.' : 'Rodando normalmente.'}
+              status={guardrails.pausa.ligado ? tr('Pausado: nada sai sozinho.') : tr('Rodando normalmente.')}
               onToggle={() => toggleGuardrail('pausa')}
             />
             <GuardCard
               icon={<Target size={16} />}
-              title="Modo teste"
-              desc="Só envia mensagem para os números autorizados abaixo."
+              title={tr('Modo teste')}
+              desc={tr('Só envia mensagem para os números autorizados abaixo.')}
               on={guardrails.modoTeste.ligado}
-              status={guardrails.modoTeste.ligado ? `${guardrails.modoTeste.numeros.length} número(s) liberado(s).` : 'Desligado: envia para qualquer contato.'}
+              status={guardrails.modoTeste.ligado ? tr('{{n}} número(s) liberado(s).', { n: guardrails.modoTeste.numeros.length }) : tr('Desligado: envia para qualquer contato.')}
               onToggle={() => toggleGuardrail('modoTeste')}
               editing={editingGuardId === 'modoTeste'}
               onEdit={() => {
@@ -1711,7 +1731,7 @@ export function ConnectionsHub({
               }}
             >
               <label className="sys-field">
-                <span>Números liberados (um por linha, com DDD)</span>
+                <span>{tr('Números liberados (um por linha, com DDD)')}</span>
                 <textarea rows={3} className="mono" value={String(guardDraft.numerosText ?? '')} onChange={(e) => setGuardDraft({ numerosText: e.target.value })} />
               </label>
               <button
@@ -1719,16 +1739,16 @@ export function ConnectionsHub({
                 className="btn btn-acao"
                 onClick={() => saveGuardrailPatch('modoTeste', { numeros: String(guardDraft.numerosText || '').split('\n').map((x) => x.trim()).filter(Boolean) })}
               >
-                Salvar
+                {tr('Salvar')}
               </button>
             </GuardCard>
 
             <GuardCard
               icon={<Clock size={16} />}
-              title="Limite por dia"
-              desc="Quantas mensagens automáticas podem sair no dia."
+              title={tr('Limite por dia')}
+              desc={tr('Quantas mensagens automáticas podem sair no dia.')}
               on={guardrails.limiteDia.ligado}
-              status={`${guardMetrics.sentToday} de ${guardrails.limiteDia.valor} hoje.`}
+              status={tr('{{feito}} de {{limite}} hoje.', { feito: guardMetrics.sentToday, limite: guardrails.limiteDia.valor })}
               onToggle={() => toggleGuardrail('limiteDia')}
               editing={editingGuardId === 'limiteDia'}
               onEdit={() => {
@@ -1737,18 +1757,18 @@ export function ConnectionsHub({
               }}
             >
               <label className="sys-field">
-                <span>Mensagens por dia</span>
+                <span>{tr('Mensagens por dia')}</span>
                 <input type="number" min={1} max={5000} className="mono" value={Number(guardDraft.valor ?? 120)} onChange={(e) => setGuardDraft({ valor: Number(e.target.value) })} />
               </label>
-              <button type="button" className="btn btn-acao" onClick={() => saveGuardrailPatch('limiteDia', { valor: Number(guardDraft.valor) || 120 })}>Salvar</button>
+              <button type="button" className="btn btn-acao" onClick={() => saveGuardrailPatch('limiteDia', { valor: Number(guardDraft.valor) || 120 })}>{tr('Salvar')}</button>
             </GuardCard>
 
             <GuardCard
               icon={<Clock size={16} />}
-              title="Horário de envio"
-              desc="Fora deste horário nada sai sozinho (horário de Brasília)."
+              title={tr('Horário de envio')}
+              desc={tr('Fora deste horário nada sai sozinho (horário de Brasília).')}
               on={guardrails.horario.ligado}
-              status={guardrails.horario.ligado ? `${guardrails.horario.inicio} às ${guardrails.horario.fim} · ${guardrails.horario.dias.map((d) => DAYS_PT[d]).join(', ')}` : 'Desligado: envia a qualquer hora.'}
+              status={guardrails.horario.ligado ? tr('{{inicio}} às {{fim}} · {{dias}}', { inicio: guardrails.horario.inicio, fim: guardrails.horario.fim, dias: guardrails.horario.dias.map((d) => DAYS_PT[d]).join(', ') }) : tr('Desligado: envia a qualquer hora.')}
               onToggle={() => toggleGuardrail('horario')}
               editing={editingGuardId === 'horario'}
               onEdit={() => {
@@ -1758,11 +1778,11 @@ export function ConnectionsHub({
             >
               <div className="sys-form-grid">
                 <label className="sys-field">
-                  <span>Das</span>
+                  <span>{tr('Das')}</span>
                   <input type="time" className="mono" value={String(guardDraft.inicio ?? '08:00')} onChange={(e) => setGuardDraft((p) => ({ ...p, inicio: e.target.value }))} />
                 </label>
                 <label className="sys-field">
-                  <span>Até</span>
+                  <span>{tr('Até')}</span>
                   <input type="time" className="mono" value={String(guardDraft.fim ?? '20:00')} onChange={(e) => setGuardDraft((p) => ({ ...p, fim: e.target.value }))} />
                 </label>
               </div>
@@ -1782,18 +1802,18 @@ export function ConnectionsHub({
                   );
                 })}
               </div>
-              <button type="button" className="btn btn-acao" onClick={() => saveGuardrailPatch('horario', { inicio: guardDraft.inicio, fim: guardDraft.fim, dias: guardDraft.dias })}>Salvar</button>
+              <button type="button" className="btn btn-acao" onClick={() => saveGuardrailPatch('horario', { inicio: guardDraft.inicio, fim: guardDraft.fim, dias: guardDraft.dias })}>{tr('Salvar')}</button>
             </GuardCard>
           </div>
 
-          <h3 className="sys-col-title spaced">IA nas conversas & Dinheiro</h3>
+          <h3 className="sys-col-title spaced">{tr('IA nas conversas & Dinheiro')}</h3>
           <div className="sys-guard-grid">
             <GuardCard
               icon={<Bot size={16} />}
-              title="Mensagens da IA por dia"
-              desc="Total de respostas automáticas da IA somando todas as conversas."
+              title={tr('Mensagens da IA por dia')}
+              desc={tr('Total de respostas automáticas da IA somando todas as conversas.')}
               on={guardrails.iaPorDia.ligado}
-              status={`${guardMetrics.aiToday} de ${guardrails.iaPorDia.valor} hoje.`}
+              status={tr('{{feito}} de {{limite}} hoje.', { feito: guardMetrics.aiToday, limite: guardrails.iaPorDia.valor })}
               onToggle={() => toggleGuardrail('iaPorDia')}
               editing={editingGuardId === 'iaPorDia'}
               onEdit={() => {
@@ -1802,18 +1822,18 @@ export function ConnectionsHub({
               }}
             >
               <label className="sys-field">
-                <span>Total por dia</span>
+                <span>{tr('Total por dia')}</span>
                 <input type="number" min={1} max={5000} className="mono" value={Number(guardDraft.valor ?? 300)} onChange={(e) => setGuardDraft({ valor: Number(e.target.value) })} />
               </label>
-              <button type="button" className="btn btn-acao" onClick={() => saveGuardrailPatch('iaPorDia', { valor: Number(guardDraft.valor) || 300 })}>Salvar</button>
+              <button type="button" className="btn btn-acao" onClick={() => saveGuardrailPatch('iaPorDia', { valor: Number(guardDraft.valor) || 300 })}>{tr('Salvar')}</button>
             </GuardCard>
 
             <GuardCard
               icon={<Clock size={16} />}
-              title="Espera antes de responder"
-              desc="A IA aguarda um intervalo humano antes de disparar."
+              title={tr('Espera antes de responder')}
+              desc={tr('A IA aguarda um intervalo humano antes de disparar.')}
               on={guardrails.iaAtraso.ligado}
-              status={`Entre ${guardrails.iaAtraso.minSeg} e ${guardrails.iaAtraso.maxSeg} s.`}
+              status={tr('Entre {{min}} e {{max}} s.', { min: guardrails.iaAtraso.minSeg, max: guardrails.iaAtraso.maxSeg })}
               onToggle={() => toggleGuardrail('iaAtraso')}
               editing={editingGuardId === 'iaAtraso'}
               onEdit={() => {
@@ -1823,23 +1843,23 @@ export function ConnectionsHub({
             >
               <div className="sys-form-grid">
                 <label className="sys-field">
-                  <span>Mínimo (s)</span>
+                  <span>{tr('Mínimo (s)')}</span>
                   <input type="number" min={1} className="mono" value={Number(guardDraft.minSeg ?? 6)} onChange={(e) => setGuardDraft((p) => ({ ...p, minSeg: Number(e.target.value) }))} />
                 </label>
                 <label className="sys-field">
-                  <span>Máximo (s)</span>
+                  <span>{tr('Máximo (s)')}</span>
                   <input type="number" min={1} className="mono" value={Number(guardDraft.maxSeg ?? 18)} onChange={(e) => setGuardDraft((p) => ({ ...p, maxSeg: Number(e.target.value) }))} />
                 </label>
               </div>
-              <button type="button" className="btn btn-acao" onClick={() => saveGuardrailPatch('iaAtraso', { minSeg: Number(guardDraft.minSeg) || 6, maxSeg: Number(guardDraft.maxSeg) || 18 })}>Salvar</button>
+              <button type="button" className="btn btn-acao" onClick={() => saveGuardrailPatch('iaAtraso', { minSeg: Number(guardDraft.minSeg) || 6, maxSeg: Number(guardDraft.maxSeg) || 18 })}>{tr('Salvar')}</button>
             </GuardCard>
 
             <GuardCard
               icon={<Wallet size={16} />}
-              title="Teto de gasto por dia"
-              desc="Ao bater o valor, IA e voz paga pausam até amanhã. Voz grátis segue ativa."
+              title={tr('Teto de gasto por dia')}
+              desc={tr('Ao bater o valor, IA e voz paga pausam até amanhã. Voz grátis segue ativa.')}
               on={guardrails.teto.ligado}
-              status={guardrails.teto.ligado ? `Teto em R$ ${guardrails.teto.valorReais.toFixed(2)}/dia.` : 'Desligado: sem teto diário.'}
+              status={guardrails.teto.ligado ? tr('Teto em R$ {{valor}}/dia.', { valor: guardrails.teto.valorReais.toFixed(2) }) : tr('Desligado: sem teto diário.')}
               onToggle={() => toggleGuardrail('teto')}
               editing={editingGuardId === 'teto'}
               onEdit={() => {
@@ -1848,10 +1868,10 @@ export function ConnectionsHub({
               }}
             >
               <label className="sys-field">
-                <span>Valor máximo por dia (R$)</span>
+                <span>{tr('Valor máximo por dia (R$)')}</span>
                 <input type="number" min={1} step="1" className="mono" value={Number(guardDraft.valorReais ?? 25)} onChange={(e) => setGuardDraft({ valorReais: Number(e.target.value) })} />
               </label>
-              <button type="button" className="btn btn-acao" onClick={() => saveGuardrailPatch('teto', { valorReais: Number(guardDraft.valorReais) || 25 })}>Salvar</button>
+              <button type="button" className="btn btn-acao" onClick={() => saveGuardrailPatch('teto', { valorReais: Number(guardDraft.valorReais) || 25 })}>{tr('Salvar')}</button>
             </GuardCard>
           </div>
         </div>
@@ -1866,33 +1886,33 @@ export function ConnectionsHub({
           <div className="proposal-drawer">
             <div className="proposal-drawer-head">
               <div>
-                <p className="proposal-kicker">API E CHAVES</p>
-                <h3>Nova chave de API</h3>
+                <p className="proposal-kicker">{tr('API E CHAVES')}</p>
+                <h3>{tr('Nova chave de API')}</h3>
               </div>
-              <button type="button" aria-label="Fechar" onClick={() => setNewKeyDrawer(false)}><X size={20} /></button>
+              <button type="button" aria-label={tr('Fechar')} onClick={() => setNewKeyDrawer(false)}><X size={20} /></button>
             </div>
             {createdKeyOnce ? (
               <div className="sys-key-created">
-                <p>Copie agora — esta chave aparece <strong>uma única vez</strong>.</p>
+                <p>{tr('Copie agora — esta chave aparece')} <strong>{tr('uma única vez')}</strong>.</p>
                 <div className="sys-webhook-bar">
                   <code className="mono">{createdKeyOnce}</code>
-                  <button type="button" className="btn btn-acao" onClick={() => copyText(createdKeyOnce, 'Chave de API')}>
-                    <Copy size={14} /> Copiar
+                  <button type="button" className="btn btn-acao" onClick={() => copyText(createdKeyOnce, tr('Chave de API'))}>
+                    <Copy size={14} /> {tr('Copiar')}
                   </button>
                 </div>
                 <div className="proposal-drawer-actions">
-                  <button type="button" className="btn" onClick={() => { setCreatedKeyOnce(null); setNewKeyDrawer(false); }}>Concluir</button>
+                  <button type="button" className="btn" onClick={() => { setCreatedKeyOnce(null); setNewKeyDrawer(false); }}>{tr('Concluir')}</button>
                 </div>
               </div>
             ) : (
               <form onSubmit={createKey} className="proposal-fields">
                 <label>
-                  Nome do agente ou integração
-                  <input required maxLength={80} value={newKeyName} onChange={(e) => setNewKeyName(e.target.value)} placeholder="Ex.: Claude Code, n8n, OpenBot" />
+                  {tr('Nome do agente ou integração')}
+                  <input required maxLength={80} value={newKeyName} onChange={(e) => setNewKeyName(e.target.value)} placeholder={tr('Ex.: Claude Code, n8n, OpenBot')} />
                 </label>
                 <div className="proposal-drawer-actions">
-                  <button type="button" className="btn" onClick={() => setNewKeyDrawer(false)}>Cancelar</button>
-                  <button type="submit" className="btn btn-acao" disabled={busy}>{busy ? 'Gerando…' : 'Criar chave'}</button>
+                  <button type="button" className="btn" onClick={() => setNewKeyDrawer(false)}>{tr('Cancelar')}</button>
+                  <button type="submit" className="btn btn-acao" disabled={busy}>{busy ? tr('Gerando…') : tr('Criar chave')}</button>
                 </div>
               </form>
             )}
@@ -1906,25 +1926,25 @@ export function ConnectionsHub({
           <form className="proposal-drawer" onSubmit={addOperator}>
             <div className="proposal-drawer-head">
               <div>
-                <p className="proposal-kicker">EQUIPE</p>
-                <h3>Adicionar pessoa</h3>
+                <p className="proposal-kicker">{tr('EQUIPE')}</p>
+                <h3>{tr('Adicionar pessoa')}</h3>
               </div>
-              <button type="button" aria-label="Fechar" onClick={() => setNewOpDrawer(false)}><X size={20} /></button>
+              <button type="button" aria-label={tr('Fechar')} onClick={() => setNewOpDrawer(false)}><X size={20} /></button>
             </div>
             <div className="proposal-fields">
-              <label>Nome<input required value={newOp.name} onChange={(e) => setNewOp((p) => ({ ...p, name: e.target.value }))} placeholder="Ex.: Ana Paula" /></label>
-              <label>E-mail<input required type="email" value={newOp.email} onChange={(e) => setNewOp((p) => ({ ...p, email: e.target.value }))} placeholder="ana@empresa.com" /></label>
-              <label>Papel
+              <label>{tr('Nome')}<input required value={newOp.name} onChange={(e) => setNewOp((p) => ({ ...p, name: e.target.value }))} placeholder={tr('Ex.: Ana Paula')} /></label>
+              <label>{tr('E-mail')}<input required type="email" value={newOp.email} onChange={(e) => setNewOp((p) => ({ ...p, email: e.target.value }))} placeholder={tr('ana@empresa.com')} /></label>
+              <label>{tr('Papel')}
                 <select value={newOp.role} onChange={(e) => setNewOp((p) => ({ ...p, role: e.target.value }))}>
-                  <option value="operador">Operador</option>
-                  <option value="comercial">Comercial</option>
-                  <option value="admin">Administrador</option>
+                  <option value="operador">{tr('Operador')}</option>
+                  <option value="comercial">{tr('Comercial')}</option>
+                  <option value="admin">{tr('Administrador')}</option>
                 </select>
               </label>
             </div>
             <div className="proposal-drawer-actions">
-              <button type="button" className="btn" onClick={() => setNewOpDrawer(false)}>Cancelar</button>
-              <button type="submit" className="btn btn-acao" disabled={busy}>Adicionar</button>
+              <button type="button" className="btn" onClick={() => setNewOpDrawer(false)}>{tr('Cancelar')}</button>
+              <button type="submit" className="btn btn-acao" disabled={busy}>{tr('Adicionar')}</button>
             </div>
           </form>
         </div>
@@ -1966,7 +1986,7 @@ function GuardCard({
           type="button"
           role="switch"
           aria-checked={on}
-          aria-label={`${on ? 'Desligar' : 'Ligar'} ${title}`}
+          aria-label={on ? tr('Desligar {{item}}', { item: title }) : tr('Ligar {{item}}', { item: title })}
           className={`sys-switch ${on ? 'on' : ''}`}
           onClick={onToggle}
         >
@@ -1977,7 +1997,7 @@ function GuardCard({
         <p className="sys-guard-status">{status}</p>
         {onEdit && (
           <button type="button" className="sys-inline-btn" onClick={onEdit}>
-            {editing ? 'Fechar' : 'Ajustar'}
+            {editing ? tr('Fechar') : tr('Ajustar')}
           </button>
         )}
       </div>
