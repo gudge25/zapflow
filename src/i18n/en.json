@@ -6366,5 +6366,7 @@
  "Equipe {{nome}}": "{{nome}} team",
  "Empresa com empresa": "Company to company",
  "Todas as {{count}} unidades_one": "All {{count}} unit",
- "Todas as {{count}} unidades_other": "All {{count}} units"
+ "Todas as {{count}} unidades_other": "All {{count}} units",
+ "Fuso horário": "Time zone",
+ "Fuso horário salvo": "Time zone saved"
 }

@@ -6690,5 +6690,7 @@
  "Todas as {{count}} unidades_one": "Усі {{count}} підрозділ",
  "Todas as {{count}} unidades_other": "Усі {{count}} підрозділу",
  "Todas as {{count}} unidades_few": "Усі {{count}} підрозділи",
- "Todas as {{count}} unidades_many": "Усі {{count}} підрозділів"
+ "Todas as {{count}} unidades_many": "Усі {{count}} підрозділів",
+ "Fuso horário": "Часовий пояс",
+ "Fuso horário salvo": "Часовий пояс збережено"
 }

@@ -503,6 +503,21 @@ const mascararVoz = (v) => ({ ...v, elevenLabsKey: mascarar(v?.elevenLabsKey) })
 
 // --- Voice & Audio (Built-in Neural PT-BR + ElevenLabs / OpenAI / Optional VoiceStudio) ---
 app.get('/api/voice/status', async (_req, res) => res.json(await getVoiceStudioStatus()));
+// Fuso da operação. Fica junto da agenda, de onde operationTimezone() já lê.
+app.get('/api/settings/timezone', (_req, res) => res.json({ timezone: operationTimezone() }));
+app.post('/api/settings/timezone', (req, res) => {
+  const timezone = String(req.body?.timezone || '').trim();
+  try {
+    if (!timezone) throw new Error('vazio');
+    new Intl.DateTimeFormat('en-US', { timeZone: timezone });
+  } catch {
+    return res.status(400).json({ ok: false, error: 'Fuso horário inválido.' });
+  }
+  const salvo = getSetting('google_calendar_config', {}) || {};
+  setSetting('google_calendar_config', { ...salvo, automation: { ...(salvo.automation || {}), timezone } });
+  res.json({ ok: true, timezone });
+});
+
 app.post('/api/settings/voice', (req, res) => {
   const cur = getVoiceConfig();
   const incoming = req.body || {};
